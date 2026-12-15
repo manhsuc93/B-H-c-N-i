@@ -62,17 +62,17 @@
       <button class="topic-card t-animals" onclick="startTopic('animals')">
         <span class="emoji-big">🐶</span>
         <span style="font-size:22px">Động Vật</span>
-        <span style="font-size:14px; opacity:0.85">24 bạn nhỏ</span>
+        <span style="font-size:14px; opacity:0.85">32 bạn nhỏ</span>
       </button>
       <button class="topic-card t-food" onclick="startTopic('food')">
         <span class="emoji-big">🍌</span>
         <span style="font-size:22px">Đồ Ăn</span>
-        <span style="font-size:14px; opacity:0.85">8 món quen</span>
+        <span style="font-size:14px; opacity:0.85">20 món quen</span>
       </button>
       <button class="topic-card t-family" onclick="startTopic('family')">
         <span class="emoji-big">👨‍👩‍👧‍👦</span>
         <span style="font-size:22px">Gia Đình</span>
-        <span style="font-size:14px; opacity:0.85">12 người thân</span>
+        <span style="font-size:14px; opacity:0.85">16 người thân</span>
       </button>
       <button class="topic-card t-letters" onclick="startTopic('letters')">
         <span class="emoji-big">🔤</span>
@@ -87,7 +87,7 @@
       <button class="topic-card t-game" onclick="startMixedQuiz()">
         <span class="emoji-big">🎮</span>
         <span style="font-size:22px">Trò Chơi Tìm Hình</span>
-        <span style="font-size:14px; opacity:0.85">Nhìn & tìm vật thể</span>
+        <span style="font-size:14px; opacity:0.85">12 câu tổng hợp</span>
       </button>
     </div>
   </section>
@@ -111,7 +111,7 @@
   <!-- MÀN 3: TRÒ CHƠI CHỌN HÌNH -->
   <section id="s-quiz" class="screen">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <span class="progress" id="quiz-progress" style="margin:0">Câu 1 / 5</span>
+      <span class="progress" id="quiz-progress" style="margin:0">Câu 1 / 8</span>
       <button class="btn-top" id="btn-diff" onclick="toggleDiff()">Mức độ: 2 hình</button>
     </div>
     <div class="card-main">
@@ -190,7 +190,15 @@ const DATA = {
       { w: "Cá heo", s: "nhảy lên mặt nước", e: "🐬", q: "Tìm bạn cá heo nào!", p: "Hay quá, bạn cá heo!" },
       { w: "Rùa", s: "bò chậm rãi", e: "🐢", q: "Tìm bạn rùa nào!", p: "Đúng rồi, bạn rùa!" },
       { w: "Ong", s: "vo ve bay", e: "🐝", q: "Tìm bạn ong nào!", p: "Giỏi quá, bạn ong!" },
-      { w: "Bướm", s: "bay rập rờn", e: "🦋", q: "Tìm bạn bướm nào!", p: "Tuyệt vời, bạn bướm!" }
+      { w: "Bướm", s: "bay rập rờn", e: "🦋", q: "Tìm bạn bướm nào!", p: "Tuyệt vời, bạn bướm!" },
+      { w: "Chuột", s: "chít chít", e: "🐭", q: "Tìm bạn chuột nào!", p: "Giỏi quá, bạn chuột!" },
+      { w: "Cáo", s: "đuôi xù", e: "🦊", q: "Tìm bạn cáo nào!", p: "Đúng rồi, bạn cáo!" },
+      { w: "Gấu trúc", s: "ăn lá trúc", e: "🐼", q: "Tìm bạn gấu trúc nào!", p: "Tuyệt vời, bạn gấu trúc!" },
+      { w: "Chim cánh cụt", s: "đi lạch bạch", e: "🐧", q: "Tìm bạn chim cánh cụt nào!", p: "Giỏi lắm, bạn chim cánh cụt!" },
+      { w: "Cú mèo", s: "mắt tròn xoe", e: "🦉", q: "Tìm bạn cú mèo nào!", p: "Hay quá, bạn cú mèo!" },
+      { w: "Cua", s: "bò ngang", e: "🦀", q: "Tìm bạn cua nào!", p: "Đúng rồi, bạn cua!" },
+      { w: "Bạch tuộc", s: "nhiều vòi bơi", e: "🐙", q: "Tìm bạn bạch tuộc nào!", p: "Giỏi quá, bạn bạch tuộc!" },
+      { w: "Ốc sên", s: "cõng nhà trên lưng", e: "🐌", q: "Tìm bạn ốc sên nào!", p: "Tuyệt vời, bạn ốc sên!" }
     ]
   },
   food: {
@@ -204,7 +212,19 @@ const DATA = {
       { w: "Trứng", s: "quả trứng tròn", e: "🥚", q: "Tìm quả trứng nào!", p: "Hay quá, quả trứng!" },
       { w: "Bánh", s: "cái bánh ngọt", e: "🍪", q: "Tìm cái bánh nào!", p: "Đúng rồi, cái bánh!" },
       { w: "Nước", s: "cốc nước mát", e: "🥤", q: "Tìm cốc nước nào!", p: "Giỏi quá, cốc nước!" },
-      { w: "Thịt", s: "miếng thịt ngon", e: "🍗", q: "Tìm miếng thịt nào!", p: "Tuyệt vời, miếng thịt!" }
+      { w: "Thịt", s: "miếng thịt ngon", e: "🍗", q: "Tìm miếng thịt nào!", p: "Tuyệt vời, miếng thịt!" },
+      { w: "Cam", s: "quả cam ngọt", e: "🍊", q: "Tìm quả cam nào!", p: "Giỏi quá, quả cam!" },
+      { w: "Dưa hấu", s: "miếng dưa đỏ", e: "🍉", q: "Tìm miếng dưa hấu nào!", p: "Đúng rồi, miếng dưa hấu!" },
+      { w: "Nho", s: "chùm nho tím", e: "🍇", q: "Tìm chùm nho nào!", p: "Tuyệt vời, chùm nho!" },
+      { w: "Dâu", s: "quả dâu tây", e: "🍓", q: "Tìm quả dâu nào!", p: "Giỏi lắm, quả dâu!" },
+      { w: "Đào", s: "quả đào hồng", e: "🍑", q: "Tìm quả đào nào!", p: "Hay quá, quả đào!" },
+      { w: "Dứa", s: "quả dứa thơm", e: "🍍", q: "Tìm quả dứa nào!", p: "Đúng rồi, quả dứa!" },
+      { w: "Bánh mì", s: "ổ bánh mì giòn", e: "🍞", q: "Tìm bánh mì nào!", p: "Giỏi quá, bánh mì!" },
+      { w: "Cháo", s: "bát cháo ấm", e: "🥣", q: "Tìm bát cháo nào!", p: "Tuyệt vời, bát cháo!" },
+      { w: "Mì", s: "bát mì sợi", e: "🍜", q: "Tìm bát mì nào!", p: "Giỏi lắm, bát mì!" },
+      { w: "Kem", s: "que kem mát", e: "🍦", q: "Tìm que kem nào!", p: "Hay quá, que kem!" },
+      { w: "Ngô", s: "bắp ngô vàng", e: "🌽", q: "Tìm bắp ngô nào!", p: "Đúng rồi, bắp ngô!" },
+      { w: "Cà rốt", s: "củ cà rốt", e: "🥕", q: "Tìm củ cà rốt nào!", p: "Giỏi quá, củ cà rốt!" }
     ]
   },
   family: {
@@ -222,7 +242,11 @@ const DATA = {
       { w: "Chú", s: "chú yêu con", e: "🧔", q: "Tìm chú nào!", p: "Giỏi lắm, đây là chú!" },
       { w: "Bác", s: "bác cả", e: "🧑", q: "Tìm bác nào!", p: "Hay quá, đây là bác!" },
       { w: "Thím", s: "thím hiền lành", e: "🧕", q: "Tìm thím nào!", p: "Đúng rồi, đây là thím!" },
-      { w: "Dì", s: "dì yêu con", e: "👱‍♀️", q: "Tìm dì nào!", p: "Giỏi quá, đây là dì!" }
+      { w: "Dì", s: "dì yêu con", e: "👱‍♀️", q: "Tìm dì nào!", p: "Giỏi quá, đây là dì!" },
+      { w: "Cậu", s: "cậu ruột", e: "👨‍💼", q: "Tìm cậu nào!", p: "Tuyệt vời, đây là cậu!" },
+      { w: "Mợ", s: "mợ hiền", e: "👩‍💼", q: "Tìm mợ nào!", p: "Giỏi lắm, đây là mợ!" },
+      { w: "Cụ", s: "cụ già tóc bạc", e: "🧓", q: "Tìm cụ nào!", p: "Hay quá, đây là cụ!" },
+      { w: "Cả nhà", s: "gia đình vui vẻ", e: "👨‍👩‍👧‍👦", q: "Tìm cả nhà nào!", p: "Đúng rồi, cả nhà mình!" }
     ]
   },
   letters: {
@@ -258,7 +282,8 @@ const DATA = {
       { w: "V", speakFirst: "vờ", s: "Con Vịt", e: "V v", q: "Tìm chữ vờ nào!", p: "Giỏi quá, chữ vờ!" },
       { w: "X", speakFirst: "ích xì", s: "Xe Đạp", e: "X x", q: "Tìm chữ ích xì nào!", p: "Tuyệt vời, chữ ích xì!" },
       { w: "Y", speakFirst: "i dài", s: "Con Yến", e: "Y y", q: "Tìm chữ i dài nào!", p: "Giỏi lắm, chữ i dài!" }
-    ]  },
+    ]
+  },
   numbers: {
     name: "Con Số",
     tip: "Hãy tập đếm chậm cùng bé qua đồ vật thật: chỉ ngón tay vào từng món (1... 2... 3...), chờ bé đọc theo hoặc vỗ tay theo nhịp đếm.",
@@ -279,6 +304,8 @@ const DATA = {
 
 let curTopic = null, curIdx = 0, quizList = [], quizIdx = 0, optCount = 2, lockQuiz = false, holdTimer = null;
 let pauseSec = 3, followUpTimer = null, countdownInterval = null;
+let isMixedGame = false;
+let recentQuizKeys = [];
 
 function clearPaceTimers() {
   clearTimeout(followUpTimer);
@@ -414,17 +441,28 @@ function nextCard() {
   else startQuiz();
 }
 
-let isMixedGame = false;
-
 function getAllItems() {
   return Object.keys(DATA).flatMap(k => DATA[k].items.map(item => ({ ...item, _topic: k })));
+}
+
+function pickDiverseItems(pool, count) {
+  const fresh = pool.filter(x => !recentQuizKeys.includes(x.w)).sort(() => Math.random() - 0.5);
+  const used = pool.filter(x => recentQuizKeys.includes(x.w)).sort(() => Math.random() - 0.5);
+  const picked = [...fresh, ...used].slice(0, Math.min(count, pool.length));
+  recentQuizKeys = [...recentQuizKeys, ...picked.map(x => x.w)].slice(-45);
+  return picked;
 }
 
 function startMixedQuiz() {
   curTopic = 'mixed';
   isMixedGame = true;
-  const pool = getAllItems().sort(() => Math.random() - 0.5);
-  quizList = pool.slice(0, 8);
+  const topics = Object.keys(DATA);
+  let picked = [];
+  topics.forEach(k => {
+    const items = DATA[k].items.map(item => ({ ...item, _topic: k }));
+    picked = picked.concat(pickDiverseItems(items, k === 'animals' || k === 'food' ? 3 : 2));
+  });
+  quizList = picked.sort(() => Math.random() - 0.5).slice(0, 12);
   quizIdx = 0;
   renderQuiz();
   showScreen('s-quiz');
@@ -432,8 +470,7 @@ function startMixedQuiz() {
 
 function startQuiz() {
   isMixedGame = false;
-  const list = [...DATA[curTopic].items].sort(() => Math.random() - 0.5);
-  quizList = list.slice(0, Math.min(5, list.length));
+  quizList = pickDiverseItems([...DATA[curTopic].items], 8);
   quizIdx = 0;
   renderQuiz();
   showScreen('s-quiz');
@@ -452,7 +489,9 @@ function renderQuiz() {
   document.getElementById('quiz-question').innerText = target.q;
 
   const sourceItems = isMixedGame ? getAllItems() : DATA[curTopic].items;
-  const others = sourceItems.filter(x => x.w !== target.w).sort(() => Math.random() - 0.5).slice(0, optCount - 1);
+  const sameCategory = isMixedGame && target._topic ? sourceItems.filter(x => x._topic === target._topic && x.w !== target.w) : [];
+  const distractorPool = sameCategory.length >= optCount - 1 ? sameCategory : sourceItems.filter(x => x.w !== target.w);
+  const others = distractorPool.sort(() => Math.random() - 0.5).slice(0, optCount - 1);
   const choices = [target, ...others].sort(() => Math.random() - 0.5);
 
   const box = document.getElementById('quiz-options');
