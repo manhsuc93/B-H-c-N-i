@@ -22,6 +22,7 @@
   .t-family { background: #E0E7FF; border: 3px solid #818CF8; color: #3730A3; }
   .t-letters { background: #FCE7F3; border: 3px solid #F472B6; color: #9D174D; }
   .t-numbers { background: #CCFBF1; border: 3px solid #2DD4BF; color: #115E59; }
+  .t-game { background: #FEF08A; border: 3px solid #EAB308; color: #854D0E; }
   .emoji-big { font-size: 64px; line-height: 1.1; }
   .emoji-hero { font-size: 96px; line-height: 1.15; margin: 10px 0; max-width: 100%; word-wrap: break-word; }
   .card-main { background: #FFFFFF; border-radius: 30px; padding: 28px 20px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.06); border: 3px solid #FDE68A; flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; }
@@ -82,6 +83,11 @@
         <span class="emoji-big">🔢</span>
         <span style="font-size:22px">Con Số</span>
         <span style="font-size:14px; opacity:0.85">Số 1 đến 10</span>
+      </button>
+      <button class="topic-card t-game" onclick="startMixedQuiz()">
+        <span class="emoji-big">🎮</span>
+        <span style="font-size:22px">Trò Chơi Tìm Hình</span>
+        <span style="font-size:14px; opacity:0.85">Nhìn & tìm vật thể</span>
       </button>
     </div>
   </section>
@@ -230,7 +236,7 @@ const DATA = {
       { w: "C", speakFirst: "cờ", s: "Con Chó", e: "C c", q: "Tìm chữ cờ nào!", p: "Hay quá, chữ cờ!" },
       { w: "D", speakFirst: "dờ", s: "Con Dê", e: "D d", q: "Tìm chữ dờ nào!", p: "Đúng rồi, chữ dờ!" },
       { w: "Đ", speakFirst: "đờ", s: "Đám Mây", e: "Đ đ", q: "Tìm chữ đờ nào!", p: "Giỏi quá, chữ đờ!" },
-      { w: "E", speakFirst: "e", s: "Em Bé", e: "E e", q: "Tìm chữ e nào!", p: "Tuyệt vời, chữ e!" },
+      { w: "E", speakFirst: "e", s: "Em bé", e: "E e", q: "Tìm chữ e nào!", p: "Tuyệt vời, chữ e!" },
       { w: "Ê", speakFirst: "ê", s: "Con Ếch", e: "Ê ê", q: "Tìm chữ ê nào!", p: "Giỏi lắm, chữ ê!" },
       { w: "G", speakFirst: "gờ", s: "Con Gà", e: "G g", q: "Tìm chữ gờ nào!", p: "Hay quá, chữ gờ!" },
       { w: "H", speakFirst: "hắt", s: "Hoa Hồng", e: "H h", q: "Tìm chữ hắt nào!", p: "Đúng rồi, chữ hắt!" },
@@ -248,12 +254,11 @@ const DATA = {
       { w: "S", speakFirst: "sờ", s: "Con Sóc", e: "S s", q: "Tìm chữ sờ nào!", p: "Tuyệt vời, chữ sờ!" },
       { w: "T", speakFirst: "tờ", s: "Quả Táo", e: "T t", q: "Tìm chữ tờ nào!", p: "Giỏi lắm, chữ tờ!" },
       { w: "U", speakFirst: "u", s: "Đu Đủ", e: "U u", q: "Tìm chữ u nào!", p: "Hay quá, chữ u!" },
-      { w: "Ư", speakFirst: "ư", s: "Sư Tử", e: "Ư ư", q: "Tìm chữ ư nào!", p: "Đúng rồi, chữ ư!" },
+      { w: "Ư", speakFirst: "ư", s: "Con Sư Tử", e: "Ư ư", q: "Tìm chữ ư nào!", p: "Đúng rồi, chữ ư!" },
       { w: "V", speakFirst: "vờ", s: "Con Vịt", e: "V v", q: "Tìm chữ vờ nào!", p: "Giỏi quá, chữ vờ!" },
       { w: "X", speakFirst: "ích xì", s: "Xe Đạp", e: "X x", q: "Tìm chữ ích xì nào!", p: "Tuyệt vời, chữ ích xì!" },
       { w: "Y", speakFirst: "i dài", s: "Con Yến", e: "Y y", q: "Tìm chữ i dài nào!", p: "Giỏi lắm, chữ i dài!" }
-    ]
-  },
+    ]  },
   numbers: {
     name: "Con Số",
     tip: "Hãy tập đếm chậm cùng bé qua đồ vật thật: chỉ ngón tay vào từng món (1... 2... 3...), chờ bé đọc theo hoặc vỗ tay theo nhịp đếm.",
@@ -409,7 +414,24 @@ function nextCard() {
   else startQuiz();
 }
 
+let isMixedGame = false;
+
+function getAllItems() {
+  return Object.keys(DATA).flatMap(k => DATA[k].items.map(item => ({ ...item, _topic: k })));
+}
+
+function startMixedQuiz() {
+  curTopic = 'mixed';
+  isMixedGame = true;
+  const pool = getAllItems().sort(() => Math.random() - 0.5);
+  quizList = pool.slice(0, 8);
+  quizIdx = 0;
+  renderQuiz();
+  showScreen('s-quiz');
+}
+
 function startQuiz() {
+  isMixedGame = false;
   const list = [...DATA[curTopic].items].sort(() => Math.random() - 0.5);
   quizList = list.slice(0, Math.min(5, list.length));
   quizIdx = 0;
@@ -429,7 +451,8 @@ function renderQuiz() {
   document.getElementById('quiz-progress').innerText = `Câu ${quizIdx + 1} / ${quizList.length}`;
   document.getElementById('quiz-question').innerText = target.q;
 
-  const others = DATA[curTopic].items.filter(x => x.w !== target.w).sort(() => Math.random() - 0.5).slice(0, optCount - 1);
+  const sourceItems = isMixedGame ? getAllItems() : DATA[curTopic].items;
+  const others = sourceItems.filter(x => x.w !== target.w).sort(() => Math.random() - 0.5).slice(0, optCount - 1);
   const choices = [target, ...others].sort(() => Math.random() - 0.5);
 
   const box = document.getElementById('quiz-options');
@@ -466,6 +489,13 @@ function checkAnswer(btn, isRight, target) {
 }
 
 function finishTopic() {
+  if (isMixedGame || curTopic === 'mixed') {
+    document.getElementById('done-msg').innerText = "Bé đã hoàn thành Trò Chơi Tìm Hình!";
+    document.getElementById('done-tip').innerText = "Khi chơi tìm hình cùng con, bố mẹ hãy gọi tên vật thể thật chậm, chỉ tay gợi ý nếu bé lúng túng và vỗ tay khen ngợi ngay khi bé chọn đúng nhé.";
+    speakSingle("Hoan hô! Bé đã hoàn thành Trò Chơi Tìm Hình!");
+    showScreen('s-done');
+    return;
+  }
   const t = DATA[curTopic];
   document.getElementById('done-msg').innerText = `Bé đã hoàn thành chủ đề ${t.name}!`;
   document.getElementById('done-tip').innerText = t.tip;
@@ -473,7 +503,10 @@ function finishTopic() {
   showScreen('s-done');
 }
 
-function replayTopic() { startTopic(curTopic); }
+function replayTopic() {
+  if (isMixedGame || curTopic === 'mixed') { startMixedQuiz(); return; }
+  startTopic(curTopic);
+}
 
 function startHold() {
   holdTimer = setTimeout(() => showScreen('s-parent'), 2000);
