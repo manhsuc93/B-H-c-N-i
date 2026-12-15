@@ -223,7 +223,7 @@ const DATA = {
     name: "Chữ Cái",
     tip: "Mỗi ngày chỉ nên làm quen 3–5 chữ cái quen thuộc, gắn với đồ vật hoặc tên người thân quanh bé, không ép bé đọc thuộc lòng cả bảng chữ cái một lúc.",
     items: [
-      { w: "A", speakFirst: "a", s: "Quả Na", e: "A a", q: "Tìm chữ a nào!", p: "Giỏi quá, chữ a!" },
+      { w: "A", speakFirst: "a", s: "Con Cá", e: "A a", q: "Tìm chữ a nào!", p: "Giỏi quá, chữ a!" },
       { w: "Ă", speakFirst: "á", s: "Con Trăng", e: "Ă ă", q: "Tìm chữ á nào!", p: "Đúng rồi, chữ á!" },
       { w: "Â", speakFirst: "ớ", s: "Bầu Trời", e: "Â â", q: "Tìm chữ ớ nào!", p: "Tuyệt vời, chữ ớ!" },
       { w: "B", speakFirst: "bờ", s: "Quả Bóng", e: "B b", q: "Tìm chữ bờ nào!", p: "Giỏi lắm, chữ bờ!" },
@@ -282,13 +282,52 @@ function clearPaceTimers() {
   if (el) el.innerText = '';
 }
 
+function getSpeechText(text) {
+  if (curTopic === 'letters') {
+    const map = {
+      'a': 'a a',
+      'á': 'á á',
+      'ớ': 'ớ ớ',
+      'bờ': 'bờ bờ',
+      'cờ': 'cờ cờ',
+      'dờ': 'dờ dờ',
+      'đờ': 'đờ đờ',
+      'e': 'e e',
+      'ê': 'ê ê',
+      'gờ': 'gờ gờ',
+      'hắt': 'hắt hắt',
+      'i ngắn': 'i ngắn, i ngắn',
+      'ca': 'ca ca',
+      'lờ': 'lờ lờ',
+      'mờ': 'mờ mờ',
+      'nờ': 'nờ nờ',
+      'o': 'o o',
+      'ô': 'ô ô',
+      'ơ': 'ơ ơ',
+      'pê': 'pê pê',
+      'quy': 'quy quy',
+      'rờ': 'rờ rờ',
+      'sờ': 'sờ sờ',
+      'tờ': 'tờ tờ',
+      'u': 'u u',
+      'ư': 'ư ư',
+      'vờ': 'vờ vờ',
+      'ích xì': 'ích xì, ích xì',
+      'i dài': 'i dài, i dài'
+    };
+    const key = String(text).toLowerCase().trim();
+    if (map[key]) return map[key];
+  }
+  return text;
+}
+
 function speakSingle(text) {
   try {
     if (!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
+    const u = new SpeechSynthesisUtterance(getSpeechText(text));
     u.lang = 'vi-VN';
-    u.rate = 0.8;
+    u.rate = 0.78;
     window.speechSynthesis.speak(u);
   } catch (e) {}
 }
