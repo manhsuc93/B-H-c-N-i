@@ -315,6 +315,7 @@ function clearPaceTimers() {
 }
 
 function getSpeechText(text) {
+  let normalized = String(text).trim().toLowerCase();
   if (curTopic === 'letters') {
     const map = {
       'a': 'a',
@@ -347,10 +348,50 @@ function getSpeechText(text) {
       'ích xì': 'ích xì',
       'i dài': 'i dài'
     };
-    const key = String(text).toLowerCase().trim();
-    if (map[key]) return map[key];
+    if (map[normalized]) return map[normalized];
   }
-  return text;
+  const ttsFixes = {
+    'em bé': 'em bé.',
+    'con dê': 'con dê.',
+    'con cá': 'con cá.',
+    'con trăng': 'con trăng.',
+    'bầu trời': 'bầu trời.',
+    'quả bóng': 'quả bóng.',
+    'con chó': 'con chó.',
+    'đám mây': 'đám mây.',
+    'con ếch': 'con ếch.',
+    'con gà': 'con gà.',
+    'hoa hồng': 'hoa hồng.',
+    'im lặng': 'im lặng.',
+    'cái kẹo': 'cái kẹo.',
+    'lá cây': 'lá cây.',
+    'mẹ yêu': 'mẹ yêu.',
+    'quả na': 'quả na.',
+    'quả nho': 'quả nho.',
+    'ô tô': 'ô tô.',
+    'lá cờ': 'lá cờ.',
+    'đèn pin': 'đèn pin.',
+    'con quạ': 'con quạ.',
+    'con rùa': 'con rùa.',
+    'con sóc': 'con sóc.',
+    'quả táo': 'quả táo.',
+    'đu đủ': 'đu đủ.',
+    'con sư tử': 'con sư tử.',
+    'con vịt': 'con vịt.',
+    'xe đạp': 'xe đạp.',
+    'con yến': 'con yến.'
+  };
+  return ttsFixes[normalized] || normalized;
+}
+
+function getViVoice() {
+  if (!('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  return voices.find(v => v.lang && v.lang.toLowerCase().includes('vi')) || null;
+}
+
+if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+  window.speechSynthesis.onvoiceschanged = () => { getViVoice(); };
 }
 
 function speakSingle(text) {
@@ -358,8 +399,11 @@ function speakSingle(text) {
     if (!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(getSpeechText(text));
+    const viVoice = getViVoice();
+    if (viVoice) u.voice = viVoice;
     u.lang = 'vi-VN';
-    u.rate = 0.78;
+    u.rate = 0.82;
+    u.pitch = 1.0;
     window.speechSynthesis.speak(u);
   } catch (e) {}
 }
