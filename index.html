@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bé Học Nói Vui</title>
+<style>
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
+  body { margin: 0; background: #FFFBEB; color: #1E293B; display: flex; justify-content: center; min-height: 100vh; }
+  #app { width: 100%; max-width: 760px; padding: 16px; display: flex; flex-direction: column; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 8px 0 16px; }
+  h1 { margin: 0; font-size: 22px; color: #D97706; }
+  button { cursor: pointer; border: none; border-radius: 18px; font-weight: 700; transition: transform 0.12s; }
+  button:active { transform: scale(0.96); }
+  .btn-top { background: #FEF3C7; color: #92400E; padding: 10px 14px; font-size: 14px; border: 2px solid #FDE68A; }
+  .screen { display: none; flex-direction: column; flex: 1; }
+  .screen.active { display: flex; }
+  .grid-topics { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-top: 10px; }
+  .topic-card { padding: 22px 14px; border-radius: 26px; text-align: center; box-shadow: 0 6px 0 rgba(0,0,0,0.08); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .t-animals { background: #DCFCE7; border: 3px solid #4ADE80; color: #166534; }
+  .t-food { background: #FFEDD5; border: 3px solid #FB923C; color: #9A3412; }
+  .t-family { background: #E0E7FF; border: 3px solid #818CF8; color: #3730A3; }
+  .t-letters { background: #FCE7F3; border: 3px solid #F472B6; color: #9D174D; }
+  .t-numbers { background: #CCFBF1; border: 3px solid #2DD4BF; color: #115E59; }
+  .emoji-big { font-size: 64px; line-height: 1.1; }
+  .emoji-hero { font-size: 96px; line-height: 1.15; margin: 10px 0; max-width: 100%; word-wrap: break-word; }
+  .card-main { background: #FFFFFF; border-radius: 30px; padding: 28px 20px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.06); border: 3px solid #FDE68A; flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .word-title { font-size: 46px; font-weight: 900; margin: 8px 0 4px; color: #0F172A; }
+  .word-sub { font-size: 20px; color: #64748B; font-weight: 600; margin-bottom: 14px; }
+  .pace-status { min-height: 24px; font-size: 15px; font-weight: 700; color: #D97706; margin-bottom: 10px; }
+  .nav-row { display: flex; gap: 12px; margin-top: 16px; }
+  .btn-nav { flex: 1; padding: 16px; font-size: 18px; }
+  .btn-primary { background: #F59E0B; color: #FFF; box-shadow: 0 5px 0 #B45309; }
+  .btn-secondary { background: #E2E8F0; color: #334155; }
+  .btn-sound { background: #FEF3C7; color: #B45309; padding: 12px 22px; font-size: 17px; border: 2px solid #FCD34D; }
+  .quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; width: 100%; margin-top: 16px; }
+  .opt-card { background: #FFF; border: 4px solid #E2E8F0; border-radius: 24px; padding: 22px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .opt-card.correct { border-color: #22C55E; background: #DCFCE7; }
+  .opt-card.wrong { border-color: #F87171; background: #FEE2E2; }
+  .tip-box { background: #EFF6FF; border: 2px solid #93C5FD; border-radius: 20px; padding: 16px; text-align: left; color: #1E3A8A; margin: 12px 0; line-height: 1.5; }
+  .progress { text-align: center; font-weight: 700; color: #64748B; margin-bottom: 8px; }
+  .pause-row { display: flex; gap: 10px; margin-top: 8px; }
+  .btn-pause { padding: 10px 16px; border-radius: 14px; background: #DBEAFE; color: #1E40AF; border: 2px solid #93C5FD; }
+  .btn-pause.active { background: #2563EB; color: #FFF; border-color: #1D4ED8; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1 onclick="goHome()" style="cursor:pointer">🌞 Bé Học Nói Vui</h1>
+    <div>
+      <button id="btn-home" class="btn-top" style="display:none" onclick="goHome()">🏠 Trang chủ</button>
+      <button id="btn-parent" class="btn-top" onmousedown="startHold()" onmouseup="endHold()" ontouchstart="startHold()" ontouchend="endHold()">🔒 Bố mẹ (giữ 2s)</button>
+    </div>
+  </header>
+
+  <!-- MÀN 1: CHỌN CHỦ ĐỀ -->
+  <section id="s-home" class="screen active">
+    <p style="text-align:center; font-size:18px; color:#475569; margin:4px 0 12px;">Chạm vào một chủ đề để cùng bé khám phá nhé!</p>
+    <div class="grid-topics">
+      <button class="topic-card t-animals" onclick="startTopic('animals')">
+        <span class="emoji-big">🐶</span>
+        <span style="font-size:22px">Động Vật</span>
+        <span style="font-size:14px; opacity:0.85">24 bạn nhỏ</span>
+      </button>
+      <button class="topic-card t-food" onclick="startTopic('food')">
+        <span class="emoji-big">🍌</span>
+        <span style="font-size:22px">Đồ Ăn</span>
+        <span style="font-size:14px; opacity:0.85">8 món quen</span>
+      </button>
+      <button class="topic-card t-family" onclick="startTopic('family')">
+        <span class="emoji-big">👨‍👩‍👧‍👦</span>
+        <span style="font-size:22px">Gia Đình</span>
+        <span style="font-size:14px; opacity:0.85">12 người thân</span>
+      </button>
+      <button class="topic-card t-letters" onclick="startTopic('letters')">
+        <span class="emoji-big">🔤</span>
+        <span style="font-size:22px">Chữ Cái</span>
+        <span style="font-size:14px; opacity:0.85">29 chữ cái</span>
+      </button>
+      <button class="topic-card t-numbers" onclick="startTopic('numbers')">
+        <span class="emoji-big">🔢</span>
+        <span style="font-size:22px">Con Số</span>
+        <span style="font-size:14px; opacity:0.85">Số 1 đến 10</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- MÀN 2: FLASHCARD -->
+  <section id="s-learn" class="screen">
+    <div class="progress" id="learn-progress">Thẻ 1 / 8</div>
+    <div class="card-main" onclick="speakCurrent()">
+      <div class="emoji-hero" id="learn-emoji">🐶</div>
+      <div class="word-title" id="learn-word">Chó</div>
+      <div class="word-sub" id="learn-sub">gâu gâu</div>
+      <div class="pace-status" id="pace-status"></div>
+      <button class="btn-sound" onclick="event.stopPropagation(); speakCurrent()">🔊 Nghe lại</button>
+    </div>
+    <div class="nav-row">
+      <button class="btn-nav btn-secondary" id="btn-prev" onclick="prevCard()">⬅️ Trước</button>
+      <button class="btn-nav btn-primary" id="btn-next" onclick="nextCard()">Tiếp theo ➡️</button>
+    </div>
+  </section>
+
+  <!-- MÀN 3: TRÒ CHƠI CHỌN HÌNH -->
+  <section id="s-quiz" class="screen">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <span class="progress" id="quiz-progress" style="margin:0">Câu 1 / 5</span>
+      <button class="btn-top" id="btn-diff" onclick="toggleDiff()">Mức độ: 2 hình</button>
+    </div>
+    <div class="card-main">
+      <div style="font-size:24px; font-weight:800; color:#D97706" id="quiz-question">Tìm bạn chó nào!</div>
+      <button class="btn-sound" style="margin-top:10px" onclick="speakQuestion()">🔊 Nghe câu hỏi</button>
+      <div class="quiz-options" id="quiz-options"></div>
+    </div>
+  </section>
+
+  <!-- MÀN 4: TỔNG KẾT -->
+  <section id="s-done" class="screen">
+    <div class="card-main">
+      <div class="emoji-hero">🎉</div>
+      <div class="word-title" style="font-size:30px">Hoan hô bé giỏi quá!</div>
+      <p id="done-msg" style="font-size:18px; color:#475569">Bé đã hoàn thành chủ đề!</p>
+      <div class="tip-box">
+        <strong>💡 Mẹo tương tác cho bố mẹ hôm nay:</strong><br>
+        <span id="done-tip"></span>
+      </div>
+      <div class="nav-row" style="width:100%">
+        <button class="btn-nav btn-secondary" onclick="replayTopic()">🔄 Chơi lại</button>
+        <button class="btn-nav btn-primary" onclick="goHome()">🏠 Về trang chủ</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MÀN PHỤ HUYNH -->
+  <section id="s-parent" class="screen">
+    <div class="card-main" style="align-items:stretch; text-align:left">
+      <h2 style="margin-top:0; color:#1E293B">👨‍👩‍👧 Góc Dành Cho Phụ Huynh</h2>
+      <div class="tip-box">
+        <strong>Khoảng nghỉ giữa 2 nhịp đọc (từ khóa &rarr; gợi ý):</strong><br>
+        <div class="pause-row">
+          <button class="btn-pause active" id="pause-3" onclick="setPauseSec(3)">Nghỉ 3 giây</button>
+          <button class="btn-pause" id="pause-4" onclick="setPauseSec(4)">Nghỉ 4 giây</button>
+          <button class="btn-pause" id="pause-5" onclick="setPauseSec(5)">Nghỉ 5 giây</button>
+        </div>
+      </div>
+      <div class="tip-box">
+        <strong>1. Nguyên tắc "Chờ 3–5 giây":</strong> Sau khi đọc từ chính hoặc hỏi con, bố mẹ hãy mỉm cười chờ vài giây để con có thời gian xử lý và bật âm trước khi gợi ý tiếp.
+      </div>
+      <div class="tip-box">
+        <strong>2. Luôn khen nỗ lực:</strong> Dù bé chỉ mới chỉ tay, nhìn theo hoặc phát âm chưa tròn tiếng (ví dụ nói "măm" thay vì "cơm"), hãy khen ngay để tạo hứng thú giao tiếp.
+      </div>
+      <button class="btn-nav btn-primary" onclick="goHome()">Đóng góc phụ huynh</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const DATA = {
+  animals: {
+    name: "Động Vật",
+    tip: "Khi đi dạo hoặc xem tranh, bố mẹ chỉ vào con vật và hỏi: 'Con gì đây nhỉ? Kêu sao nào?'. Chờ bé 3 giây rồi mới gợi ý và khen ngay khi bé cố gắng phát âm.",
+    items: [
+      { w: "Chó", s: "gâu gâu", e: "🐶", q: "Tìm bạn chó nào!", p: "Giỏi quá, bạn chó!" },
+      { w: "Mèo", s: "meo meo", e: "🐱", q: "Tìm bạn mèo nào!", p: "Đúng rồi, bạn mèo!" },
+      { w: "Vịt", s: "cạc cạc", e: "🦆", q: "Tìm bạn vịt nào!", p: "Tuyệt vời, bạn vịt!" },
+      { w: "Gà", s: "cục tác", e: "🐔", q: "Tìm bạn gà nào!", p: "Giỏi lắm, bạn gà!" },
+      { w: "Bò", s: "ùm bò", e: "🐮", q: "Tìm bạn bò nào!", p: "Hay quá, bạn bò!" },
+      { w: "Heo", s: "ụt ịt", e: "🐷", q: "Tìm bạn heo nào!", p: "Đúng rồi, bạn heo!" },
+      { w: "Cá", s: "bơi tung tăng", e: "🐟", q: "Tìm bạn cá nào!", p: "Giỏi quá, bạn cá!" },
+      { w: "Chim", s: "chiếp chiếp", e: "🐦", q: "Tìm bạn chim nào!", p: "Tuyệt vời, bạn chim!" },
+      { w: "Thỏ", s: "nhảy lon ton", e: "🐰", q: "Tìm bạn thỏ nào!", p: "Giỏi quá, bạn thỏ!" },
+      { w: "Voi", s: "vòi dài", e: "🐘", q: "Tìm bạn voi nào!", p: "Đúng rồi, bạn voi!" },
+      { w: "Khỉ", s: "khẹc khẹc", e: "🐵", q: "Tìm bạn khỉ nào!", p: "Tuyệt vời, bạn khỉ!" },
+      { w: "Hổ", s: "gầm gừ", e: "🐯", q: "Tìm bạn hổ nào!", p: "Giỏi lắm, bạn hổ!" },
+      { w: "Sư tử", s: "chúa sơn lâm", e: "🦁", q: "Tìm bạn sư tử nào!", p: "Hay quá, bạn sư tử!" },
+      { w: "Cừu", s: "be be", e: "🐑", q: "Tìm bạn cừu nào!", p: "Đúng rồi, bạn cừu!" },
+      { w: "Ngựa", s: "hí vang", e: "🐴", q: "Tìm bạn ngựa nào!", p: "Giỏi quá, bạn ngựa!" },
+      { w: "Ếch", s: "ộp ộp", e: "🐸", q: "Tìm bạn ếch nào!", p: "Tuyệt vời, bạn ếch!" },
+      { w: "Gấu", s: "gấu bông đáng yêu", e: "🐻", q: "Tìm bạn gấu nào!", p: "Giỏi quá, bạn gấu!" },
+      { w: "Hươu cao cổ", s: "cổ cao vút", e: "🦒", q: "Tìm bạn hươu cao cổ nào!", p: "Đúng rồi, bạn hươu cao cổ!" },
+      { w: "Ngựa vằn", s: "sọc trắng đen", e: "🦓", q: "Tìm bạn ngựa vằn nào!", p: "Tuyệt vời, bạn ngựa vằn!" },
+      { w: "Hà mã", s: "há miệng to", e: "🦛", q: "Tìm bạn hà mã nào!", p: "Giỏi lắm, bạn hà mã!" },
+      { w: "Cá heo", s: "nhảy lên mặt nước", e: "🐬", q: "Tìm bạn cá heo nào!", p: "Hay quá, bạn cá heo!" },
+      { w: "Rùa", s: "bò chậm rãi", e: "🐢", q: "Tìm bạn rùa nào!", p: "Đúng rồi, bạn rùa!" },
+      { w: "Ong", s: "vo ve bay", e: "🐝", q: "Tìm bạn ong nào!", p: "Giỏi quá, bạn ong!" },
+      { w: "Bướm", s: "bay rập rờn", e: "🦋", q: "Tìm bạn bướm nào!", p: "Tuyệt vời, bạn bướm!" }
+    ]
+  },
+  food: {
+    name: "Đồ Ăn",
+    tip: "Trong bữa ăn, bố mẹ đưa ra 2 lựa chọn (ví dụ: chuối hoặc sữa), đọc chậm từng từ và khuyến khích bé gọi tên hoặc chỉ vào món bé muốn trước khi đưa.",
+    items: [
+      { w: "Cơm", s: "bát cơm dẻo", e: "🍚", q: "Tìm bát cơm nào!", p: "Giỏi quá, bát cơm!" },
+      { w: "Sữa", s: "hộp sữa ngon", e: "🥛", q: "Tìm hộp sữa nào!", p: "Đúng rồi, hộp sữa!" },
+      { w: "Chuối", s: "quả chuối vàng", e: "🍌", q: "Tìm quả chuối nào!", p: "Tuyệt vời, quả chuối!" },
+      { w: "Táo", s: "quả táo đỏ", e: "🍎", q: "Tìm quả táo nào!", p: "Giỏi lắm, quả táo!" },
+      { w: "Trứng", s: "quả trứng tròn", e: "🥚", q: "Tìm quả trứng nào!", p: "Hay quá, quả trứng!" },
+      { w: "Bánh", s: "cái bánh ngọt", e: "🍪", q: "Tìm cái bánh nào!", p: "Đúng rồi, cái bánh!" },
+      { w: "Nước", s: "cốc nước mát", e: "🥤", q: "Tìm cốc nước nào!", p: "Giỏi quá, cốc nước!" },
+      { w: "Thịt", s: "miếng thịt ngon", e: "🍗", q: "Tìm miếng thịt nào!", p: "Tuyệt vời, miếng thịt!" }
+    ]
+  },
+  family: {
+    name: "Gia Đình",
+    tip: "Bố mẹ có thể mở album ảnh gia đình trên điện thoại, chỉ vào từng người thân và đố bé gọi tên: 'Ai đây nhỉ? Bố đâu rồi?'.",
+    items: [
+      { w: "Bố", s: "bố yêu con", e: "👨", q: "Tìm bố nào!", p: "Giỏi quá, đây là bố!" },
+      { w: "Mẹ", s: "mẹ yêu con", e: "👩", q: "Tìm mẹ nào!", p: "Đúng rồi, đây là mẹ!" },
+      { w: "Ông", s: "ông nội, ông ngoại", e: "👴", q: "Tìm ông nào!", p: "Tuyệt vời, đây là ông!" },
+      { w: "Bà", s: "bà nội, bà ngoại", e: "👵", q: "Tìm bà nào!", p: "Giỏi lắm, đây là bà!" },
+      { w: "Anh", s: "anh trai", e: "👦", q: "Tìm anh nào!", p: "Hay quá, đây là anh!" },
+      { w: "Chị", s: "chị gái", e: "👧", q: "Tìm chị nào!", p: "Đúng rồi, đây là chị!" },
+      { w: "Em", s: "em bé", e: "👶", q: "Tìm em bé nào!", p: "Giỏi quá, đây là em!" },
+      { w: "Cô", s: "cô giáo, cô ruột", e: "👩‍🏫", q: "Tìm cô nào!", p: "Tuyệt vời, đây là cô!" },
+      { w: "Chú", s: "chú yêu con", e: "🧔", q: "Tìm chú nào!", p: "Giỏi lắm, đây là chú!" },
+      { w: "Bác", s: "bác cả", e: "🧑", q: "Tìm bác nào!", p: "Hay quá, đây là bác!" },
+      { w: "Thím", s: "thím hiền lành", e: "🧕", q: "Tìm thím nào!", p: "Đúng rồi, đây là thím!" },
+      { w: "Dì", s: "dì yêu con", e: "👱‍♀️", q: "Tìm dì nào!", p: "Giỏi quá, đây là dì!" }
+    ]
+  },
+  letters: {
+    name: "Chữ Cái",
+    tip: "Mỗi ngày chỉ nên làm quen 3–5 chữ cái quen thuộc, gắn với đồ vật hoặc tên người thân quanh bé, không ép bé đọc thuộc lòng cả bảng chữ cái một lúc.",
+    items: [
+      { w: "A", s: "a trong quả na", e: "A a", q: "Tìm chữ A nào!", p: "Giỏi quá, chữ A!" },
+      { w: "Ă", s: "ă trong con trăng", e: "Ă ă", q: "Tìm chữ Ă nào!", p: "Đúng rồi, chữ Ă!" },
+      { w: "Â", s: "â trong bầu trời", e: "Â â", q: "Tìm chữ Â nào!", p: "Tuyệt vời, chữ Â!" },
+      { w: "B", s: "b trong quả bóng", e: "B b", q: "Tìm chữ B nào!", p: "Giỏi lắm, chữ B!" },
+      { w: "C", s: "c trong con cá", e: "C c", q: "Tìm chữ C nào!", p: "Hay quá, chữ C!" },
+      { w: "D", s: "d trong con dê", e: "D d", q: "Tìm chữ D nào!", p: "Đúng rồi, chữ D!" },
+      { w: "Đ", s: "đ trong đám mây", e: "Đ đ", q: "Tìm chữ Đ nào!", p: "Giỏi quá, chữ Đ!" },
+      { w: "E", s: "e trong em bé", e: "E e", q: "Tìm chữ E nào!", p: "Tuyệt vời, chữ E!" },
+      { w: "Ê", s: "ê trong con ếch", e: "Ê ê", q: "Tìm chữ Ê nào!", p: "Giỏi lắm, chữ Ê!" },
+      { w: "G", s: "g trong con gà", e: "G g", q: "Tìm chữ G nào!", p: "Hay quá, chữ G!" },
+      { w: "H", s: "h trong hoa hồng", e: "H h", q: "Tìm chữ H nào!", p: "Đúng rồi, chữ H!" },
+      { w: "I", s: "i trong cái im lặng", e: "I i", q: "Tìm chữ I nào!", p: "Giỏi quá, chữ I!" },
+      { w: "K", s: "k trong cái kẹo", e: "K k", q: "Tìm chữ K nào!", p: "Tuyệt vời, chữ K!" },
+      { w: "L", s: "l trong lá cây", e: "L l", q: "Tìm chữ L nào!", p: "Giỏi lắm, chữ L!" },
+      { w: "M", s: "m trong mẹ yêu", e: "M m", q: "Tìm chữ M nào!", p: "Hay quá, chữ M!" },
+      { w: "N", s: "n trong quả na", e: "N n", q: "Tìm chữ N nào!", p: "Đúng rồi, chữ N!" },
+      { w: "O", s: "o trong quả nho", e: "O o", q: "Tìm chữ O nào!", p: "Giỏi quá, chữ O!" },
+      { w: "Ô", s: "ô trong cái ô tô", e: "Ô ô", q: "Tìm chữ Ô nào!", p: "Tuyệt vời, chữ Ô!" },
+      { w: "Ơ", s: "ơ trong lá cờ", e: "Ơ ơ", q: "Tìm chữ Ơ nào!", p: "Giỏi lắm, chữ Ơ!" },
+      { w: "P", s: "p trong đèn pin", e: "P p", q: "Tìm chữ P nào!", p: "Hay quá, chữ P!" },
+      { w: "Q", s: "q trong con quạ", e: "Q q", q: "Tìm chữ Q nào!", p: "Đúng rồi, chữ Q!" },
+      { w: "R", s: "r trong con rùa", e: "R r", q: "Tìm chữ R nào!", p: "Giỏi quá, chữ R!" },
+      { w: "S", s: "s trong con sóc", e: "S s", q: "Tìm chữ S nào!", p: "Tuyệt vời, chữ S!" },
+      { w: "T", s: "t trong quả táo", e: "T t", q: "Tìm chữ T nào!", p: "Giỏi lắm, chữ T!" },
+      { w: "U", s: "u trong đu đủ", e: "U u", q: "Tìm chữ U nào!", p: "Hay quá, chữ U!" },
+      { w: "Ư", s: "ư trong con sư tử", e: "Ư ư", q: "Tìm chữ Ư nào!", p: "Đúng rồi, chữ Ư!" },
+      { w: "V", s: "v trong con vịt", e: "V v", q: "Tìm chữ V nào!", p: "Giỏi quá, chữ V!" },
+      { w: "X", s: "x trong xe đạp", e: "X x", q: "Tìm chữ X nào!", p: "Tuyệt vời, chữ X!" },
+      { w: "Y", s: "y trong con yến", e: "Y y", q: "Tìm chữ Y nào!", p: "Giỏi lắm, chữ Y!" }
+    ]
+  },
+  numbers: {
+    name: "Con Số",
+    tip: "Hãy tập đếm chậm cùng bé qua đồ vật thật: chỉ ngón tay vào từng món (1... 2... 3...), chờ bé đọc theo hoặc vỗ tay theo nhịp đếm.",
+    items: [
+      { w: "Số 1", s: "một quả táo", e: "1️⃣ 🍎", q: "Tìm số 1 nào!", p: "Giỏi quá, số 1!" },
+      { w: "Số 2", s: "hai quả chuối", e: "2️⃣ 🍌🍌", q: "Tìm số 2 nào!", p: "Đúng rồi, số 2!" },
+      { w: "Số 3", s: "ba bông hoa", e: "3️⃣ 🌸🌸🌸", q: "Tìm số 3 nào!", p: "Tuyệt vời, số 3!" },
+      { w: "Số 4", s: "bốn ngôi sao", e: "4️⃣ ⭐⭐⭐⭐", q: "Tìm số 4 nào!", p: "Giỏi lắm, số 4!" },
+      { w: "Số 5", s: "năm cái bánh", e: "5️⃣ 🍪🍪🍪🍪🍪", q: "Tìm số 5 nào!", p: "Hay quá, số 5!" },
+      { w: "Số 6", s: "sáu trái tim", e: "6️⃣ ❤️❤️❤️❤️❤️❤️", q: "Tìm số 6 nào!", p: "Đúng rồi, số 6!" },
+      { w: "Số 7", s: "bảy chú ong", e: "7️⃣ 🐝🐝🐝🐝🐝🐝🐝", q: "Tìm số 7 nào!", p: "Giỏi quá, số 7!" },
+      { w: "Số 8", s: "tám chiếc lá", e: "8️⃣ 🍃🍃🍃🍃🍃🍃🍃🍃", q: "Tìm số 8 nào!", p: "Tuyệt vời, số 8!" },
+      { w: "Số 9", s: "chín quả bóng", e: "9️⃣ ⚽⚽⚽⚽⚽⚽⚽⚽⚽", q: "Tìm số 9 nào!", p: "Giỏi lắm, số 9!" },
+      { w: "Số 10", s: "mười chú cá", e: "🔟 🐟🐟🐟🐟🐟🐟🐟🐟🐟🐟", q: "Tìm số 10 nào!", p: "Hay quá, số 10!" }
+    ]
+  }
+};
+
+let curTopic = null, curIdx = 0, quizList = [], quizIdx = 0, optCount = 2, lockQuiz = false, holdTimer = null;
+let pauseSec = 3, followUpTimer = null, countdownInterval = null;
+
+function clearPaceTimers() {
+  clearTimeout(followUpTimer);
+  clearInterval(countdownInterval);
+  const el = document.getElementById('pace-status');
+  if (el) el.innerText = '';
+}
+
+function speakSingle(text) {
+  try {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'vi-VN';
+    u.rate = 0.8;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+function speakTwoSteps(firstText, secondText) {
+  clearPaceTimers();
+  speakSingle(firstText);
+  if (!secondText) return;
+
+  let left = pauseSec;
+  const statusEl = document.getElementById('pace-status');
+  if (statusEl) statusEl.innerText = `Đang chờ bé nghe... ${left}s`;
+
+  countdownInterval = setInterval(() => {
+    left -= 1;
+    if (left > 0 && statusEl) {
+      statusEl.innerText = `Đang chờ bé nghe... ${left}s`;
+    } else {
+      clearInterval(countdownInterval);
+    }
+  }, 1000);
+
+  followUpTimer = setTimeout(() => {
+    if (statusEl) statusEl.innerText = `Gợi ý: "${secondText}"`;
+    speakSingle(secondText);
+  }, pauseSec * 1000);
+}
+
+function setPauseSec(sec) {
+  pauseSec = sec;
+  [3, 4, 5].forEach(n => {
+    const btn = document.getElementById('pause-' + n);
+    if (btn) btn.classList.toggle('active', n === sec);
+  });
+}
+
+function showScreen(id) {
+  clearPaceTimers();
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('btn-home').style.display = (id === 's-home') ? 'none' : 'inline-block';
+}
+
+function goHome() {
+  clearPaceTimers();
+  try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
+  showScreen('s-home');
+}
+
+function startTopic(key) {
+  curTopic = key;
+  curIdx = 0;
+  renderCard();
+  showScreen('s-learn');
+}
+
+function renderCard() {
+  const list = DATA[curTopic].items;
+  const item = list[curIdx];
+  document.getElementById('learn-progress').innerText = `Thẻ ${curIdx + 1} / ${list.length}`;
+  document.getElementById('learn-emoji').innerText = item.e;
+  document.getElementById('learn-word').innerText = item.w;
+  document.getElementById('learn-sub').innerText = item.s;
+  document.getElementById('btn-prev').disabled = (curIdx === 0);
+  document.getElementById('btn-next').innerText = (curIdx === list.length - 1) ? 'Chơi trò chơi 🎮' : 'Tiếp theo ➡️';
+  speakCurrent();
+}
+
+function speakCurrent() {
+  const item = DATA[curTopic].items[curIdx];
+  speakTwoSteps(item.w, item.s);
+}
+
+function prevCard() { if (curIdx > 0) { curIdx--; renderCard(); } }
+function nextCard() {
+  const list = DATA[curTopic].items;
+  if (curIdx < list.length - 1) { curIdx++; renderCard(); }
+  else startQuiz();
+}
+
+function startQuiz() {
+  const list = [...DATA[curTopic].items].sort(() => Math.random() - 0.5);
+  quizList = list.slice(0, Math.min(5, list.length));
+  quizIdx = 0;
+  renderQuiz();
+  showScreen('s-quiz');
+}
+
+function toggleDiff() {
+  optCount = (optCount === 2) ? 3 : 2;
+  document.getElementById('btn-diff').innerText = `Mức độ: ${optCount} hình`;
+  renderQuiz();
+}
+
+function renderQuiz() {
+  lockQuiz = false;
+  const target = quizList[quizIdx];
+  document.getElementById('quiz-progress').innerText = `Câu ${quizIdx + 1} / ${quizList.length}`;
+  document.getElementById('quiz-question').innerText = target.q;
+
+  const others = DATA[curTopic].items.filter(x => x.w !== target.w).sort(() => Math.random() - 0.5).slice(0, optCount - 1);
+  const choices = [target, ...others].sort(() => Math.random() - 0.5);
+
+  const box = document.getElementById('quiz-options');
+  box.innerHTML = '';
+  choices.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-card';
+    btn.innerHTML = `<span class="emoji-big">${c.e}</span><span style="font-size:20px">${c.w}</span>`;
+    btn.onclick = () => checkAnswer(btn, c.w === target.w, target);
+    box.appendChild(btn);
+  });
+  speakQuestion();
+}
+
+function speakQuestion() {
+  speakSingle(quizList[quizIdx].q);
+}
+
+function checkAnswer(btn, isRight, target) {
+  if (lockQuiz) return;
+  if (isRight) {
+    lockQuiz = true;
+    btn.classList.add('correct');
+    speakSingle(target.p);
+    setTimeout(() => {
+      if (quizIdx < quizList.length - 1) { quizIdx++; renderQuiz(); }
+      else finishTopic();
+    }, 1600);
+  } else {
+    btn.classList.add('wrong');
+    speakSingle(`Chưa đúng rồi, ${target.q}`);
+    setTimeout(() => btn.classList.remove('wrong'), 900);
+  }
+}
+
+function finishTopic() {
+  const t = DATA[curTopic];
+  document.getElementById('done-msg').innerText = `Bé đã hoàn thành chủ đề ${t.name}!`;
+  document.getElementById('done-tip').innerText = t.tip;
+  speakSingle(`Hoan hô! Bé đã hoàn thành chủ đề ${t.name}!`);
+  showScreen('s-done');
+}
+
+function replayTopic() { startTopic(curTopic); }
+
+function startHold() {
+  holdTimer = setTimeout(() => showScreen('s-parent'), 2000);
+}
+function endHold() {
+  clearTimeout(holdTimer);
+}
+</script>
+</body>
+</html>
