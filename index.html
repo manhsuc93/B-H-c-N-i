@@ -813,7 +813,7 @@ function speakSingle(text) {
       const u = new SpeechSynthesisUtterance(chunk);
       if (viVoice) u.voice = viVoice;
       u.lang = 'vi-VN';
-      u.rate = 0.48;
+      u.rate = 0.56;
       u.pitch = 1.0;
 
       const endsSentence = /[.!?…]$/.test(chunk);
@@ -1064,11 +1064,11 @@ function checkAnswer(btn, isRight, target) {
     const badge = btn.querySelector('.celebrate-badge');
     if (badge) badge.innerText = '⭐ Đúng rồi! +5 điểm';
     const praise = PRAISE_LINES[(quizIdx + Math.floor(Math.random() * PRAISE_LINES.length)) % PRAISE_LINES.length];
-    speakSingle(`${praise} ${target.w}`);
+    speakSingle(praise);
     setTimeout(() => {
       if (quizIdx < quizList.length - 1) { quizIdx++; renderQuiz(); }
       else finishTopic();
-    }, 5200);
+    }, 3600);
   } else {
     btn.classList.add('wrong');
     const rightBtn = allBtns.find(b => b.innerText.includes(target.w));
