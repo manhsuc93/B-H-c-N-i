@@ -289,17 +289,26 @@
     color: #4C1D95;
     line-height: 1.5;
   }
-
-  .music-source-panel { width:100%; max-width:560px; margin:16px auto 4px; padding:16px; border-radius:20px; background:rgba(255,255,255,.92); border:2px solid #BFDBFE; text-align:left; }
-  .music-source-panel h3 { margin:4px 0 10px; color:#1D4ED8; font-size:18px; text-align:center; }
-  .music-label { display:block; margin:10px 0 6px; font-size:14px; font-weight:800; color:#334155; }
-  .music-source-panel input[type="file"], .music-source-panel input[type="url"] { width:100%; padding:11px; border:2px solid #BFDBFE; border-radius:12px; background:#fff; color:#1E293B; font-size:14px; }
-  .music-source-panel audio { display:block; width:100%; margin:12px 0 6px; }
-  .music-help { margin:8px 0; color:#64748B; font-size:12px; line-height:1.5; }
-  .music-divider { height:1px; background:#DBEAFE; margin:18px 0; }
-  .youtube-player-wrap { position:relative; width:100%; aspect-ratio:16/9; margin:12px 0; background:#0F172A; border-radius:14px; overflow:hidden; }
-  .youtube-player-wrap iframe { width:100%; height:100%; border:0; }
 </style>
+
+<style>
+/* Trình phát riêng cho chủ đề Nghe Nhạc */
+#music-player-panel { width:100%; margin:0 0 14px; text-align:left; }
+.music-source-card { background:#fff7ed; border:2px solid #fed7aa; border-radius:18px; padding:12px; margin-bottom:12px; }
+.music-source-title { font-size:17px; font-weight:900; color:#9a3412; margin:0 0 9px; }
+.music-youtube-frame { position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; border-radius:13px; background:#111827; }
+.music-youtube-frame iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+.music-url-row { display:flex; gap:7px; margin-top:9px; }
+.music-url-row input { min-width:0; flex:1; padding:10px; border:1px solid #fdba74; border-radius:10px; font-size:14px; }
+.music-url-row button,.music-action-btn { border:0; border-radius:10px; padding:10px 13px; font-weight:800; background:#ea580c; color:white; }
+.music-local-card { background:#eff6ff; border:2px solid #bfdbfe; border-radius:18px; padding:12px; }
+.music-local-card .music-source-title { color:#1d4ed8; }
+#local-music-file { display:block; width:100%; margin:8px 0; font-size:14px; }
+#local-audio-player { width:100%; margin-top:8px; }
+#music-player-panel .music-note { font-size:12px; color:#64748b; margin-top:7px; }
+@media(max-width:480px){ .music-url-row{flex-direction:column;} .music-url-row button{width:100%;} }
+</style>
+
 </head>
 <body>
 <div id="app">
@@ -399,7 +408,7 @@
       <button class="topic-card t-music" onclick="startTopic('music')">
         <span class="emoji-big">🎵</span>
         <span style="font-size:21px">Nghe Nhạc</span>
-        <span style="font-size:14px; opacity:0.85">16 bài hát thư giãn</span>
+        <span style="font-size:14px; opacity:0.85">YouTube và nhạc trong máy</span>
       </button>
     </div>
   </section>
@@ -408,43 +417,30 @@
   <section id="s-learn" class="screen">
     <div class="progress" id="learn-progress">Thẻ 1 / 8</div>
     <div class="card-main" onclick="speakCurrent()">
+      <div id="music-player-panel" style="display:none;" onclick="event.stopPropagation()">
+        <div class="music-source-card">
+          <div class="music-source-title">▶️ YouTube – video đã ghim</div>
+          <div class="music-youtube-frame">
+            <iframe id="music-youtube-frame" title="Video YouTube nghe nhạc" src="https://www.youtube-nocookie.com/embed/hl5XQo4Wy6Y?rel=0&playsinline=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
+          </div>
+          <div class="music-url-row">
+            <input id="music-youtube-url" type="url" value="https://youtu.be/hl5XQo4Wy6Y?feature=shared" placeholder="Dán link YouTube tại đây">
+            <button type="button" onclick="loadMusicYoutube()">Mở video</button>
+          </div>
+          <div class="music-note">Chạm nút phát ngay trong khung YouTube để nghe.</div>
+        </div>
+        <div class="music-local-card">
+          <div class="music-source-title">🎵 Nhạc có sẵn trên máy</div>
+          <input id="local-music-file" type="file" accept="audio/*">
+          <audio id="local-audio-player" controls preload="metadata"></audio>
+          <div class="music-note">Chọn một tệp nhạc trong điện thoại hoặc máy tính để phát.</div>
+        </div>
+      </div>
       <div class="emoji-hero" id="learn-emoji">🐶</div>
       <div class="word-title" id="learn-word">Chó</div>
       <div class="word-sub" id="learn-sub">gâu gâu</div>
       <div class="pace-status" id="pace-status"></div>
-      <button class="btn-sound" onclick="event.stopPropagation(); speakCurrent()">🔊 Đọc tên bài</button>
-      <div id="music-player-panel" style="display:none; width:100%; margin-top:6px;" onclick="event.stopPropagation()">
-        <div class="music-controls-row">
-          <button type="button" class="btn-music-play" id="btn-play-song" onclick="playCurrentSong()">🎶 Hát &amp; Ru Nhẹ</button>
-          <button type="button" class="btn-music-stop" onclick="stopRelaxMusic()">⏹️ Dừng nhạc</button>
-        </div>
-        <div class="music-lyrics-box" id="music-lyrics-box"></div>
-
-        <div class="music-source-panel">
-          <h3>🎧 Phát nhạc của gia đình</h3>
-          <label class="music-label" for="music-file">Chọn bài hát hoặc file nhạc trong điện thoại</label>
-          <input id="music-file" type="file" accept="audio/*" onchange="loadLocalMusic(event)">
-          <audio id="local-audio-player" controls preload="metadata"></audio>
-          <div class="music-controls-row">
-            <button type="button" class="btn-music-play" onclick="playLocalMusic()">▶️ Phát</button>
-            <button type="button" class="btn-music-stop" onclick="pauseLocalMusic()">⏸️ Tạm dừng</button>
-            <button type="button" class="btn-music-stop" onclick="stopLocalMusic()">⏹️ Dừng</button>
-          </div>
-          <p class="music-help">Bố mẹ có thể chọn MP3, M4A hoặc file âm thanh được hỗ trợ trên thiết bị.</p>
-          <div class="music-divider"></div>
-          <h3>▶️ Nghe YouTube</h3>
-          <label class="music-label" for="youtube-url">Dán đường dẫn video hoặc YouTube Shorts</label>
-          <input id="youtube-url" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
-          <button type="button" class="btn-music-play" onclick="loadYouTubeMusic()">Mở video YouTube</button>
-          <div id="youtube-player-wrap" class="youtube-player-wrap" style="display:none">
-            <iframe id="youtube-player" title="Trình phát YouTube" src="about:blank"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-          </div>
-          <button type="button" class="btn-music-stop" onclick="stopYouTubeMusic()">⏹️ Đóng YouTube</button>
-          <p class="music-help">Video phát trong khung ứng dụng; bố mẹ điều khiển phát/tạm dừng bằng nút của YouTube. Một số video có thể không cho nhúng, khi đó hãy mở trực tiếp trên YouTube.</p>
-        </div>
-      </div>
+      <button class="btn-sound" id="learn-sound-button" onclick="event.stopPropagation(); speakCurrent()">🔊 Đọc tên bài</button>
     </div>
     <div class="nav-row">
       <button class="btn-nav btn-secondary" id="btn-prev" onclick="prevCard()">⬅️ Trước</button>
@@ -1025,6 +1021,11 @@ function applyColorfulTheme(screenId, seedIndex = 0) {
 }
 
 function showScreen(id) {
+  if (id !== 's-learn' || curTopic !== 'music') {
+    stopMusicSources();
+    const ytFrame = document.getElementById('music-youtube-frame');
+    if (ytFrame) ytFrame.src = 'about:blank';
+  }
   clearPaceTimers();
   clearTimeout(speechQueueTimer);
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -1063,23 +1064,17 @@ function renderCard() {
   document.getElementById('btn-next').innerText = (curIdx === list.length - 1) ? 'Chơi trò chơi 🎮' : 'Tiếp theo ➡️';
   applyColorfulTheme('s-learn', curIdx);
   const musicPanel = document.getElementById('music-player-panel');
-  const lyricsBox = document.getElementById('music-lyrics-box');
-  if (musicPanel) {
-    const isMusic = (curTopic === 'music');
-    musicPanel.style.display = isMusic ? 'block' : 'none';
-    if (isMusic) {
-      stopRelaxMusic();
-      if (lyricsBox) lyricsBox.innerText = '♪ ' + (item.lyrics || item.s);
-      speakSingle(item.w);
-      setTimeout(() => {
-        if (curTopic === 'music' && document.getElementById('s-learn').classList.contains('active')) {
-          playCurrentSong();
-        }
-      }, 1200);
-      return;
-    } else {
-      stopRelaxMusic();
+  const soundButton = document.getElementById('learn-sound-button');
+  const isMusic = (curTopic === 'music');
+  if (musicPanel) musicPanel.style.display = isMusic ? 'block' : 'none';
+  if (soundButton) soundButton.style.display = isMusic ? 'none' : '';
+  if (isMusic) {
+    stopMusicSources();
+    const ytFrame = document.getElementById('music-youtube-frame');
+    if (ytFrame && (!ytFrame.getAttribute('src') || ytFrame.getAttribute('src') === 'about:blank')) {
+      ytFrame.src = 'https://www.youtube-nocookie.com/embed/hl5XQo4Wy6Y?rel=0&playsinline=1';
     }
+    return;
   }
   speakCurrent();
 }
@@ -1322,143 +1317,72 @@ function endHold() {
 }
 
 
-let relaxAudioCtx = null;
-let relaxNoteTimer = null;
-let relaxPlaying = false;
-
-function stopRelaxMusic() {
-  relaxPlaying = false;
-  clearTimeout(relaxNoteTimer);
-  if (relaxAudioCtx) {
-    try { relaxAudioCtx.close(); } catch (e) {}
-    relaxAudioCtx = null;
-  }
-  const btnPlay = document.getElementById('btn-play-song');
-  if (btnPlay) btnPlay.innerText = '🎶 Hát & Ru Nhẹ';
-}
-
-function playGentleNote(ctx, freq, durationSec) {
-  const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(freq, now);
-
-  gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(0.06, now + 0.08);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
-
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start(now);
-  osc.stop(now + durationSec + 0.03);
-}
-
-function playCurrentSong() {
-  if (curTopic !== 'music') return;
-  const item = getCurrentList()[curIdx];
-  if (!item) return;
-  stopRelaxMusic();
-  relaxPlaying = true;
-
-  const btnPlay = document.getElementById('btn-play-song');
-  if (btnPlay) btnPlay.innerText = '🎵 Đang phát nhẹ...';
-
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  if (AudioCtx) {
-    relaxAudioCtx = new AudioCtx();
-    const notes = Array.isArray(item.melody) && item.melody.length
-      ? item.melody
-      : [392.0, 440.0, 523.25, 440.0, 392.0];
-    let step = 0;
-
-    function tickNote() {
-      if (!relaxPlaying || !relaxAudioCtx) return;
-      const freq = notes[step % notes.length];
-      playGentleNote(relaxAudioCtx, freq, 0.72);
-      step += 1;
-      relaxNoteTimer = setTimeout(tickNote, 820);
-    }
-    tickNote();
-  }
-
-  speakSingle(`${item.w}. ${item.lyrics || item.s}`);
-}
-
-
 let localMusicObjectUrl = null;
 
-function loadLocalMusic(event) {
-  const file = event && event.target && event.target.files ? event.target.files[0] : null;
-  const player = document.getElementById('local-audio-player');
-  if (!file || !player) return;
-  if (localMusicObjectUrl) URL.revokeObjectURL(localMusicObjectUrl);
-  localMusicObjectUrl = URL.createObjectURL(file);
-  player.src = localMusicObjectUrl;
-  player.load();
-  stopYouTubeMusic();
-}
-
-async function playLocalMusic() {
-  const player = document.getElementById('local-audio-player');
-  if (!player || !player.src) {
-    alert('Bố mẹ hãy chọn một file nhạc trước nhé!');
-    return;
+function stopMusicSources() {
+  const audio = document.getElementById('local-audio-player');
+  if (audio) {
+    audio.pause();
+    audio.currentTime = 0;
   }
-  stopYouTubeMusic();
-  try { await player.play(); }
-  catch (err) { alert('Thiết bị chưa thể phát file này. Hãy thử định dạng MP3 hoặc M4A.'); }
+  const frame = document.getElementById('music-youtube-frame');
+  // Reloading the same pinned video stops any currently playing YouTube audio.
+  if (frame && curTopic !== 'music') {
+    frame.src = 'https://www.youtube-nocookie.com/embed/hl5XQo4Wy6Y?rel=0&playsinline=1';
+  }
 }
 
-function pauseLocalMusic() {
-  const player = document.getElementById('local-audio-player');
-  if (player) player.pause();
-}
-
-function stopLocalMusic() {
-  const player = document.getElementById('local-audio-player');
-  if (player) { player.pause(); player.currentTime = 0; }
-}
-
-function getYouTubeVideoId(rawUrl) {
+function youtubeEmbedUrl(raw) {
   try {
-    const url = new URL(rawUrl);
-    const host = url.hostname.replace(/^www\\./, '').toLowerCase();
-    if (host === 'youtu.be') return url.pathname.split('/').filter(Boolean)[0] || null;
-    if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
-      if (url.pathname === '/watch') return url.searchParams.get('v');
-      const parts = url.pathname.split('/').filter(Boolean);
-      if (['embed','shorts','live'].includes(parts[0])) return parts[1] || null;
+    const u = new URL(raw.trim());
+    let id = '';
+    if (u.hostname === 'youtu.be') id = u.pathname.split('/').filter(Boolean)[0] || '';
+    else if (u.hostname.includes('youtube.com')) {
+      if (u.pathname === '/watch') id = u.searchParams.get('v') || '';
+      else if (/^\/(shorts|live|embed)\//.test(u.pathname)) id = u.pathname.split('/')[2] || '';
     }
-  } catch (err) {}
-  return null;
+    return /^[A-Za-z0-9_-]{11}$/.test(id)
+      ? `https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1`
+      : '';
+  } catch (e) { return ''; }
 }
 
-function loadYouTubeMusic() {
-  const input = document.getElementById('youtube-url');
-  const wrap = document.getElementById('youtube-player-wrap');
-  const frame = document.getElementById('youtube-player');
-  const videoId = getYouTubeVideoId(input ? input.value.trim() : '');
-  if (!videoId || !/^[a-zA-Z0-9_-]{6,}$/.test(videoId)) {
-    alert('Đường dẫn YouTube chưa đúng. Bố mẹ hãy dán link video YouTube hợp lệ nhé.');
+function loadMusicYoutube() {
+  const input = document.getElementById('music-youtube-url');
+  const frame = document.getElementById('music-youtube-frame');
+  const audio = document.getElementById('local-audio-player');
+  if (!input || !frame) return;
+  const embed = youtubeEmbedUrl(input.value);
+  if (!embed) {
+    alert('Link YouTube chưa đúng. Vui lòng kiểm tra lại link.');
     return;
   }
-  stopLocalMusic();
-  frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(videoId) + '?playsinline=1&controls=1&rel=0';
-  wrap.style.display = 'block';
+  if (audio) { audio.pause(); audio.currentTime = 0; }
+  frame.src = embed;
 }
 
-function stopYouTubeMusic() {
-  const wrap = document.getElementById('youtube-player-wrap');
-  const frame = document.getElementById('youtube-player');
-  if (frame) frame.src = 'about:blank';
-  if (wrap) wrap.style.display = 'none';
-}
-
-function stopAllExternalMusic() {
-  stopLocalMusic();
-  stopYouTubeMusic();
-}
+document.addEventListener('DOMContentLoaded', () => {
+  const fileInput = document.getElementById('local-music-file');
+  const audio = document.getElementById('local-audio-player');
+  if (fileInput && audio) {
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      if (localMusicObjectUrl) URL.revokeObjectURL(localMusicObjectUrl);
+      localMusicObjectUrl = URL.createObjectURL(file);
+      const frame = document.getElementById('music-youtube-frame');
+      if (frame) frame.src = 'about:blank';
+      audio.src = localMusicObjectUrl;
+      audio.load();
+      const playAttempt = audio.play();
+      if (playAttempt && typeof playAttempt.catch === 'function') playAttempt.catch(() => {});
+    });
+    audio.addEventListener('play', () => {
+      const frame = document.getElementById('music-youtube-frame');
+      if (frame) frame.src = 'about:blank';
+    });
+  }
+});
 
 window.addEventListener('DOMContentLoaded', () => {
   const wScreen = document.getElementById('s-welcome');
