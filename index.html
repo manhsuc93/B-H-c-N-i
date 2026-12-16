@@ -164,6 +164,67 @@
     font-weight: 800;
   }
 
+
+  /* Sắc màu rực rỡ, sinh động cho từng chủ đề, câu hỏi và thẻ học */
+  body.theme-welcome { background: radial-gradient(circle at top left, #FCE7F3 0%, #FEF3C7 45%, #E0F2FE 100%); }
+  body.theme-home { background: linear-gradient(135deg, #FFFBEB 0%, #FCE7F3 50%, #E0E7FF 100%); }
+  body.theme-animals { background: linear-gradient(155deg, #DCFCE7 0%, #FEF9C3 52%, #E0F2FE 100%); }
+  body.theme-food { background: linear-gradient(155deg, #FFEDD5 0%, #FEF08A 52%, #FCE7F3 100%); }
+  body.theme-family { background: linear-gradient(155deg, #E0E7FF 0%, #FCE7F3 52%, #FEF3C7 100%); }
+  body.theme-letters { background: linear-gradient(155deg, #FCE7F3 0%, #F3E8FF 52%, #DBEAFE 100%); }
+  body.theme-numbers { background: linear-gradient(155deg, #CCFBF1 0%, #FEF9C3 52%, #E0E7FF 100%); }
+  body.theme-objects { background: linear-gradient(155deg, #E0F2FE 0%, #FCE7F3 52%, #DCFCE7 100%); }
+  body.theme-colors { background: linear-gradient(135deg, #FCE7F3 0%, #FEF08A 25%, #DCFCE7 50%, #E0F2FE 75%, #F3E8FF 100%); }
+  body.theme-vehicles { background: linear-gradient(155deg, #FEE2E2 0%, #FEF3C7 52%, #E0F2FE 100%); }
+  body.theme-mixed { background: linear-gradient(135deg, #FEF08A 0%, #FCE7F3 45%, #CCFBF1 100%); }
+  body.theme-memory { background: linear-gradient(155deg, #F3E8FF 0%, #FEF3C7 52%, #E0F2FE 100%); }
+  body.theme-parent { background: linear-gradient(155deg, #EFF6FF 0%, #FEF3C7 100%); }
+
+  .card-main {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(165deg, #FFFFFF 0%, #FFFBEB 48%, #FDF4FF 100%);
+    border: 4px solid #FBBF24;
+    box-shadow: 0 12px 28px rgba(217, 119, 6, 0.14);
+  }
+  .card-main::before {
+    content: "✨ 🌸 🌈 ⭐";
+    position: absolute;
+    top: 10px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 16px;
+    opacity: 0.72;
+    pointer-events: none;
+  }
+
+  /* Nền màu rực rỡ riêng cho từng chủ đề khi mở thẻ học hoặc câu hỏi */
+  #app.topic-bg-animals .card-main { background: linear-gradient(160deg, #F0FDF4 0%, #FEF9C3 55%, #E0F2FE 100%); border-color: #4ADE80; }
+  #app.topic-bg-food .card-main { background: linear-gradient(160deg, #FFF7ED 0%, #FEF08A 55%, #FCE7F3 100%); border-color: #FB923C; }
+  #app.topic-bg-family .card-main { background: linear-gradient(160deg, #EEF2FF 0%, #FCE7F3 55%, #FEF3C7 100%); border-color: #818CF8; }
+  #app.topic-bg-letters .card-main { background: linear-gradient(160deg, #FDF2F8 0%, #F3E8FF 55%, #DBEAFE 100%); border-color: #F472B6; }
+  #app.topic-bg-numbers .card-main { background: linear-gradient(160deg, #F0FDFA 0%, #FEF9C3 55%, #E0E7FF 100%); border-color: #2DD4BF; }
+  #app.topic-bg-objects .card-main { background: linear-gradient(160deg, #F0F9FF 0%, #FCE7F3 55%, #DCFCE7 100%); border-color: #38BDF8; }
+  #app.topic-bg-colors .card-main { background: linear-gradient(135deg, #FCE7F3 0%, #FEF9C3 35%, #DCFCE7 70%, #E0F2FE 100%); border-color: #C084FC; }
+  #app.topic-bg-vehicles .card-main { background: linear-gradient(160deg, #FEF2F2 0%, #FEF3C7 55%, #E0F2FE 100%); border-color: #F87171; }
+  #app.topic-bg-mixed .card-main { background: linear-gradient(145deg, #FEF9C3 0%, #FCE7F3 50%, #CCFBF1 100%); border-color: #EAB308; }
+
+  /* Nền sặc sỡ xoay vòng cho từng câu hỏi & từng lựa chọn */
+  .quiz-swatch-0 { background: linear-gradient(160deg, #FFF1F2 0%, #FFE4E6 100%); border-color: #FB7185 !important; }
+  .quiz-swatch-1 { background: linear-gradient(160deg, #FEFCE8 0%, #FEF08A 100%); border-color: #FACC15 !important; }
+  .quiz-swatch-2 { background: linear-gradient(160deg, #F0FDF4 0%, #DCFCE7 100%); border-color: #4ADE80 !important; }
+  .quiz-swatch-3 { background: linear-gradient(160deg, #EFF6FF 0%, #DBEAFE 100%); border-color: #60A5FA !important; }
+  .quiz-swatch-4 { background: linear-gradient(160deg, #FAF5FF 0%, #F3E8FF 100%); border-color: #C084FC !important; }
+  .quiz-swatch-5 { background: linear-gradient(160deg, #FFF7ED 0%, #FFEDD5 100%); border-color: #FB923C !important; }
+
+  .opt-card.opt-bg-0 { background: linear-gradient(160deg, #FFE4E6 0%, #FFFBEB 100%); border-color: #F43F5E; }
+  .opt-card.opt-bg-1 { background: linear-gradient(160deg, #FEF08A 0%, #F0FDF4 100%); border-color: #EAB308; }
+  .opt-card.opt-bg-2 { background: linear-gradient(160deg, #DCFCE7 0%, #EFF6FF 100%); border-color: #22C55E; }
+  .opt-card.opt-bg-3 { background: linear-gradient(160deg, #DBEAFE 0%, #FAF5FF 100%); border-color: #3B82F6; }
+  .opt-card.opt-bg-4 { background: linear-gradient(160deg, #F3E8FF 0%, #FCE7F3 100%); border-color: #A855F7; }
+
 </style>
 </head>
 <body>
@@ -171,7 +232,7 @@
   <header>
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
       <h1 onclick="goHome()" style="cursor:pointer">✨ Thế Giới Thần Tiên</h1>
-      <span class="role-badge" id="header-role-badge" onclick="showWelcome()" style="cursor:pointer" title="Đổi danh xưng">🧚 Bạn nhỏ</span>
+      <span class="role-badge" id="header-role-badge" onclick="showWelcome()" style="cursor:pointer" title="Đổi danh xưng">🧚 Bé ngoan</span>
     </div>
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
       <span class="score-pill" id="score-badge">⭐ <span id="score-value">0</span> điểm<span id="score-delta"></span></span>
@@ -185,7 +246,7 @@
     <div class="fairy-stage">
       <div class="sparkle-row">✨ 🌟 🦋 ✨</div>
       <div class="fairy-scene">🏰🧚‍♀️🦄🌈👑</div>
-      <div class="fairy-title">Xin Chào bạn đến với thế giới thần tiên</div>
+      <div class="fairy-title">Xin chào bé đến với thế giới thần tiên!</div>
       <p class="fairy-sub">Hãy chọn danh xưng Hoàng Tử hoặc Công Chúa để bước vào khu vườn kỳ diệu cùng khám phá âm thanh và hình ảnh thật rõ ràng nhé!</p>
       <div class="role-grid">
         <button class="role-card role-prince" onclick="chooseFairyRole('prince')">
@@ -517,7 +578,7 @@ function launchFireworks() {
     const by = canvas.height * (0.2 + Math.random() * 0.35);
     spawnBurst(bx, by);
     burstCount += 1;
-  }, 850);
+  }, 1250);
 
   if (fwAnimId) cancelAnimationFrame(fwAnimId);
   function loop() {
@@ -708,11 +769,11 @@ function chooseFairyRole(role) {
   if (role === 'prince') {
     if (badge) badge.innerText = '🤴 Hoàng Tử';
     goHome();
-    speakSingle('Xin chào Hoàng Tử! Chào mừng cậu ấm và anh hùng đến với thế giới thần tiên.');
+    speakSingle('Chào Hoàng tử! Chúc Hoàng tử vui chơi và học nói thật giỏi nhé.');
   } else {
     if (badge) badge.innerText = '👸 Công Chúa';
     goHome();
-    speakSingle('Xin chào Công Chúa! Chào mừng cô chủ và tiểu thư đến với thế giới thần tiên.');
+    speakSingle('Chào Công chúa! Chúc Công chúa vui chơi và học nói thật giỏi nhé.');
   }
 }
 
@@ -723,7 +784,7 @@ function showWelcome() {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('s-welcome').classList.add('active');
   document.getElementById('btn-home').style.display = 'none';
-  speakSingle('Xin Chào bạn đến với thế giới thần tiên. Hãy chọn Hoàng Tử hoặc Công Chúa nhé.');
+  speakSingle('Xin chào bé đến với thế giới thần tiên!. Hãy chọn Hoàng Tử hoặc Công Chúa nhé.');
 }
 
 function splitSpeechChunks(rawText) {
@@ -752,11 +813,11 @@ function speakSingle(text) {
       const u = new SpeechSynthesisUtterance(chunk);
       if (viVoice) u.voice = viVoice;
       u.lang = 'vi-VN';
-      u.rate = 0.58;
+      u.rate = 0.48;
       u.pitch = 1.0;
 
       const endsSentence = /[.!?…]$/.test(chunk);
-      const pauseBetweenChunks = endsSentence ? 1050 : 520;
+      const pauseBetweenChunks = endsSentence ? 1500 : 760;
 
       u.onend = () => {
         if (index + 1 < chunks.length) {
@@ -808,12 +869,54 @@ function setPauseSec(sec) {
   });
 }
 
+
+const QUIZ_SWATCH_CLASSES = [
+  'quiz-swatch-0',
+  'quiz-swatch-1',
+  'quiz-swatch-2',
+  'quiz-swatch-3',
+  'quiz-swatch-4',
+  'quiz-swatch-5'
+];
+
+function applyColorfulTheme(screenId, seedIndex = 0) {
+  const appEl = document.getElementById('app');
+  const bodyEl = document.body;
+  if (!appEl || !bodyEl) return;
+
+  bodyEl.className = '';
+  Array.from(appEl.classList)
+    .filter(c => c.startsWith('topic-bg-'))
+    .forEach(c => appEl.classList.remove(c));
+
+  const activeTopicKey = (curTopic && DATA[curTopic]) ? curTopic : (isMixedGame || curTopic === 'mixed' ? 'mixed' : null);
+  if (activeTopicKey) {
+    appEl.classList.add('topic-bg-' + activeTopicKey);
+  }
+
+  if (screenId === 's-welcome') bodyEl.classList.add('theme-welcome');
+  else if (screenId === 's-home') bodyEl.classList.add('theme-home');
+  else if (screenId === 's-memory') bodyEl.classList.add('theme-memory');
+  else if (screenId === 's-parent') bodyEl.classList.add('theme-parent');
+  else if (activeTopicKey) bodyEl.classList.add('theme-' + activeTopicKey);
+
+  const cardMains = document.querySelectorAll('.card-main');
+  cardMains.forEach((card, idx) => {
+    QUIZ_SWATCH_CLASSES.forEach(cls => card.classList.remove(cls));
+    if (screenId === 's-quiz' || screenId === 's-learn') {
+      const swatch = QUIZ_SWATCH_CLASSES[(Math.abs(Number(seedIndex) || 0) + idx) % QUIZ_SWATCH_CLASSES.length];
+      card.classList.add(swatch);
+    }
+  });
+}
+
 function showScreen(id) {
   clearPaceTimers();
   clearTimeout(speechQueueTimer);
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   document.getElementById('btn-home').style.display = (id === 's-home' || id === 's-welcome') ? 'none' : 'inline-block';
+  applyColorfulTheme(id, id === 's-quiz' ? quizIdx : curIdx);
 }
 
 function goHome() {
@@ -844,6 +947,7 @@ function renderCard() {
   document.getElementById('learn-sub').innerText = item.s;
   document.getElementById('btn-prev').disabled = (curIdx === 0);
   document.getElementById('btn-next').innerText = (curIdx === list.length - 1) ? 'Chơi trò chơi 🎮' : 'Tiếp theo ➡️';
+  applyColorfulTheme('s-learn', curIdx);
   speakCurrent();
 }
 
@@ -916,11 +1020,17 @@ function renderQuiz() {
   const others = distractorPool.sort(() => Math.random() - 0.5).slice(0, optCount - 1);
   const choices = [target, ...others].sort(() => Math.random() - 0.5);
 
+  applyColorfulTheme('s-quiz', quizIdx);
+  const banner = document.getElementById('quiz-target-banner');
+  if (banner) {
+    QUIZ_SWATCH_CLASSES.forEach(cls => banner.classList.remove(cls));
+    banner.classList.add(QUIZ_SWATCH_CLASSES[quizIdx % QUIZ_SWATCH_CLASSES.length]);
+  }
   const box = document.getElementById('quiz-options');
   box.innerHTML = '';
-  choices.forEach(c => {
+  choices.forEach((c, idx) => {
     const btn = document.createElement('button');
-    btn.className = 'opt-card';
+    btn.className = `opt-card opt-bg-${(quizIdx + idx) % 5}`;
     const badge = document.createElement('span');
     badge.className = 'celebrate-badge';
     const sayBtn = document.createElement('button');
@@ -958,7 +1068,7 @@ function checkAnswer(btn, isRight, target) {
     setTimeout(() => {
       if (quizIdx < quizList.length - 1) { quizIdx++; renderQuiz(); }
       else finishTopic();
-    }, 4200);
+    }, 5200);
   } else {
     btn.classList.add('wrong');
     const rightBtn = allBtns.find(b => b.innerText.includes(target.w));
@@ -1031,7 +1141,7 @@ function onFlipMemory(idx) {
         } else {
           speakSingle(`Giỏi quá, ${a.w}!`);
         }
-      }, 850);
+      }, 1250);
     } else {
       setTimeout(() => {
         memFlipped = [];
@@ -1082,7 +1192,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const wScreen = document.getElementById('s-welcome');
   if (wScreen && wScreen.classList.contains('active')) {
     setTimeout(() => {
-      speakSingle('Xin Chào bạn đến với thế giới thần tiên.');
+      speakSingle('Xin chào bé đến với thế giới thần tiên!.');
     }, 350);
   }
 });
