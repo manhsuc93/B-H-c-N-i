@@ -441,8 +441,8 @@ function renderCard() {
 function speakCurrent() {
   const item = DATA[curTopic].items[curIdx];
   const firstSpeech = item.speakFirst || item.w;
-  const secondSpeech = item.speakSub || item.s;
-  speakTwoSteps(firstSpeech, secondSpeech, item.s);
+  clearPaceTimers();
+  speakSingle(firstSpeech);
 }
 
 function prevCard() { if (curIdx > 0) { curIdx--; renderCard(); } }
