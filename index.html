@@ -313,7 +313,7 @@
   <section id="s-done" class="screen">
     <div class="card-main">
       <div class="emoji-hero">🎉</div>
-      <div class="word-title" style="font-size:30px">Hoan hô tiểu thư giỏi quá!</div>
+      <div class="word-title" style="font-size:30px">Hoan hô <span id="done-role-word">bạn nhỏ</span> giỏi quá!</div>
       <p id="done-msg" style="font-size:18px; color:#475569">Anh hùng đã hoàn thành chủ đề!</p>
       <div class="tip-box">
         <strong>💡 Mẹo tương tác cho bố mẹ hôm nay:</strong><br>
@@ -517,7 +517,7 @@ function launchFireworks() {
     const by = canvas.height * (0.2 + Math.random() * 0.35);
     spawnBurst(bx, by);
     burstCount += 1;
-  }, 450);
+  }, 850);
 
   if (fwAnimId) cancelAnimationFrame(fwAnimId);
   function loop() {
@@ -557,8 +557,8 @@ function launchFireworks() {
 
 const PRAISE_LINES = [
   "Hoan hô, giỏi quá!",
-  "Đúng rồi nè, tiểu thư siêu thật!",
-  "Tuyệt vời quá anh hùng ơi!",
+  "Đúng rồi nè, bạn nhỏ siêu thật!",
+  "Tuyệt vời quá thiên thần ơi!",
   "Chính xác luôn, vỗ tay nào!"
 ];
 
@@ -627,7 +627,7 @@ function getSpeechText(text) {
 
   // Sửa triệt để các cụm từ mà bộ đọc TTS của trình duyệt dễ đọc lệch âm cuối (ví dụ: "em bạn nhỏ" -> "em bớ", "con dê" -> "con dơ")
   const phoneticOverrides = {
-    'em thiên thần': 'em, cậu ấm',
+    'em thiên thần': 'em, bạn nhỏ',
     'con dê': 'con, dê',
     'con cá': 'con, cá',
     'con trăng': 'con, trăng',
@@ -688,12 +688,14 @@ function applyFairyRoleToText(text) {
     out = out
       .replace(/\bbạn nhỏ\b/gi, 'Hoàng Tử')
       .replace(/\bthiên thần\b/gi, 'cậu ấm')
+      .replace(/\bcông chúa\b/gi, 'Hoàng Tử')
       .replace(/\bcô chủ\b/gi, 'cậu ấm')
       .replace(/\btiểu thư\b/gi, 'anh hùng');
   } else if (activeFairyRole === 'princess') {
     out = out
       .replace(/\bbạn nhỏ\b/gi, 'Công Chúa')
       .replace(/\bthiên thần\b/gi, 'cô chủ')
+      .replace(/\bhoàng tử\b/gi, 'Công Chúa')
       .replace(/\bcậu ấm\b/gi, 'cô chủ')
       .replace(/\banh hùng\b/gi, 'tiểu thư');
   }
@@ -750,11 +752,11 @@ function speakSingle(text) {
       const u = new SpeechSynthesisUtterance(chunk);
       if (viVoice) u.voice = viVoice;
       u.lang = 'vi-VN';
-      u.rate = 0.68;
+      u.rate = 0.58;
       u.pitch = 1.0;
 
       const endsSentence = /[.!?…]$/.test(chunk);
-      const pauseBetweenChunks = endsSentence ? 520 : 280;
+      const pauseBetweenChunks = endsSentence ? 1050 : 520;
 
       u.onend = () => {
         if (index + 1 < chunks.length) {
@@ -956,7 +958,7 @@ function checkAnswer(btn, isRight, target) {
     setTimeout(() => {
       if (quizIdx < quizList.length - 1) { quizIdx++; renderQuiz(); }
       else finishTopic();
-    }, 3200);
+    }, 4200);
   } else {
     btn.classList.add('wrong');
     const rightBtn = allBtns.find(b => b.innerText.includes(target.w));
@@ -1029,7 +1031,7 @@ function onFlipMemory(idx) {
         } else {
           speakSingle(`Giỏi quá, ${a.w}!`);
         }
-      }, 450);
+      }, 850);
     } else {
       setTimeout(() => {
         memFlipped = [];
@@ -1040,17 +1042,26 @@ function onFlipMemory(idx) {
   }
 }
 
+function syncDoneScreenRole() {
+  const roleWordEl = document.getElementById('done-role-word');
+  const label = activeFairyRole === 'prince'
+    ? 'Hoàng Tử'
+    : (activeFairyRole === 'princess' ? 'Công Chúa' : 'bạn nhỏ');
+  if (roleWordEl) roleWordEl.innerText = label;
+}
+
 function finishTopic() {
+  syncDoneScreenRole();
   if (isMixedGame || curTopic === 'mixed') {
-    document.getElementById('done-msg').innerText = "Thiên thần đã hoàn thành Trò Chơi Tìm Hình!";
-    document.getElementById('done-tip').innerText = "Khi chơi tìm hình cùng con, bố mẹ hãy gọi tên vật thể thật chậm, chỉ tay gợi ý nếu cậu ấm lúng túng và vỗ tay khen ngợi ngay khi cô chủ chọn đúng nhé.";
-    speakSingle("Hoan hô! Tiểu thư đã hoàn thành Trò Chơi Tìm Hình!");
+    document.getElementById('done-msg').innerText = applyFairyRoleToText("Thiên thần đã hoàn thành Trò Chơi Tìm Hình!");
+    document.getElementById('done-tip').innerText = applyFairyRoleToText("Khi chơi tìm hình cùng con, bố mẹ hãy gọi tên vật thể thật chậm, chỉ tay gợi ý nếu bạn nhỏ lúng túng và vỗ tay khen ngợi ngay khi thiên thần chọn đúng nhé.");
+    speakSingle("Hoan hô! Bạn nhỏ đã hoàn thành Trò Chơi Tìm Hình!");
     showScreen('s-done');
     return;
   }
   const t = DATA[curTopic];
-  document.getElementById('done-msg').innerText = `Anh hùng đã hoàn thành chủ đề ${t.name}!`;
-  document.getElementById('done-tip').innerText = t.tip;
+  document.getElementById('done-msg').innerText = applyFairyRoleToText(`Thiên thần đã hoàn thành chủ đề ${t.name}!`);
+  document.getElementById('done-tip').innerText = applyFairyRoleToText(t.tip);
   speakSingle(`Hoan hô! Bạn nhỏ đã hoàn thành chủ đề ${t.name}!`);
   showScreen('s-done');
 }
