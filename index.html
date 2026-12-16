@@ -806,7 +806,12 @@ function getViVoice() {
   if (!('speechSynthesis' in window)) return null;
   const voices = window.speechSynthesis.getVoices() || [];
   const viVoices = voices.filter(v => v.lang && /^vi(-|$)/i.test(v.lang));
-  return viVoices.find(v => /^vi-VN$/i.test(v.lang)) || viVoices[0] || null;
+  if (!viVoices.length) return null;
+  // Ưu tiên giọng tiếng Việt Việt Nam có tên giọng rõ ràng; tránh chọn nhầm
+  // giọng đa ngôn ngữ/giọng đọc chất lượng thấp đứng đầu danh sách của máy.
+  const preferred = viVoices.find(v => /^vi-VN$/i.test(v.lang) &&
+    /(Linh|An|Mai|Vietnamese|Tiếng Việt|Google)/i.test(v.name || ''));
+  return preferred || viVoices.find(v => /^vi-VN$/i.test(v.lang)) || viVoices[0];
 }
 
 if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
@@ -817,9 +822,9 @@ let activeFairyRole = null;
 let speechQueueTimer = null;
 
 function applyFairyRoleToText(text) {
-  // Dùng cách gọi phổ thông, dễ nghe cho trẻ. Không tự đổi “bạn nhỏ” thành
-  // “Hoàng Tử/Công Chúa”, cũng không dùng các từ “cậu ấm/cô chủ/tiểu thư”.
-  return String(text || '').replace(/\b(?:cậu ấm|cô chủ|tiểu thư|anh hùng|thiên thần|bạn nhỏ)\b/gi, 'em bé');
+  // Không tự thay từ/cụm từ trước khi đọc. Giữ nguyên nội dung hiển thị,
+  // đặc biệt các tiếng có dấu như “em bé”, để tránh làm sai từ người dùng dạy bé.
+  return String(text || '');
 }
 function chooseFairyRole(role) {
   activeFairyRole = role;
@@ -871,7 +876,7 @@ function speakSingle(text) {
       const u = new SpeechSynthesisUtterance(chunk);
       if (viVoice) u.voice = viVoice;
       u.lang = 'vi-VN';
-      u.rate = 0.82;
+      u.rate = 0.95;
       u.pitch = 1.0;
 
       const endsSentence = /[.!?…]$/.test(chunk);
