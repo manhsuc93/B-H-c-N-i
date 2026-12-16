@@ -530,7 +530,7 @@ function checkAnswer(btn, isRight, target) {
     setTimeout(() => {
       if (quizIdx < quizList.length - 1) { quizIdx++; renderQuiz(); }
       else finishTopic();
-    }, 1600);
+    }, 3200);
   } else {
     btn.classList.add('wrong');
     speakSingle(`Chưa đúng rồi, ${target.q}`);
