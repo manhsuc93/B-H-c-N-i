@@ -289,6 +289,16 @@
     color: #4C1D95;
     line-height: 1.5;
   }
+
+  .music-source-panel { width:100%; max-width:560px; margin:16px auto 4px; padding:16px; border-radius:20px; background:rgba(255,255,255,.92); border:2px solid #BFDBFE; text-align:left; }
+  .music-source-panel h3 { margin:4px 0 10px; color:#1D4ED8; font-size:18px; text-align:center; }
+  .music-label { display:block; margin:10px 0 6px; font-size:14px; font-weight:800; color:#334155; }
+  .music-source-panel input[type="file"], .music-source-panel input[type="url"] { width:100%; padding:11px; border:2px solid #BFDBFE; border-radius:12px; background:#fff; color:#1E293B; font-size:14px; }
+  .music-source-panel audio { display:block; width:100%; margin:12px 0 6px; }
+  .music-help { margin:8px 0; color:#64748B; font-size:12px; line-height:1.5; }
+  .music-divider { height:1px; background:#DBEAFE; margin:18px 0; }
+  .youtube-player-wrap { position:relative; width:100%; aspect-ratio:16/9; margin:12px 0; background:#0F172A; border-radius:14px; overflow:hidden; }
+  .youtube-player-wrap iframe { width:100%; height:100%; border:0; }
 </style>
 </head>
 <body>
@@ -409,6 +419,31 @@
           <button type="button" class="btn-music-stop" onclick="stopRelaxMusic()">⏹️ Dừng nhạc</button>
         </div>
         <div class="music-lyrics-box" id="music-lyrics-box"></div>
+
+        <div class="music-source-panel">
+          <h3>🎧 Phát nhạc của gia đình</h3>
+          <label class="music-label" for="music-file">Chọn bài hát hoặc file nhạc trong điện thoại</label>
+          <input id="music-file" type="file" accept="audio/*" onchange="loadLocalMusic(event)">
+          <audio id="local-audio-player" controls preload="metadata"></audio>
+          <div class="music-controls-row">
+            <button type="button" class="btn-music-play" onclick="playLocalMusic()">▶️ Phát</button>
+            <button type="button" class="btn-music-stop" onclick="pauseLocalMusic()">⏸️ Tạm dừng</button>
+            <button type="button" class="btn-music-stop" onclick="stopLocalMusic()">⏹️ Dừng</button>
+          </div>
+          <p class="music-help">Bố mẹ có thể chọn MP3, M4A hoặc file âm thanh được hỗ trợ trên thiết bị.</p>
+          <div class="music-divider"></div>
+          <h3>▶️ Nghe YouTube</h3>
+          <label class="music-label" for="youtube-url">Dán đường dẫn video hoặc YouTube Shorts</label>
+          <input id="youtube-url" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
+          <button type="button" class="btn-music-play" onclick="loadYouTubeMusic()">Mở video YouTube</button>
+          <div id="youtube-player-wrap" class="youtube-player-wrap" style="display:none">
+            <iframe id="youtube-player" title="Trình phát YouTube" src="about:blank"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          </div>
+          <button type="button" class="btn-music-stop" onclick="stopYouTubeMusic()">⏹️ Đóng YouTube</button>
+          <p class="music-help">Video phát trong khung ứng dụng; bố mẹ điều khiển phát/tạm dừng bằng nút của YouTube. Một số video có thể không cho nhúng, khi đó hãy mở trực tiếp trên YouTube.</p>
+        </div>
       </div>
     </div>
     <div class="nav-row">
@@ -1348,6 +1383,81 @@ function playCurrentSong() {
   }
 
   speakSingle(`${item.w}. ${item.lyrics || item.s}`);
+}
+
+
+let localMusicObjectUrl = null;
+
+function loadLocalMusic(event) {
+  const file = event && event.target && event.target.files ? event.target.files[0] : null;
+  const player = document.getElementById('local-audio-player');
+  if (!file || !player) return;
+  if (localMusicObjectUrl) URL.revokeObjectURL(localMusicObjectUrl);
+  localMusicObjectUrl = URL.createObjectURL(file);
+  player.src = localMusicObjectUrl;
+  player.load();
+  stopYouTubeMusic();
+}
+
+async function playLocalMusic() {
+  const player = document.getElementById('local-audio-player');
+  if (!player || !player.src) {
+    alert('Bố mẹ hãy chọn một file nhạc trước nhé!');
+    return;
+  }
+  stopYouTubeMusic();
+  try { await player.play(); }
+  catch (err) { alert('Thiết bị chưa thể phát file này. Hãy thử định dạng MP3 hoặc M4A.'); }
+}
+
+function pauseLocalMusic() {
+  const player = document.getElementById('local-audio-player');
+  if (player) player.pause();
+}
+
+function stopLocalMusic() {
+  const player = document.getElementById('local-audio-player');
+  if (player) { player.pause(); player.currentTime = 0; }
+}
+
+function getYouTubeVideoId(rawUrl) {
+  try {
+    const url = new URL(rawUrl);
+    const host = url.hostname.replace(/^www\\./, '').toLowerCase();
+    if (host === 'youtu.be') return url.pathname.split('/').filter(Boolean)[0] || null;
+    if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+      if (url.pathname === '/watch') return url.searchParams.get('v');
+      const parts = url.pathname.split('/').filter(Boolean);
+      if (['embed','shorts','live'].includes(parts[0])) return parts[1] || null;
+    }
+  } catch (err) {}
+  return null;
+}
+
+function loadYouTubeMusic() {
+  const input = document.getElementById('youtube-url');
+  const wrap = document.getElementById('youtube-player-wrap');
+  const frame = document.getElementById('youtube-player');
+  const videoId = getYouTubeVideoId(input ? input.value.trim() : '');
+  if (!videoId || !/^[a-zA-Z0-9_-]{6,}$/.test(videoId)) {
+    alert('Đường dẫn YouTube chưa đúng. Bố mẹ hãy dán link video YouTube hợp lệ nhé.');
+    return;
+  }
+  stopLocalMusic();
+  frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(videoId) + '?playsinline=1&controls=1&rel=0';
+  wrap.style.display = 'block';
+}
+
+function stopYouTubeMusic() {
+  const wrap = document.getElementById('youtube-player-wrap');
+  const frame = document.getElementById('youtube-player');
+  if (frame) frame.src = 'about:blank';
+  if (wrap) wrap.style.display = 'none';
+}
+
+function stopAllExternalMusic() {
+  stopLocalMusic();
+  stopYouTubeMusic();
 }
 
 window.addEventListener('DOMContentLoaded', () => {
