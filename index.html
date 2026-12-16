@@ -289,6 +289,18 @@
     color: #4C1D95;
     line-height: 1.5;
   }
+
+  .child-name-wrap { max-width:440px; margin:0 auto 18px; width:100%; text-align:left; }
+  .child-name-wrap label { display:block; font-weight:800; color:#92400E; margin:0 0 7px; }
+  .child-name-wrap input { width:100%; padding:14px 15px; border:2px solid #F59E0B; border-radius:15px; font-size:18px; background:#fff; color:#1E293B; user-select:text; }
+  .child-name-wrap input:focus { outline:3px solid rgba(245,158,11,.2); }
+  #child-name-error { display:none; color:#B91C1C; font-size:13px; font-weight:700; margin-top:6px; }
+  .stats-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:12px 0; }
+  .stats-card { border:2px solid #BFDBFE; background:#EFF6FF; border-radius:16px; padding:14px; text-align:center; }
+  .stats-number { display:block; font-size:30px; font-weight:900; color:#1D4ED8; }
+  .stats-label { font-size:13px; color:#334155; font-weight:700; }
+  #visitor-stats-status { font-size:13px; color:#64748B; margin-top:8px; line-height:1.45; }
+
 </style>
 
 <style>
@@ -331,6 +343,11 @@
       <div class="fairy-scene">🏰🧚‍♀️🦄🌈👑</div>
       <div class="fairy-title">Xin chào bé đến với thế giới thần tiên!</div>
       <p class="fairy-sub">Hãy chọn danh xưng Hoàng Tử hoặc Công Chúa để bước vào khu vườn kỳ diệu cùng khám phá âm thanh và hình ảnh thật rõ ràng nhé!</p>
+      <div class="child-name-wrap">
+        <label for="child-name-input">🌟 Tên của bé (bắt buộc)</label>
+        <input id="child-name-input" type="text" maxlength="24" autocomplete="given-name" placeholder="Ví dụ: Minh Anh" required aria-describedby="child-name-error">
+        <div id="child-name-error" role="alert">Bố mẹ vui lòng nhập tên bé trước khi chọn Hoàng Tử hoặc Công Chúa nhé!</div>
+      </div>
       <div class="role-grid">
         <button class="role-card role-prince" onclick="chooseFairyRole('prince')">
           <span class="emoji-big">🤴</span>
@@ -342,6 +359,16 @@
           <span style="font-size:22px">Công Chúa</span>
           <span style="font-size:13px; opacity:0.85">Cô chủ &bull; Tiểu thư</span>
         </button>
+      </div>
+      <div class="welcome-stats-wrap" style="max-width:520px;margin:18px auto 0;width:100%;text-align:left;">
+        <div class="tip-box" style="background:#F0FDF4;border-color:#86EFAC;color:#14532D">
+          <strong>📊 Thống kê lượt sử dụng ứng dụng</strong>
+          <div class="stats-grid">
+            <div class="stats-card"><span class="stats-number" id="stats-online">—</span><span class="stats-label">Đang online</span></div>
+            <div class="stats-card"><span class="stats-number" id="stats-today">—</span><span class="stats-label">Thiết bị truy cập hôm nay</span></div>
+          </div>
+          <div id="visitor-stats-status">Đang kiểm tra kết nối thống kê…</div>
+        </div>
       </div>
     </div>
     <div class="qr-support-box">
@@ -529,6 +556,9 @@
   </section>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script>
 const DATA = {
   animals: {
@@ -820,23 +850,43 @@ if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== un
 
 let activeFairyRole = null;
 let speechQueueTimer = null;
+let childName = localStorage.getItem('fairyChildName') || '';
 
+function getChildTitle() {
+  const roleName = activeFairyRole === 'prince' ? 'Hoàng tử' : 'Công chúa';
+  return `${childName} ${roleName}`.trim();
+}
 function applyFairyRoleToText(text) {
-  // Không tự thay từ/cụm từ trước khi đọc. Giữ nguyên nội dung hiển thị,
-  // đặc biệt các tiếng có dấu như “em bé”, để tránh làm sai từ người dùng dạy bé.
-  return String(text || '');
+  let value = String(text || '');
+  if (!childName || !activeFairyRole) return value;
+  const title = getChildTitle();
+  // Cá nhân hóa lời chào/khen; không thay đổi các từ đang được dạy trên thẻ.
+  value = value.replace(/Thiên thần|thiên thần|Bạn nhỏ|bạn nhỏ/g, title);
+  return value;
 }
 function chooseFairyRole(role) {
+  const input = document.getElementById('child-name-input');
+  const error = document.getElementById('child-name-error');
+  const enteredName = (input && input.value || '').trim().replace(/\s+/g, ' ');
+  if (!enteredName) {
+    if (error) error.style.display = 'block';
+    if (input) { input.focus(); input.setAttribute('aria-invalid', 'true'); }
+    return;
+  }
+  childName = enteredName.slice(0, 24);
+  localStorage.setItem('fairyChildName', childName);
+  if (error) error.style.display = 'none';
+  if (input) input.removeAttribute('aria-invalid');
   activeFairyRole = role;
   const badge = document.getElementById('header-role-badge');
   if (role === 'prince') {
-    if (badge) badge.innerText = '🤴 Hoàng Tử';
+    if (badge) badge.innerText = `🤴 ${getChildTitle()}`;
     goHome();
-    speakSingle('Chào Hoàng tử! Chúc Hoàng tử vui chơi và học nói thật giỏi nhé.');
+    speakSingle(`Xin chào ${getChildTitle()}! Chúc ${getChildTitle()} vui chơi và học nói thật giỏi nhé.`);
   } else {
-    if (badge) badge.innerText = '👸 Công Chúa';
+    if (badge) badge.innerText = `👸 ${getChildTitle()}`;
     goHome();
-    speakSingle('Chào Công chúa! Chúc Công chúa vui chơi và học nói thật giỏi nhé.');
+    speakSingle(`Xin chào ${getChildTitle()}! Chúc ${getChildTitle()} vui chơi và học nói thật giỏi nhé.`);
   }
 }
 
@@ -847,7 +897,7 @@ function showWelcome() {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('s-welcome').classList.add('active');
   document.getElementById('btn-home').style.display = 'none';
-  speakSingle('Xin chào bé đến với thế giới thần tiên!. Hãy chọn Hoàng Tử hoặc Công Chúa nhé.');
+  speakSingle(childName ? `Xin chào ${childName}, hãy chọn Hoàng Tử hoặc Công Chúa nhé.` : 'Chào mừng bé đến với thế giới thần tiên. Bố mẹ hãy nhập tên bé trước nhé.');
 }
 
 function splitSpeechChunks(rawText) {
@@ -985,6 +1035,7 @@ function showScreen(id) {
   document.getElementById(id).classList.add('active');
   document.getElementById('btn-home').style.display = (id === 's-home' || id === 's-welcome') ? 'none' : 'inline-block';
   applyColorfulTheme(id, id === 's-quiz' ? quizIdx : curIdx);
+  if (id === 's-parent') initVisitorStats();
 }
 
 function goHome() {
@@ -1315,6 +1366,15 @@ function loadMusicYoutube() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  const nameField = document.getElementById('child-name-input');
+  if (nameField) nameField.addEventListener('input', () => {
+    const error = document.getElementById('child-name-error');
+    if (error && nameField.value.trim()) error.style.display = 'none';
+    nameField.removeAttribute('aria-invalid');
+  });
+});
+
+document.addEventListener('DOMContentLoaded', () => {
   const fileInput = document.getElementById('local-music-file');
   const audio = document.getElementById('local-audio-player');
   if (fileInput && audio) {
@@ -1337,11 +1397,82 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+// THỐNG KÊ ONLINE: dùng Firebase Realtime Database (miễn phí theo hạn mức).
+// Chỉ lưu mã ẩn danh và số lượt; KHÔNG gửi tên bé lên máy chủ.
+const VISITOR_FIREBASE_CONFIG = {
+  apiKey: "YOUR_FIREBASE_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+  projectId: "YOUR_PROJECT_ID",
+  appId: "YOUR_FIREBASE_APP_ID"
+};
+let visitorStatsStarted = false;
+function vietnamDateKey() {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh', year:'numeric', month:'2-digit', day:'2-digit' }).formatToParts(new Date());
+  const get = type => parts.find(p => p.type === type)?.value || '';
+  return `${get('year')}-${get('month')}-${get('day')}`;
+}
+function setVisitorStatsStatus(message) {
+  const el = document.getElementById('visitor-stats-status');
+  if (el) el.textContent = message;
+}
+function initVisitorStats() {
+  if (visitorStatsStarted) return;
+  visitorStatsStarted = true;
+  const configReady = VISITOR_FIREBASE_CONFIG.apiKey !== 'YOUR_FIREBASE_API_KEY' &&
+    VISITOR_FIREBASE_CONFIG.projectId !== 'YOUR_PROJECT_ID' &&
+    VISITOR_FIREBASE_CONFIG.appId !== 'YOUR_FIREBASE_APP_ID';
+  if (!configReady || !window.firebase) {
+    setVisitorStatsStatus('Chưa kết nối máy chủ thống kê. Cần cấu hình Firebase để xem số liệu chung của tất cả người dùng. Tên bé chỉ lưu trên thiết bị, không gửi lên máy chủ.');
+    return;
+  }
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(VISITOR_FIREBASE_CONFIG);
+    firebase.auth().signInAnonymously().then(() => {
+      const db = firebase.database();
+      const uid = firebase.auth().currentUser.uid;
+      const tabId = sessionStorage.getItem('fairyStatsTab') || (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}_${Math.random().toString(36).slice(2)}`);
+      sessionStorage.setItem('fairyStatsTab', tabId);
+      const presenceRef = db.ref(`presence/${uid}/${tabId}`);
+      presenceRef.onDisconnect().remove();
+      return presenceRef.set({ connectedAt: firebase.database.ServerValue.TIMESTAMP }).then(() => {
+        db.ref('presence').on('value', snap => {
+          let count = 0;
+          snap.forEach(userSnap => { count += userSnap.numChildren(); });
+          const el = document.getElementById('stats-online');
+          if (el) el.textContent = String(count);
+        });
+        const dayRef = db.ref(`dailyVisits/${vietnamDateKey()}/${uid}`);
+        return dayRef.set(true).then(() => {
+          db.ref(`dailyVisits/${vietnamDateKey()}`).on('value', snap => {
+            const el = document.getElementById('stats-today');
+            if (el) el.textContent = String(snap.numChildren());
+          });
+          setVisitorStatsStatus('Đã kết nối thống kê trực tuyến. Lượt trong ngày tính theo thiết bị/trình duyệt ẩn danh; một người dùng nhiều thiết bị có thể được tính nhiều lần.');
+        });
+      });
+    }).catch(err => {
+      console.warn('Visitor stats unavailable:', err);
+      setVisitorStatsStatus('Không kết nối được thống kê. Hãy kiểm tra cấu hình Firebase và quyền truy cập cơ sở dữ liệu.');
+    });
+  } catch (err) {
+    console.warn('Firebase stats error:', err);
+    setVisitorStatsStatus('Có lỗi khi khởi tạo thống kê Firebase.');
+  }
+}
+
 window.addEventListener('DOMContentLoaded', () => {
+  const nameInput = document.getElementById('child-name-input');
+  if (nameInput && childName) nameInput.value = childName;
+  if (childName && activeFairyRole) {
+    const badge = document.getElementById('header-role-badge');
+    if (badge) badge.innerText = `${activeFairyRole === 'prince' ? '🤴' : '👸'} ${getChildTitle()}`;
+  }
+  initVisitorStats();
   const wScreen = document.getElementById('s-welcome');
   if (wScreen && wScreen.classList.contains('active')) {
     setTimeout(() => {
-      speakSingle('Xin chào bé đến với thế giới thần tiên!.');
+      speakSingle(childName ? `Xin chào ${childName}, hãy nhập tên và chọn danh xưng nhé.` : 'Chào mừng bé đến với thế giới thần tiên. Bố mẹ hãy nhập tên bé trước nhé.');
     }, 350);
   }
 });
