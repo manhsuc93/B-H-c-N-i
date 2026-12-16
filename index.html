@@ -68,13 +68,20 @@
   .mem-card.flipped, .mem-card.matched { background: #FFFFFF; border-color: #38BDF8; }
   .mem-card.matched { border-color: #22C55E; background: #DCFCE7; animation: hopJoy 0.55s ease; }
 
+
+  .score-pill { background: #FEF3C7; color: #92400E; border: 2px solid #F59E0B; border-radius: 999px; padding: 8px 14px; font-weight: 800; font-size: 15px; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 3px 0 rgba(217, 119, 6, 0.16); }
+  .score-plus { color: #16A34A; font-weight: 900; margin-left: 4px; animation: hopJoy 0.6s ease; }
+  #fireworks-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999; display: none; }
+  #fireworks-banner { position: fixed; top: 18%; left: 50%; transform: translateX(-50%); background: rgba(255, 251, 235, 0.96); border: 4px solid #F59E0B; border-radius: 28px; padding: 18px 28px; text-align: center; box-shadow: 0 14px 36px rgba(0,0,0,0.18); z-index: 10000; display: none; animation: hopJoy 0.7s ease; }
+
 </style>
 </head>
 <body>
 <div id="app">
   <header>
     <h1 onclick="goHome()" style="cursor:pointer">🌞 Bé Học Nói Vui</h1>
-    <div>
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+      <span class="score-pill" id="score-badge">⭐ <span id="score-value">0</span> điểm<span id="score-delta"></span></span>
       <button id="btn-home" class="btn-top" style="display:none" onclick="goHome()">🏠 Trang chủ</button>
       <button id="btn-parent" class="btn-top" onmousedown="startHold()" onmouseup="endHold()" ontouchstart="startHold()" ontouchend="endHold()">🔒 Bố mẹ (giữ 2s)</button>
     </div>
@@ -313,6 +320,122 @@ let pauseSec = 3, followUpTimer = null, countdownInterval = null;
 let isMixedGame = false;
 let recentQuizKeys = [];
 let memCards = [], memFlipped = [], memLock = false, memMatchedCount = 0;
+
+
+let score = 0;
+let fireworksTriggeredForHundred = false;
+let fwAnimId = null;
+let fwStopTimer = null;
+
+function updateScoreUI(delta = 0) {
+  const valEl = document.getElementById('score-value');
+  const deltaEl = document.getElementById('score-delta');
+  if (valEl) valEl.innerText = String(score);
+  if (deltaEl && delta > 0) {
+    deltaEl.className = 'score-plus';
+    deltaEl.innerText = `+${delta}`;
+    setTimeout(() => {
+      if (deltaEl) {
+        deltaEl.innerText = '';
+        deltaEl.className = '';
+      }
+    }, 1100);
+  }
+}
+
+function addScore(points) {
+  score += points;
+  updateScoreUI(points);
+  if (score >= 100 && !fireworksTriggeredForHundred) {
+    fireworksTriggeredForHundred = true;
+    launchFireworks();
+  }
+}
+
+function launchFireworks() {
+  const canvas = document.getElementById('fireworks-canvas');
+  const banner = document.getElementById('fireworks-banner');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.style.display = 'block';
+  if (banner) banner.style.display = 'block';
+
+  const resize = () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  };
+  resize();
+  window.addEventListener('resize', resize);
+
+  const colors = ['#EF4444', '#F59E0B', '#10B981', '#3B82F6', '#A855F7', '#EC4899'];
+  const particles = [];
+
+  function spawnBurst(cx, cy) {
+    const count = 34;
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+      const speed = 2.2 + Math.random() * 5.2;
+      particles.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        alpha: 1,
+        radius: 3 + Math.random() * 3.5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        gravity: 0.08
+      });
+    }
+  }
+
+  spawnBurst(canvas.width * 0.5, canvas.height * 0.35);
+  let burstCount = 1;
+  const burstInterval = setInterval(() => {
+    if (burstCount >= 6) {
+      clearInterval(burstInterval);
+      return;
+    }
+    const bx = canvas.width * (0.2 + Math.random() * 0.6);
+    const by = canvas.height * (0.2 + Math.random() * 0.35);
+    spawnBurst(bx, by);
+    burstCount += 1;
+  }, 450);
+
+  if (fwAnimId) cancelAnimationFrame(fwAnimId);
+  function loop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.gravity;
+      p.alpha -= 0.016;
+      if (p.alpha <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.alpha);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.fill();
+      ctx.restore();
+    }
+    fwAnimId = requestAnimationFrame(loop);
+  }
+  loop();
+
+  clearTimeout(fwStopTimer);
+  fwStopTimer = setTimeout(() => {
+    clearInterval(burstInterval);
+    if (fwAnimId) cancelAnimationFrame(fwAnimId);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    canvas.style.display = 'none';
+    if (banner) banner.style.display = 'none';
+    window.removeEventListener('resize', resize);
+  }, 3600);
+}
 
 const PRAISE_LINES = [
   "Hoan hô, giỏi quá!",
@@ -623,9 +746,10 @@ function checkAnswer(btn, isRight, target) {
   const allBtns = Array.from(document.querySelectorAll('#quiz-options .opt-card'));
   if (isRight) {
     lockQuiz = true;
+    addScore(5);
     btn.classList.add('correct');
     const badge = btn.querySelector('.celebrate-badge');
-    if (badge) badge.innerText = '⭐ Đúng rồi!';
+    if (badge) badge.innerText = '⭐ Đúng rồi! +5 điểm';
     const praise = PRAISE_LINES[(quizIdx + Math.floor(Math.random() * PRAISE_LINES.length)) % PRAISE_LINES.length];
     speakSingle(`${praise} ${target.w}`);
     setTimeout(() => {
@@ -691,6 +815,7 @@ function onFlipMemory(idx) {
     if (a.w === b.w) {
       a.matched = true;
       b.matched = true;
+      addScore(5);
       memMatchedCount += 1;
       document.getElementById('mem-status').innerText = `Đã ghép: ${memMatchedCount} / 2 cặp`;
       memFlipped = [];
@@ -741,5 +866,12 @@ function endHold() {
   clearTimeout(holdTimer);
 }
 </script>
+
+<canvas id="fireworks-canvas"></canvas>
+<div id="fireworks-banner">
+  <div style="font-size:48px; line-height:1.1">🎆🏆🎉</div>
+  <div style="font-size:28px; font-weight:900; color:#D97706; margin-top:6px;">ĐỦ 100 ĐIỂM RỒI!</div>
+  <div style="font-size:18px; font-weight:700; color:#1E293B; margin-top:4px;">Bé giỏi xuất sắc quá!</div>
+</div>
 </body>
 </html>
