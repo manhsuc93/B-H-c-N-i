@@ -1400,11 +1400,15 @@ document.addEventListener('DOMContentLoaded', () => {
 // THỐNG KÊ ONLINE: dùng Firebase Realtime Database (miễn phí theo hạn mức).
 // Chỉ lưu mã ẩn danh và số lượt; KHÔNG gửi tên bé lên máy chủ.
 const VISITOR_FIREBASE_CONFIG = {
-  apiKey: "YOUR_FIREBASE_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
-  projectId: "YOUR_PROJECT_ID",
-  appId: "YOUR_FIREBASE_APP_ID"
+  apiKey: "AIzaSyDVr-tqlIms-pznzmKXgIOSco7yxWgAaug",
+  authDomain: "behocnoivui.firebaseapp.com",
+  // Lấy URL chính xác sau khi tạo Realtime Database trong Firebase Console.
+  databaseURL: "PASTE_REALTIME_DATABASE_URL_HERE",
+  projectId: "behocnoivui",
+  storageBucket: "behocnoivui.firebasestorage.app",
+  messagingSenderId: "834510368984",
+  appId: "1:834510368984:web:316c3cd23bdf5b9bdde7ad",
+  measurementId: "G-ML8QXB9R1D"
 };
 let visitorStatsStarted = false;
 function vietnamDateKey() {
@@ -1421,7 +1425,9 @@ function initVisitorStats() {
   visitorStatsStarted = true;
   const configReady = VISITOR_FIREBASE_CONFIG.apiKey !== 'YOUR_FIREBASE_API_KEY' &&
     VISITOR_FIREBASE_CONFIG.projectId !== 'YOUR_PROJECT_ID' &&
-    VISITOR_FIREBASE_CONFIG.appId !== 'YOUR_FIREBASE_APP_ID';
+    VISITOR_FIREBASE_CONFIG.appId !== 'YOUR_FIREBASE_APP_ID' &&
+    VISITOR_FIREBASE_CONFIG.databaseURL.startsWith('https://') &&
+    !VISITOR_FIREBASE_CONFIG.databaseURL.includes('PASTE_REALTIME_DATABASE_URL_HERE');
   if (!configReady || !window.firebase) {
     setVisitorStatsStatus('Chưa kết nối máy chủ thống kê. Cần cấu hình Firebase để xem số liệu chung của tất cả người dùng. Tên bé chỉ lưu trên thiết bị, không gửi lên máy chủ.');
     return;
