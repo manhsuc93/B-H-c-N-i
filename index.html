@@ -135,7 +135,14 @@
     </div>
     <div class="card-main">
       <div style="font-size:24px; font-weight:800; color:#D97706" id="quiz-question">Tìm bạn chó nào!</div>
-      <button class="btn-sound" style="margin-top:10px" onclick="speakQuestion()">🔊 Nghe câu hỏi</button>
+      <div id="quiz-target-banner" style="margin-top:12px; padding:12px 20px; border-radius:22px; background:#FEF3C7; border:2px dashed #F59E0B; display:flex; align-items:center; gap:12px;">
+        <span id="quiz-target-emoji" style="font-size:52px; line-height:1.1">🐶</span>
+        <div style="text-align:left">
+          <div style="font-size:13px; font-weight:700; color:#92400E">HÌNH CẦN TÌM</div>
+          <div id="quiz-target-label" style="font-size:24px; font-weight:900; color:#0F172A">Chó</div>
+        </div>
+      </div>
+      <button class="btn-sound" style="margin-top:12px" onclick="speakQuestion()">🔊 Nghe câu hỏi</button>
       <div class="quiz-options" id="quiz-options"></div>
     </div>
   </section>
@@ -498,6 +505,8 @@ function renderQuiz() {
   const target = quizList[quizIdx];
   document.getElementById('quiz-progress').innerText = `Câu ${quizIdx + 1} / ${quizList.length}`;
   document.getElementById('quiz-question').innerText = target.q;
+  document.getElementById('quiz-target-emoji').innerText = target.e;
+  document.getElementById('quiz-target-label').innerText = target.w;
 
   const sourceItems = isMixedGame ? getAllItems() : DATA[curTopic].items;
   const sameCategory = isMixedGame && target._topic ? sourceItems.filter(x => x._topic === target._topic && x.w !== target.w) : [];
