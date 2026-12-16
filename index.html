@@ -46,6 +46,28 @@
   .pause-row { display: flex; gap: 10px; margin-top: 8px; }
   .btn-pause { padding: 10px 16px; border-radius: 14px; background: #DBEAFE; color: #1E40AF; border: 2px solid #93C5FD; }
   .btn-pause.active { background: #2563EB; color: #FFF; border-color: #1D4ED8; }
+
+  @keyframes hopJoy {
+    0%, 100% { transform: translateY(0) scale(1); }
+    35% { transform: translateY(-14px) scale(1.07) rotate(-2deg); }
+    70% { transform: translateY(-5px) scale(1.03) rotate(2deg); }
+  }
+  @keyframes wobbleGentle {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-7px) rotate(-2deg); }
+    75% { transform: translateX(7px) rotate(2deg); }
+  }
+  .opt-card { position: relative; transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease; }
+  .opt-card.correct { border-color: #22C55E; background: #DCFCE7; animation: hopJoy 0.65s ease; box-shadow: 0 8px 0 rgba(34, 197, 94, 0.25); }
+  .opt-card.wrong { border-color: #F87171; background: #FEE2E2; animation: wobbleGentle 0.35s ease; }
+  .opt-card.hint-right { border-color: #38BDF8; background: #E0F2FE; box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.25); }
+  .btn-say-opt { margin-top: 4px; background: #FEF3C7; color: #92400E; border: 1.5px solid #FCD34D; border-radius: 12px; padding: 5px 10px; font-size: 13px; }
+  .celebrate-badge { font-size: 14px; font-weight: 800; color: #15803D; min-height: 20px; }
+  .mem-grid { display: grid; grid-template-columns: repeat(2, minmax(130px, 1fr)); gap: 14px; width: 100%; margin-top: 14px; }
+  .mem-card { background: #FEF3C7; border: 3px solid #F59E0B; border-radius: 24px; min-height: 145px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 14px; box-shadow: 0 5px 0 rgba(217, 119, 6, 0.18); }
+  .mem-card.flipped, .mem-card.matched { background: #FFFFFF; border-color: #38BDF8; }
+  .mem-card.matched { border-color: #22C55E; background: #DCFCE7; animation: hopJoy 0.55s ease; }
+
 </style>
 </head>
 <body>
@@ -107,6 +129,11 @@
         <span style="font-size:21px">Trò Chơi Tìm Hình</span>
         <span style="font-size:14px; opacity:0.85">20 câu tổng hợp</span>
       </button>
+      <button class="topic-card t-colors" onclick="startMemoryGame()">
+        <span class="emoji-big">🃏</span>
+        <span style="font-size:21px">Lật Hình Ghép Cặp</span>
+        <span style="font-size:14px; opacity:0.85">2 cặp dễ cho bé</span>
+      </button>
     </div>
   </section>
 
@@ -147,6 +174,19 @@
     </div>
   </section>
 
+  
+  <!-- MÀN 3B: LẬT HÌNH GHÉP CẶP -->
+  <section id="s-memory" class="screen">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <span class="progress" id="mem-status" style="margin:0">Tìm 2 cặp hình giống nhau nhé!</span>
+      <button class="btn-top" onclick="startMemoryGame()">🔄 Đổi hình mới</button>
+    </div>
+    <div class="card-main">
+      <div style="font-size:22px; font-weight:800; color:#D97706">Chạm vào 2 hình giống nhau để gọi tên nào!</div>
+      <div class="mem-grid" id="mem-grid"></div>
+    </div>
+  </section>
+
   <!-- MÀN 4: TỔNG KẾT -->
   <section id="s-done" class="screen">
     <div class="card-main">
@@ -174,6 +214,13 @@
           <button class="btn-pause active" id="pause-3" onclick="setPauseSec(3)">Nghỉ 3 giây</button>
           <button class="btn-pause" id="pause-4" onclick="setPauseSec(4)">Nghỉ 4 giây</button>
           <button class="btn-pause" id="pause-5" onclick="setPauseSec(5)">Nghỉ 5 giây</button>
+        </div>
+      </div>
+      <div class="tip-box">
+        <strong>Độ dài lượt học cho bé:</strong><br>
+        <div class="pause-row">
+          <button class="btn-pause active" id="len-all" onclick="setSessionLen('all')">Tất cả thẻ</button>
+          <button class="btn-pause" id="len-8" onclick="setSessionLen(8)">Gọn 8 thẻ/lượt</button>
         </div>
       </div>
       <div class="tip-box">
@@ -261,10 +308,34 @@ const DATA = {
   }
 };
 
-let curTopic = null, curIdx = 0, quizList = [], quizIdx = 0, optCount = 2, lockQuiz = false, holdTimer = null;
+let curTopic = null, curIdx = 0, sessionItems = null, sessionLen = 'all', quizList = [], quizIdx = 0, optCount = 2, lockQuiz = false, holdTimer = null;
 let pauseSec = 3, followUpTimer = null, countdownInterval = null;
 let isMixedGame = false;
 let recentQuizKeys = [];
+let memCards = [], memFlipped = [], memLock = false, memMatchedCount = 0;
+
+const PRAISE_LINES = [
+  "Hoan hô, giỏi quá!",
+  "Đúng rồi nè, bé siêu thật!",
+  "Tuyệt vời quá bé ơi!",
+  "Chính xác luôn, vỗ tay nào!"
+];
+
+function setSessionLen(len) {
+  sessionLen = len;
+  const bAll = document.getElementById('len-all');
+  const b8 = document.getElementById('len-8');
+  if (bAll) bAll.classList.toggle('active', len === 'all');
+  if (b8) b8.classList.toggle('active', len === 8);
+}
+
+function getActiveTopicItems(key) {
+  const full = DATA[key].items;
+  if (sessionLen === 8 && full.length > 8) {
+    return full.slice(0, 8);
+  }
+  return full;
+}
 
 function clearPaceTimers() {
   clearTimeout(followUpTimer);
@@ -428,13 +499,18 @@ function goHome() {
 
 function startTopic(key) {
   curTopic = key;
+  sessionItems = getActiveTopicItems(key);
   curIdx = 0;
   renderCard();
   showScreen('s-learn');
 }
 
+function getCurrentList() {
+  return sessionItems || DATA[curTopic].items;
+}
+
 function renderCard() {
-  const list = DATA[curTopic].items;
+  const list = getCurrentList();
   const item = list[curIdx];
   document.getElementById('learn-progress').innerText = `Thẻ ${curIdx + 1} / ${list.length}`;
   document.getElementById('learn-emoji').innerText = item.e;
@@ -446,7 +522,7 @@ function renderCard() {
 }
 
 function speakCurrent() {
-  const item = DATA[curTopic].items[curIdx];
+  const item = getCurrentList()[curIdx];
   const firstSpeech = item.speakFirst || item.w;
   clearPaceTimers();
   speakSingle(firstSpeech);
@@ -454,7 +530,7 @@ function speakCurrent() {
 
 function prevCard() { if (curIdx > 0) { curIdx--; renderCard(); } }
 function nextCard() {
-  const list = DATA[curTopic].items;
+  const list = getCurrentList();
   if (curIdx < list.length - 1) { curIdx++; renderCard(); }
   else startQuiz();
 }
@@ -519,7 +595,19 @@ function renderQuiz() {
   choices.forEach(c => {
     const btn = document.createElement('button');
     btn.className = 'opt-card';
+    const badge = document.createElement('span');
+    badge.className = 'celebrate-badge';
+    const sayBtn = document.createElement('button');
+    sayBtn.type = 'button';
+    sayBtn.className = 'btn-say-opt';
+    sayBtn.innerText = '🔊 Gọi tên';
+    sayBtn.onclick = (ev) => {
+      ev.stopPropagation();
+      speakSingle(c.speakFirst || c.w);
+    };
     btn.innerHTML = `<span class="emoji-big">${c.e}</span><span style="font-size:20px">${c.w}</span>`;
+    btn.appendChild(badge);
+    btn.appendChild(sayBtn);
     btn.onclick = () => checkAnswer(btn, c.w === target.w, target);
     box.appendChild(btn);
   });
@@ -532,18 +620,97 @@ function speakQuestion() {
 
 function checkAnswer(btn, isRight, target) {
   if (lockQuiz) return;
+  const allBtns = Array.from(document.querySelectorAll('#quiz-options .opt-card'));
   if (isRight) {
     lockQuiz = true;
     btn.classList.add('correct');
-    speakSingle(target.p);
+    const badge = btn.querySelector('.celebrate-badge');
+    if (badge) badge.innerText = '⭐ Đúng rồi!';
+    const praise = PRAISE_LINES[(quizIdx + Math.floor(Math.random() * PRAISE_LINES.length)) % PRAISE_LINES.length];
+    speakSingle(`${praise} ${target.w}`);
     setTimeout(() => {
       if (quizIdx < quizList.length - 1) { quizIdx++; renderQuiz(); }
       else finishTopic();
     }, 3200);
   } else {
     btn.classList.add('wrong');
-    speakSingle(`Chưa đúng rồi, ${target.q}`);
-    setTimeout(() => btn.classList.remove('wrong'), 900);
+    const rightBtn = allBtns.find(b => b.innerText.includes(target.w));
+    if (rightBtn) rightBtn.classList.add('hint-right');
+    speakSingle(`Thử lại nhé, ${target.q}`);
+    setTimeout(() => {
+      btn.classList.remove('wrong');
+      if (rightBtn && !lockQuiz) rightBtn.classList.remove('hint-right');
+    }, 1000);
+  }
+}
+
+function startMemoryGame() {
+  const pool = getAllItems();
+  const chosen = pickDiverseItems(pool, 2);
+  const pairs = [...chosen, ...chosen].map((item, idx) => ({ ...item, uid: idx + '-' + Math.random(), matched: false }));
+  memCards = pairs.sort(() => Math.random() - 0.5);
+  memFlipped = [];
+  memLock = false;
+  memMatchedCount = 0;
+  document.getElementById('mem-status').innerText = 'Đã ghép: 0 / 2 cặp';
+  renderMemoryGrid();
+  showScreen('s-memory');
+  speakSingle('Bé tìm hai hình giống nhau nhé!');
+}
+
+function renderMemoryGrid() {
+  const grid = document.getElementById('mem-grid');
+  grid.innerHTML = '';
+  memCards.forEach((card, idx) => {
+    const el = document.createElement('button');
+    const isOpen = card.matched || memFlipped.includes(idx);
+    el.className = 'mem-card' + (isOpen ? ' flipped' : '') + (card.matched ? ' matched' : '');
+    if (isOpen) {
+      el.innerHTML = `<span class="emoji-big">${card.e}</span><span style="font-size:19px;font-weight:800">${card.w}</span>`;
+    } else {
+      el.innerHTML = `<span class="emoji-big">❓</span><span style="font-size:15px;color:#92400E">Chạm lật</span>`;
+    }
+    el.onclick = () => onFlipMemory(idx);
+    grid.appendChild(el);
+  });
+}
+
+function onFlipMemory(idx) {
+  if (memLock) return;
+  const card = memCards[idx];
+  if (!card || card.matched || memFlipped.includes(idx)) return;
+  memFlipped.push(idx);
+  renderMemoryGrid();
+  speakSingle(card.speakFirst || card.w);
+
+  if (memFlipped.length === 2) {
+    memLock = true;
+    const [aIdx, bIdx] = memFlipped;
+    const a = memCards[aIdx];
+    const b = memCards[bIdx];
+    if (a.w === b.w) {
+      a.matched = true;
+      b.matched = true;
+      memMatchedCount += 1;
+      document.getElementById('mem-status').innerText = `Đã ghép: ${memMatchedCount} / 2 cặp`;
+      memFlipped = [];
+      memLock = false;
+      renderMemoryGrid();
+      setTimeout(() => {
+        if (memMatchedCount === 2) {
+          speakSingle('Hoan hô! Bé ghép cặp giỏi quá!');
+          setTimeout(() => startMemoryGame(), 1800);
+        } else {
+          speakSingle(`Giỏi quá, ${a.w}!`);
+        }
+      }, 450);
+    } else {
+      setTimeout(() => {
+        memFlipped = [];
+        memLock = false;
+        renderMemoryGrid();
+      }, 950);
+    }
   }
 }
 
