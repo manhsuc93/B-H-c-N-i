@@ -301,6 +301,23 @@
   .stats-label { font-size:13px; color:#334155; font-weight:700; }
   #visitor-stats-status { font-size:13px; color:#64748B; margin-top:8px; line-height:1.45; }
 
+
+  .parent-dashboard { width:100%; margin:10px 0 16px; }
+  .parent-dashboard h3 { color:#1D4ED8; margin:8px 0 10px; }
+  .parent-stat-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin:10px 0; }
+  .parent-stat { background:#fff; border:2px solid #BFDBFE; border-radius:17px; padding:12px 8px; text-align:center; }
+  .parent-stat strong { display:block; color:#1D4ED8; font-size:clamp(22px,5vw,30px); }
+  .parent-stat span { font-size:12px; font-weight:700; color:#475569; }
+  .parent-progress-row { margin:10px 0; }
+  .parent-progress-head { display:flex; justify-content:space-between; gap:8px; font-size:13px; font-weight:800; margin-bottom:5px; }
+  .parent-progress-track { height:10px; background:#E2E8F0; border-radius:99px; overflow:hidden; }
+  .parent-progress-fill { height:100%; background:linear-gradient(90deg,#34D399,#60A5FA); border-radius:99px; }
+  .parent-profile-list { display:flex; flex-wrap:wrap; gap:7px; }
+  .parent-profile-chip { background:#F3E8FF; color:#6B21A8; border:1px solid #D8B4FE; border-radius:999px; padding:7px 10px; font-size:12px; font-weight:800; }
+  .parent-note { color:#64748B; font-size:12px; line-height:1.5; }
+  .parent-activity { padding:9px 0; border-bottom:1px solid #E2E8F0; font-size:13px; }
+  @media(min-width:560px){ .parent-stat-grid{grid-template-columns:repeat(4,minmax(0,1fr));} }
+
 </style>
 
 <style>
@@ -531,6 +548,27 @@
   <section id="s-parent" class="screen">
     <div class="card-main" style="align-items:stretch; text-align:left">
       <h2 style="margin-top:0; color:#1E293B">👨‍👩‍👧 Góc Dành Cho Phụ Huynh</h2>
+
+      <div class="parent-dashboard">
+        <div class="tip-box" style="background:#EFF6FF;border-color:#93C5FD;color:#1E3A8A">
+          <strong>📊 Báo cáo học tập của bé</strong>
+          <div id="parent-current-child" style="font-size:14px;margin-top:5px">Chưa chọn hồ sơ bé</div>
+          <div class="parent-stat-grid">
+            <div class="parent-stat"><strong id="parent-time">0 phút</strong><span>Thời gian học trên thiết bị này</span></div>
+            <div class="parent-stat"><strong id="parent-lessons">0</strong><span>Lượt hoàn thành</span></div>
+            <div class="parent-stat"><strong id="parent-score">0</strong><span>Điểm tích lũy</span></div>
+            <div class="parent-stat"><strong id="parent-days">0</strong><span>Ngày có học</span></div>
+          </div>
+          <h3>🌱 Tiến độ theo chủ đề</h3>
+          <div id="parent-topic-progress"></div>
+          <h3>👧👦 Hồ sơ đã học trên thiết bị</h3>
+          <div class="parent-profile-list" id="parent-profile-list"></div>
+          <h3>🕒 Hoạt động gần đây</h3>
+          <div id="parent-activity-list"></div>
+          <p class="parent-note">Dữ liệu học tập được lưu trên trình duyệt/thiết bị này, không gửi tên bé lên Firebase. Nếu xóa dữ liệu trình duyệt hoặc đổi thiết bị, báo cáo này có thể không còn. Thời gian chỉ tính ở màn hình học/trò chơi khi website đang hiển thị; màn hình chủ và nghe nhạc không được tính.</p>
+        </div>
+      </div>
+
       <div class="tip-box">
         <strong>Khoảng nghỉ giữa 2 nhịp đọc (từ khóa &rarr; gợi ý):</strong><br>
         <div class="pause-row">
@@ -669,6 +707,7 @@ function updateScoreUI(delta = 0) {
 function addScore(points) {
   score += points;
   updateScoreUI(points);
+  updateCurrentProfile(profile => { profile.score = score; });
   if (score >= 100 && !fireworksTriggeredForHundred) {
     fireworksTriggeredForHundred = true;
     launchFireworks();
@@ -879,6 +918,10 @@ function chooseFairyRole(role) {
   if (error) error.style.display = 'none';
   if (input) input.removeAttribute('aria-invalid');
   activeFairyRole = role;
+  const profile = ensureCurrentProfile();
+  score = Number(profile && profile.score) || 0;
+  updateScoreUI();
+  startLearningClock();
   const badge = document.getElementById('header-role-badge');
   if (role === 'prince') {
     if (badge) badge.innerText = `🤴 ${getChildTitle()}`;
@@ -1036,7 +1079,10 @@ function showScreen(id) {
   document.getElementById(id).classList.add('active');
   document.getElementById('btn-home').style.display = (id === 's-home' || id === 's-welcome') ? 'none' : 'inline-block';
   applyColorfulTheme(id, id === 's-quiz' ? quizIdx : curIdx);
-  if (id === 's-parent') initVisitorStats();
+  if (id === 's-parent') {
+    initVisitorStats();
+    renderParentDashboard();
+  }
 }
 
 function goHome() {
@@ -1048,6 +1094,7 @@ function goHome() {
 
 function startTopic(key) {
   curTopic = key;
+  if (key !== 'music') addLearningActivity('Bắt đầu học', DATA[key].name);
   sessionItems = getActiveTopicItems(key);
   curIdx = 0;
   renderCard();
@@ -1112,6 +1159,7 @@ function pickDiverseItems(pool, count) {
 
 function startMixedQuiz() {
   curTopic = 'mixed';
+  addLearningActivity('Bắt đầu trò chơi', 'Trò chơi tìm hình');
   isMixedGame = true;
   const topics = Object.keys(DATA);
   let picked = [];
@@ -1127,6 +1175,7 @@ function startMixedQuiz() {
 
 function startQuiz() {
   isMixedGame = false;
+  addLearningActivity('Bắt đầu luyện tập', DATA[curTopic] ? DATA[curTopic].name : 'Chủ đề');
   quizList = pickDiverseItems([...DATA[curTopic].items], 20);
   quizIdx = 0;
   renderQuiz();
@@ -1269,6 +1318,7 @@ function onFlipMemory(idx) {
       renderMemoryGrid();
       setTimeout(() => {
         if (memMatchedCount === 2) {
+          recordLessonCompletion('memory', 'Lật hình ghép cặp');
           speakSingle('Hoan hô! Bạn nhỏ ghép cặp giỏi quá!');
           setTimeout(() => startMemoryGame(), 1800);
         } else {
@@ -1294,6 +1344,9 @@ function syncDoneScreenRole() {
 }
 
 function finishTopic() {
+  const completedKey = (isMixedGame || curTopic === 'mixed') ? 'mixed' : curTopic;
+  const completedTitle = completedKey === 'mixed' ? 'Trò chơi tìm hình' : (DATA[completedKey] ? DATA[completedKey].name : 'Bài học');
+  recordLessonCompletion(completedKey, completedTitle);
   syncDoneScreenRole();
   if (isMixedGame || curTopic === 'mixed') {
     document.getElementById('done-msg').innerText = applyFairyRoleToText("Thiên thần đã hoàn thành Trò Chơi Tìm Hình!");
@@ -1398,6 +1451,149 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+
+// HỒ SƠ VÀ TIẾN ĐỘ HỌC: lưu cục bộ trên thiết bị, không gửi tên bé lên máy chủ.
+const LEARNING_STORE_KEY = 'fairyLearningProfiles_v1';
+let learningTimer = null;
+let learningLastTick = 0;
+
+function loadLearningProfiles() {
+  try { return JSON.parse(localStorage.getItem(LEARNING_STORE_KEY) || '{}') || {}; }
+  catch (e) { return {}; }
+}
+function saveLearningProfiles(profiles) {
+  try { localStorage.setItem(LEARNING_STORE_KEY, JSON.stringify(profiles)); }
+  catch (e) { console.warn('Không thể lưu tiến độ học trên thiết bị:', e); }
+}
+function currentProfileKey() {
+  const name = String(childName || '').trim().toLocaleLowerCase('vi');
+  return name && activeFairyRole ? `${name}::${activeFairyRole}` : '';
+}
+function ensureCurrentProfile() {
+  const key = currentProfileKey();
+  if (!key) return null;
+  const profiles = loadLearningProfiles();
+  if (!profiles[key]) {
+    profiles[key] = {
+      name: childName,
+      role: activeFairyRole,
+      score: 0,
+      totalSeconds: 0,
+      completedLessons: 0,
+      activeDays: {},
+      topics: {},
+      activities: []
+    };
+  }
+  profiles[key].name = childName;
+  profiles[key].role = activeFairyRole;
+  saveLearningProfiles(profiles);
+  return profiles[key];
+}
+function updateCurrentProfile(mutator) {
+  const key = currentProfileKey();
+  if (!key) return;
+  const profiles = loadLearningProfiles();
+  const profile = profiles[key] || {
+    name: childName, role: activeFairyRole, score: 0, totalSeconds: 0,
+    completedLessons: 0, activeDays: {}, topics: {}, activities: []
+  };
+  mutator(profile);
+  profiles[key] = profile;
+  saveLearningProfiles(profiles);
+}
+function addLearningActivity(label, detail) {
+  updateCurrentProfile(profile => {
+    profile.activities = Array.isArray(profile.activities) ? profile.activities : [];
+    profile.activities.unshift({ label, detail: detail || '', at: Date.now() });
+    profile.activities = profile.activities.slice(0, 8);
+    const date = vietnamDateKey();
+    profile.activeDays = profile.activeDays || {};
+    profile.activeDays[date] = true;
+  });
+}
+function startLearningClock() {
+  if (learningTimer) return;
+  learningLastTick = Date.now();
+  learningTimer = setInterval(() => {
+    const now = Date.now();
+    const visible = !document.hidden;
+    const screen = document.querySelector('.screen.active');
+    const shouldCount = !!(childName && activeFairyRole && visible && screen &&
+      ['s-learn','s-quiz','s-memory'].includes(screen.id));
+    if (shouldCount) {
+      const elapsed = Math.min(30, Math.max(0, Math.floor((now - learningLastTick) / 1000)));
+      if (elapsed > 0) {
+        updateCurrentProfile(profile => {
+          profile.totalSeconds = (Number(profile.totalSeconds) || 0) + elapsed;
+          profile.activeDays = profile.activeDays || {};
+          profile.activeDays[vietnamDateKey()] = true;
+        });
+      }
+    }
+    learningLastTick = now;
+  }, 15000);
+}
+function recordLessonCompletion(topicKey, title) {
+  if (!childName || !activeFairyRole) return;
+  updateCurrentProfile(profile => {
+    profile.completedLessons = (Number(profile.completedLessons) || 0) + 1;
+    profile.topics = profile.topics || {};
+    profile.topics[topicKey] = (Number(profile.topics[topicKey]) || 0) + 1;
+    profile.activeDays = profile.activeDays || {};
+    profile.activeDays[vietnamDateKey()] = true;
+    profile.activities = Array.isArray(profile.activities) ? profile.activities : [];
+    profile.activities.unshift({ label: 'Hoàn thành', detail: title, at: Date.now() });
+    profile.activities = profile.activities.slice(0, 8);
+  });
+}
+function renderParentDashboard() {
+  const profiles = loadLearningProfiles();
+  const key = currentProfileKey();
+  const profile = key ? profiles[key] : null;
+  const currentEl = document.getElementById('parent-current-child');
+  if (currentEl) currentEl.textContent = profile
+    ? `${profile.role === 'prince' ? '🤴 Hoàng tử' : '👸 Công chúa'} ${profile.name}`
+    : 'Chưa có hồ sơ đang chọn. Hãy nhập tên bé ở màn hình đầu tiên.';
+  const timeEl = document.getElementById('parent-time');
+  const lessonsEl = document.getElementById('parent-lessons');
+  const scoreEl = document.getElementById('parent-score');
+  const daysEl = document.getElementById('parent-days');
+  if (timeEl) {
+    const mins = Math.floor((Number(profile && profile.totalSeconds) || 0) / 60);
+    timeEl.textContent = mins >= 60 ? `${Math.floor(mins/60)}g ${mins%60}p` : `${mins} phút`;
+  }
+  if (lessonsEl) lessonsEl.textContent = String(Number(profile && profile.completedLessons) || 0);
+  if (scoreEl) scoreEl.textContent = String(Number(profile && profile.score) || 0);
+  if (daysEl) daysEl.textContent = String(Object.keys((profile && profile.activeDays) || {}).length);
+  const topicEl = document.getElementById('parent-topic-progress');
+  if (topicEl) {
+    const topics = Object.keys(DATA).filter(k => k !== 'music');
+    topicEl.innerHTML = topics.map(k => {
+      const count = Number(profile && profile.topics && profile.topics[k]) || 0;
+      const pct = count ? Math.min(100, count * 20) : 0;
+      return `<div class="parent-progress-row"><div class="parent-progress-head"><span>${DATA[k].name}</span><span>${count} lượt</span></div><div class="parent-progress-track"><div class="parent-progress-fill" style="width:${pct}%"></div></div></div>`;
+    }).join('');
+  }
+  const profileEl = document.getElementById('parent-profile-list');
+  if (profileEl) {
+    const entries = Object.values(profiles);
+    profileEl.innerHTML = entries.length ? entries.map(p =>
+      `<span class="parent-profile-chip">${p.role === 'prince' ? '🤴' : '👸'} ${escapeParentText(p.name)} · ${Number(p.completedLessons)||0} bài</span>`
+    ).join('') : '<span class="parent-note">Chưa có hồ sơ nào.</span>';
+  }
+  const activityEl = document.getElementById('parent-activity-list');
+  if (activityEl) {
+    const activities = (profile && profile.activities) || [];
+    activityEl.innerHTML = activities.length ? activities.slice(0,5).map(a =>
+      `<div class="parent-activity"><strong>${escapeParentText(a.label)}</strong> · ${escapeParentText(a.detail)}<div class="parent-note">${new Date(a.at).toLocaleString('vi-VN')}</div></div>`
+    ).join('') : '<div class="parent-note">Chưa có hoạt động. Bé hãy học một chủ đề để bắt đầu nhé!</div>';
+  }
+}
+function escapeParentText(value) {
+  return String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
 // THỐNG KÊ ONLINE: dùng Firebase Realtime Database (miễn phí theo hạn mức).
 // Chỉ lưu mã ẩn danh và số lượt; KHÔNG gửi tên bé lên máy chủ.
 const VISITOR_FIREBASE_CONFIG = {
@@ -1482,6 +1678,27 @@ function initVisitorStats() {
   }
 }
 
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    // Ghi nhận phần thời gian ngắn cuối cùng trước khi trình duyệt chuyển nền.
+    const now = Date.now();
+    const screen = document.querySelector('.screen.active');
+    if (childName && activeFairyRole && screen && ['s-learn','s-quiz','s-memory'].includes(screen.id)) {
+      const elapsed = Math.min(15, Math.max(0, Math.floor((now - learningLastTick) / 1000)));
+      if (elapsed > 0) updateCurrentProfile(profile => {
+        profile.totalSeconds = (Number(profile.totalSeconds) || 0) + elapsed;
+        profile.activeDays = profile.activeDays || {};
+        profile.activeDays[vietnamDateKey()] = true;
+      });
+    }
+  }
+  learningLastTick = Date.now();
+});
+window.addEventListener('pagehide', () => {
+  if (learningTimer) { clearInterval(learningTimer); learningTimer = null; }
+});
+
 window.addEventListener('DOMContentLoaded', () => {
   const nameInput = document.getElementById('child-name-input');
   if (nameInput && childName) nameInput.value = childName;
@@ -1490,6 +1707,12 @@ window.addEventListener('DOMContentLoaded', () => {
     if (badge) badge.innerText = `${activeFairyRole === 'prince' ? '🤴' : '👸'} ${getChildTitle()}`;
   }
   initVisitorStats();
+  if (childName && activeFairyRole) {
+    const profile = ensureCurrentProfile();
+    score = Number(profile && profile.score) || 0;
+    updateScoreUI();
+    startLearningClock();
+  }
   const wScreen = document.getElementById('s-welcome');
   if (wScreen && wScreen.classList.contains('active')) {
     setTimeout(() => {
