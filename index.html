@@ -334,6 +334,22 @@
   #speech-result{min-height:44px;margin:12px 0;font-weight:800;color:#334155}
   @media(max-width:360px){.hub-title{font-size:17px!important}.hub-card{min-height:105px}}
 
+
+.guess-silhouette { font-size: 86px; line-height: 1.2; margin: 12px 0; filter: brightness(0) contrast(1.2); transition: filter 0.35s ease, transform 0.35s ease; }
+.guess-silhouette.revealed { filter: none; transform: scale(1.08); }
+.find-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; width: 100%; margin-top: 14px; }
+.find-item-btn { background: #F8FAFC; border: 3px solid #CBD5E1; border-radius: 20px; padding: 14px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.find-item-btn.found-hit { border-color: #22C55E; background: #DCFCE7; animation: hopJoy 0.6s ease; }
+.find-item-btn.miss-hit { border-color: #F87171; background: #FEE2E2; animation: wobbleGentle 0.35s ease; }
+.draw-palette { display: flex; gap: 10px; align-items: center; justify-content: center; margin: 6px 0 10px; }
+.color-dot { width: 32px; height: 32px; border-radius: 999px; border: 3px solid #FFF; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+.color-dot.active { transform: scale(1.18); outline: 3px solid #0F172A; }
+.draw-canvas { width: 100%; max-width: 460px; height: 260px; background: #FFFFFF; border: 3px solid #F472B6; border-radius: 20px; touch-action: none; }
+.treasure-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; width: 100%; margin-top: 14px; }
+.treasure-tile { background: #FEF3C7; border: 3px solid #F59E0B; border-radius: 20px; padding: 16px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.treasure-tile.opened-gold { background: #DCFCE7; border-color: #22C55E; animation: hopJoy 0.6s ease; }
+.treasure-tile.opened-empty { background: #F1F5F9; border-color: #CBD5E1; opacity: 0.8; }
+
 </style>
 
 <style>
@@ -491,6 +507,10 @@
       <div class="home-panel-head"><h2>🎮 Khu trò chơi</h2><button class="home-back" onclick="closeHomePanel()">← Trang chủ</button></div>
       <div class="grid-topics">
         <button class="topic-card t-game" onclick="startMixedQuiz()"><span class="emoji-big">🧩</span><span style="font-size:21px">Trò Chơi Tìm Hình</span><span style="font-size:14px;opacity:.85">Chọn đúng hình – nhận sao</span></button>
+        <button class="topic-card t-objects" onclick="startFindObjectGame()"><span class="emoji-big">🔍</span><span style="font-size:21px">Tìm Đồ Vật</span><span style="font-size:14px;opacity:.85">Quan sát và chọn đúng đồ vật</span></button>
+        <button class="topic-card t-animals" onclick="startGuessSilhouetteGame()"><span class="emoji-big">影</span><span style="font-size:21px">Đoán Hình</span><span style="font-size:14px;opacity:.85">Nhìn bóng hình và nghe gợi ý</span></button>
+        <button class="topic-card t-letters" onclick="startDrawByReferenceGame()"><span class="emoji-big">🎨</span><span style="font-size:21px">Vẽ Tranh</span><span style="font-size:14px;opacity:.85">Vẽ theo hình mẫu có sẵn</span></button>
+        <button class="topic-card t-food" onclick="startTreasureHuntGame()"><span class="emoji-big">🏴‍☠️</span><span style="font-size:21px">Săn Kho Báu</span><span style="font-size:14px;opacity:.85">Mở rương theo manh mối</span></button>
         <button class="topic-card t-colors" onclick="startMemoryGame()"><span class="emoji-big">🃏</span><span style="font-size:21px">Lật Hình Ghép Cặp</span><span style="font-size:14px;opacity:.85">Tìm hai hình giống nhau</span></button>
       </div>
     </div>
@@ -572,6 +592,96 @@
     <div class="card-main">
       <div style="font-size:22px; font-weight:800; color:#D97706">Chạm vào 2 hình giống nhau để gọi tên nào!</div>
       <div class="mem-grid" id="mem-grid"></div>
+    </div>
+  </section>
+
+  <!-- MÀN 3C: ĐOÁN HÌNH -->
+  <section id="s-guess" class="screen">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <span class="progress" id="guess-progress" style="margin:0">Đoán hình • Câu 1 / 6</span>
+      <button class="btn-top" onclick="startGuessSilhouetteGame()">🔄 Lượt mới</button>
+    </div>
+    <div class="card-main">
+      <div style="font-size:22px; font-weight:800; color:#D97706" id="guess-prompt">Đây là bóng hình của bạn nào nhỉ?</div>
+      <div id="guess-silhouette" class="guess-silhouette">🐶</div>
+      <div id="guess-hint" style="font-size:16px; font-weight:700; color:#475569; margin-top:8px;"></div>
+      <button class="btn-sound" style="margin-top:10px" onclick="speakGuessPrompt()">🔊 Nghe gợi ý</button>
+      <div id="guess-feedback" class="celebrate-badge" style="margin-top:8px;"></div>
+      <div class="quiz-options" id="guess-options"></div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-nav btn-secondary" onclick="openHomePanel('games')">⬅️ Khu trò chơi</button>
+    </div>
+  </section>
+
+  <!-- MÀN 3D: TÌM ĐỒ VẬT -->
+  <section id="s-find" class="screen">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <span class="progress" id="find-progress" style="margin:0">Tìm đồ vật • Lượt 1 / 6</span>
+      <button class="btn-top" onclick="startFindObjectGame()">🔄 Đổi lượt</button>
+    </div>
+    <div class="card-main">
+      <div style="font-size:24px; font-weight:900; color:#0369A1" id="find-prompt">Hãy tìm đồ vật!</div>
+      <div id="find-subhint" style="font-size:15px; font-weight:700; color:#64748B; margin-top:4px;"></div>
+      <button class="btn-sound" style="margin-top:10px" onclick="speakFindPrompt()">🔊 Nghe yêu cầu</button>
+      <div id="find-feedback" class="celebrate-badge" style="margin-top:8px;"></div>
+      <div class="find-grid" id="find-grid"></div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-nav btn-secondary" onclick="openHomePanel('games')">⬅️ Khu trò chơi</button>
+    </div>
+  </section>
+
+  <!-- MÀN 3E: VẼ TRANH THEO HÌNH GỐC -->
+  <section id="s-draw" class="screen">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <span class="progress" id="draw-progress" style="margin:0">Vẽ theo hình gốc • Tranh 1 / 6</span>
+      <button class="btn-top" onclick="nextDrawCard()">➡️ Mẫu khác</button>
+    </div>
+    <div class="card-main">
+      <div style="font-size:22px; font-weight:900; color:#9D174D" id="draw-title">Vẽ theo hình gốc</div>
+      <div style="display:flex; align-items:center; gap:14px; background:#FDF2F8; border:2px dashed #F472B6; border-radius:20px; padding:10px 18px; margin:10px 0;">
+        <span id="draw-ref-emoji" style="font-size:48px; line-height:1.1">🍎</span>
+        <div style="text-align:left;">
+          <div id="draw-ref-word" style="font-size:20px; font-weight:900; color:#0F172A">Quả táo</div>
+          <div id="draw-ref-tip" style="font-size:13px; color:#475569;"></div>
+        </div>
+      </div>
+      <div class="draw-palette">
+        <button type="button" class="color-dot active" style="background:#EF4444" onclick="setDrawColor('#EF4444', this)" aria-label="Đỏ"></button>
+        <button type="button" class="color-dot" style="background:#F59E0B" onclick="setDrawColor('#F59E0B', this)" aria-label="Vàng"></button>
+        <button type="button" class="color-dot" style="background:#22C55E" onclick="setDrawColor('#22C55E', this)" aria-label="Xanh lá"></button>
+        <button type="button" class="color-dot" style="background:#3B82F6" onclick="setDrawColor('#3B82F6', this)" aria-label="Xanh dương"></button>
+        <button type="button" class="color-dot" style="background:#A855F7" onclick="setDrawColor('#A855F7', this)" aria-label="Tím"></button>
+        <button type="button" class="color-dot" style="background:#1E293B" onclick="setDrawColor('#1E293B', this)" aria-label="Đen"></button>
+      </div>
+      <canvas id="draw-pad-canvas" class="draw-canvas" width="460" height="260"></canvas>
+      <div id="draw-feedback" class="celebrate-badge" style="margin-top:8px;"></div>
+      <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap; justify-content:center;">
+        <button type="button" class="btn-top" onclick="clearDrawCanvas()">🧹 Xóa bảng</button>
+        <button type="button" class="btn-nav btn-primary" style="flex:0; padding:12px 22px; font-size:16px;" onclick="completeDrawCard()">✅ Xong tranh</button>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-nav btn-secondary" onclick="openHomePanel('games')">⬅️ Khu trò chơi</button>
+    </div>
+  </section>
+
+  <!-- MÀN 3F: SĂN KHO BÁU -->
+  <section id="s-treasure" class="screen">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <span class="progress" id="treasure-progress" style="margin:0">Săn kho báu • Đảo 1 / 5</span>
+      <button class="btn-top" onclick="startTreasureHuntGame()">🔄 Chơi lại đảo</button>
+    </div>
+    <div class="card-main">
+      <div style="font-size:22px; font-weight:900; color:#9A3412" id="treasure-clue">Manh mối kho báu</div>
+      <div id="treasure-sub" style="font-size:15px; font-weight:700; color:#64748B; margin-top:4px;"></div>
+      <button class="btn-sound" style="margin-top:10px" onclick="speakTreasureClue()">🔊 Nghe manh mối</button>
+      <div id="treasure-feedback" class="celebrate-badge" style="margin-top:8px;"></div>
+      <div class="treasure-grid" id="treasure-grid"></div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-nav btn-secondary" onclick="openHomePanel('games')">⬅️ Khu trò chơi</button>
     </div>
   </section>
 
@@ -1136,6 +1246,7 @@ function showScreen(id) {
   applyColorfulTheme(id, id === 's-quiz' ? quizIdx : curIdx);
   if (id === 's-parent') {
     initVisitorStats();
+  initDrawCanvasEvents();
     renderParentDashboard();
   }
 }
@@ -1522,17 +1633,56 @@ function finishTopic() {
     showScreen('s-done');
     return;
   }
-  /* =========================================================
+  const t = DATA[curTopic];
+  document.getElementById('done-msg').innerText = applyFairyRoleToText(`Thiên thần đã hoàn thành chủ đề ${t.name}!`);
+  document.getElementById('done-tip').innerText = applyFairyRoleToText(t.tip);
+  speakSingle(`Hoan hô! Bạn nhỏ đã hoàn thành chủ đề ${t.name}!`);
+  showScreen('s-done');
+}
+
+function shuffleArray(arr) {
+  const copy = Array.isArray(arr) ? arr.slice() : [];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function speakSequence(lines, rate) {
+  const list = Array.isArray(lines) ? lines.filter(Boolean) : [lines].filter(Boolean);
+  if (!list.length) return;
+  let idx = 0;
+  function nextLine() {
+    if (idx >= list.length) return;
+    speakSingle(list[idx++]);
+    if (idx < list.length) {
+      setTimeout(nextLine, 1200);
+    }
+  }
+  nextLine();
+}
+
+const DRAW_TEMPLATES = [
+  { w: 'Quả táo', e: '🍎', tip: 'Vẽ hình tròn bầu bĩnh và thêm chiếc lá xanh phía trên.' },
+  { w: 'Ngôi sao', e: '⭐', tip: 'Vẽ các cánh nhọn tỏa đều ra xung quanh nhé.' },
+  { w: 'Ngôi nhà', e: '🏠', tip: 'Vẽ mái nhà hình tam giác và thân nhà hình chữ nhật.' },
+  { w: 'Con cá', e: '🐟', tip: 'Vẽ thân cá hình bầu dục, vây và chiếc đuôi xinh.' },
+  { w: 'Bông hoa', e: '🌸', tip: 'Vẽ nhụy ở giữa và các cánh hoa tròn xung quanh.' },
+  { w: 'Mặt trời', e: '☀️', tip: 'Vẽ hình tròn ở giữa và các tia nắng tỏa ra.' }
+];
+
+/* =========================================================
    TRÒ CHƠI 1: ĐOÁN HÌNH / CON VẬT (BÓNG HÌNH & GỢI Ý)
    ========================================================= */
 let guessList = [], guessIdx = 0, guessLocked = false;
 
 function startGuessSilhouetteGame() {
   const candidates = shuffleArray([
-    ...DATA.animals.items.slice(0, 18),
-    ...DATA.vehicles.items.slice(0, 8),
-    ...DATA.objects.items.slice(0, 8)
-  ]).filter(it => !it.e.includes(' '));
+    ...(DATA.animals ? DATA.animals.items.slice(0, 18) : []),
+    ...(DATA.vehicles ? DATA.vehicles.items.slice(0, 8) : []),
+    ...(DATA.objects ? DATA.objects.items.slice(0, 8) : [])
+  ]).filter(it => it && it.e && !it.e.includes(' '));
   guessList = candidates.slice(0, 6);
   guessIdx = 0;
   showScreen('s-guess');
@@ -1542,18 +1692,19 @@ function startGuessSilhouetteGame() {
 function renderGuessRound() {
   guessLocked = false;
   const target = guessList[guessIdx];
+  if (!target) return;
   document.getElementById('guess-progress').innerText = `Đoán hình • Câu ${guessIdx + 1} / ${guessList.length}`;
   document.getElementById('guess-prompt').innerText = 'Đây là bóng hình của bạn nào nhỉ?';
 
   const silEl = document.getElementById('guess-silhouette');
   silEl.textContent = target.e;
   silEl.classList.remove('revealed');
-  document.getElementById('guess-hint').innerText = `Gợi ý âm thanh / đặc điểm: "${target.s}"`;
+  document.getElementById('guess-hint').innerText = `Gợi ý âm thanh / đặc điểm: "${target.s || target.w}"`;
   document.getElementById('guess-feedback').innerText = '';
 
   const allSingle = Object.values(DATA)
-    .flatMap(d => d.items)
-    .filter(it => !it.speakFirst && !it.e.includes(' ') && it.w !== target.w);
+    .flatMap(d => d.items || [])
+    .filter(it => !it.speakFirst && it.e && !it.e.includes(' ') && it.w !== target.w);
   const opts = shuffleArray([target, ...shuffleArray(allSingle).slice(0, 2)]);
   const wrap = document.getElementById('guess-options');
   wrap.innerHTML = '';
@@ -1576,7 +1727,7 @@ function renderGuessRound() {
 function speakGuessPrompt() {
   const target = guessList[guessIdx];
   if (!target) return;
-  speakSequence([`Đây là bóng hình của ai nhỉ? Gợi ý: ${target.s}`], 0.86);
+  speakSequence([`Đây là bóng hình của ai nhỉ? Gợi ý: ${target.s || target.w}`], 0.86);
 }
 
 function handleGuessChoice(btn, chosen, target) {
@@ -1596,17 +1747,18 @@ function handleGuessChoice(btn, chosen, target) {
         guessIdx++;
         renderGuessRound();
       } else {
-        recordCompletedLesson('guess', 'Đoán Hình / Con Vật');
+        recordLessonCompletion('guess', 'Đoán Hình / Con Vật');
+        syncDoneScreenRole();
         showScreen('s-done');
         document.getElementById('done-msg').innerText = `${getChildTitle()} đã đoán đúng hết các bóng hình!`;
         document.getElementById('done-tip').innerText = 'Trò chơi nhìn bóng hình giúp bé quan sát đường nét và liên kết đặc điểm âm thanh với tên gọi.';
-        speak(`Hoan hô ${getChildTitle()} đoán hình siêu giỏi!`);
+        speakSingle(`Hoan hô ${getChildTitle()} đoán hình siêu giỏi!`);
       }
     }, 1450);
   } else {
     btn.classList.add('wrong');
     if (badge) { badge.style.color = '#B91C1C'; badge.innerText = 'Thử lại nhé!'; }
-    speakSequence([`Chưa đúng, nghe gợi ý lại nhé: ${target.s}`], 0.88);
+    speakSequence([`Chưa đúng, nghe gợi ý lại nhé: ${target.s || target.w}`], 0.88);
     setTimeout(() => {
       btn.classList.remove('wrong');
       if (badge) { badge.style.color = '#15803D'; badge.innerText = ''; }
@@ -1620,7 +1772,7 @@ function handleGuessChoice(btn, chosen, target) {
 let findRounds = [], findIdx = 0, findLocked = false;
 
 function startFindObjectGame() {
-  const objPool = DATA.objects.items.filter(it => !it.e.includes(' '));
+  const objPool = (DATA.objects ? DATA.objects.items : []).filter(it => it && it.e && !it.e.includes(' '));
   findRounds = shuffleArray(objPool).slice(0, 6);
   findIdx = 0;
   showScreen('s-find');
@@ -1630,13 +1782,14 @@ function startFindObjectGame() {
 function renderFindRound() {
   findLocked = false;
   const target = findRounds[findIdx];
+  if (!target) return;
   document.getElementById('find-progress').innerText = `Tìm đồ vật • Lượt ${findIdx + 1} / ${findRounds.length}`;
   document.getElementById('find-prompt').innerText = `Hãy tìm: ${target.w}!`;
-  document.getElementById('find-subhint').innerText = `Gợi ý: ${target.s}`;
+  document.getElementById('find-subhint').innerText = `Gợi ý: ${target.s || ''}`;
   document.getElementById('find-feedback').innerText = '';
 
   const others = shuffleArray(
-    DATA.objects.items.filter(it => !it.e.includes(' ') && it.w !== target.w)
+    (DATA.objects ? DATA.objects.items : []).filter(it => it && it.e && !it.e.includes(' ') && it.w !== target.w)
   ).slice(0, 5);
   const gridItems = shuffleArray([target, ...others]);
 
@@ -1672,11 +1825,12 @@ function handleFindChoice(btn, chosen, target) {
         findIdx++;
         renderFindRound();
       } else {
-        recordCompletedLesson('find', 'Tìm Đồ Vật');
+        recordLessonCompletion('find', 'Tìm Đồ Vật');
+        syncDoneScreenRole();
         showScreen('s-done');
         document.getElementById('done-msg').innerText = `${getChildTitle()} đã tìm đúng hết các đồ vật!`;
         document.getElementById('done-tip').innerText = 'Khi bé tìm đúng đồ vật, bố mẹ hãy hỏi thêm công dụng của đồ vật đó trong đời sống hàng ngày.';
-        speak(`Hoan hô ${getChildTitle()} tinh mắt quá!`);
+        speakSingle(`Hoan hô ${getChildTitle()} tinh mắt quá!`);
       }
     }, 1250);
   } else {
@@ -1793,11 +1947,12 @@ function completeDrawCard() {
       drawIdx++;
       renderDrawRound();
     } else {
-      recordCompletedLesson('draw', 'Vẽ Tranh Theo Hình Gốc');
+      recordLessonCompletion('draw', 'Vẽ Tranh Theo Hình Gốc');
+      syncDoneScreenRole();
       showScreen('s-done');
       document.getElementById('done-msg').innerText = `${getChildTitle()} đã hoàn thành bộ tranh theo hình mẫu!`;
       document.getElementById('done-tip').innerText = 'Vẽ tranh theo hình mẫu giúp bé rèn vận động tinh, sự kiên nhẫn và khả năng quan sát.';
-      speak(`Hoan hô họa sĩ nhí ${getChildTitle()}!`);
+      speakSingle(`Hoan hô họa sĩ nhí ${getChildTitle()}!`);
     }
   }, 1250);
 }
@@ -1814,10 +1969,10 @@ let treasureRounds = [], treasureIdx = 0, treasureFound = false;
 
 function startTreasureHuntGame() {
   const pool = shuffleArray([
-    ...DATA.animals.items.slice(0, 12),
-    ...DATA.food.items.slice(0, 8),
-    ...DATA.objects.items.slice(0, 8)
-  ]).filter(it => !it.e.includes(' '));
+    ...(DATA.animals ? DATA.animals.items.slice(0, 12) : []),
+    ...(DATA.food ? DATA.food.items.slice(0, 8) : []),
+    ...(DATA.objects ? DATA.objects.items.slice(0, 8) : [])
+  ]).filter(it => it && it.e && !it.e.includes(' '));
   treasureRounds = pool.slice(0, 5);
   treasureIdx = 0;
   showScreen('s-treasure');
@@ -1827,14 +1982,15 @@ function startTreasureHuntGame() {
 function renderTreasureRound() {
   treasureFound = false;
   const target = treasureRounds[treasureIdx];
+  if (!target) return;
   document.getElementById('treasure-progress').innerText = `Săn kho báu • Đảo ${treasureIdx + 1} / ${treasureRounds.length}`;
   document.getElementById('treasure-clue').innerText = `Manh mối kho báu: Tìm "${target.w}"!`;
-  document.getElementById('treasure-sub').innerText = `Gợi ý: ${target.s}`;
+  document.getElementById('treasure-sub').innerText = `Gợi ý: ${target.s || ''}`;
   document.getElementById('treasure-feedback').innerText = '';
 
   const allPool = Object.values(DATA)
-    .flatMap(d => d.items)
-    .filter(it => !it.speakFirst && !it.e.includes(' ') && it.w !== target.w);
+    .flatMap(d => d.items || [])
+    .filter(it => !it.speakFirst && it.e && !it.e.includes(' ') && it.w !== target.w);
   const decoys = shuffleArray(allPool).slice(0, 5);
   const chests = shuffleArray([
     { ...target, isTreasure: true },
@@ -1874,11 +2030,12 @@ function openTreasureChest(tile, chest, target) {
         treasureIdx++;
         renderTreasureRound();
       } else {
-        recordCompletedLesson('treasure', 'Săn Kho Báu');
+        recordLessonCompletion('treasure', 'Săn Kho Báu');
+        syncDoneScreenRole();
         showScreen('s-done');
         document.getElementById('done-msg').innerText = `${getChildTitle()} đã chinh phục tất cả đảo kho báu!`;
         document.getElementById('done-tip').innerText = 'Trò chơi săn kho báu theo manh mối giúp bé duy trì chú ý và phản xạ nghe hiểu.';
-        speak(`Hoan hô nhà thám hiểm ${getChildTitle()}!`);
+        speakSingle(`Hoan hô nhà thám hiểm ${getChildTitle()}!`);
       }
     }, 1350);
   } else {
@@ -1888,8 +2045,6 @@ function openTreasureChest(tile, chest, target) {
     speakSequence([`Rương này có ${chest.w}. Tìm ${target.w} nhé!`], 0.88);
   }
 }
-
- const t = DATA[curTopic];
   document.getElementById('done-msg').innerText = applyFairyRoleToText(`Thiên thần đã hoàn thành chủ đề ${t.name}!`);
   document.getElementById('done-tip').innerText = applyFairyRoleToText(t.tip);
   speakSingle(`Hoan hô! Bạn nhỏ đã hoàn thành chủ đề ${t.name}!`);
