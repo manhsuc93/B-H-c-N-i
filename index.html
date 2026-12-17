@@ -429,21 +429,6 @@
 </style>
 
 <style>
-/* Trình phát riêng cho chủ đề Nghe Nhạc */
-#music-player-panel { width:100%; margin:0 0 14px; text-align:left; }
-.music-source-card { background:#fff7ed; border:2px solid #fed7aa; border-radius:18px; padding:12px; margin-bottom:12px; }
-.music-source-title { font-size:17px; font-weight:900; color:#9a3412; margin:0 0 9px; }
-.music-youtube-frame { position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; border-radius:13px; background:#111827; }
-.music-youtube-frame iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
-.music-url-row { display:flex; gap:7px; margin-top:9px; }
-.music-url-row input { min-width:0; flex:1; padding:10px; border:1px solid #fdba74; border-radius:10px; font-size:14px; }
-.music-url-row button,.music-action-btn { border:0; border-radius:10px; padding:10px 13px; font-weight:800; background:#ea580c; color:white; }
-.music-local-card { background:#eff6ff; border:2px solid #bfdbfe; border-radius:18px; padding:12px; }
-.music-local-card .music-source-title { color:#1d4ed8; }
-#local-music-file { display:block; width:100%; margin:8px 0; font-size:14px; }
-#local-audio-player { width:100%; margin-top:8px; }
-#music-player-panel .music-note { font-size:12px; color:#64748b; margin-top:7px; }
-@media(max-width:480px){ .music-url-row{flex-direction:column;} .music-url-row button{width:100%;} }
 </style>
 
 </head>
@@ -569,10 +554,10 @@
         <span style="font-size:14px; opacity:0.85">100 phương tiện</span>
       </button>
     
-      <button class="topic-card t-music" onclick="startTopic('music')">
+      <button class="topic-card t-music" onclick="location.href='music.html'">
         <span class="emoji-big">🎵</span>
-        <span style="font-size:21px">Nghe Nhạc</span>
-        <span style="font-size:14px; opacity:0.85">YouTube và nhạc trong máy</span>
+        <span style="font-size:21px">Góc Âm Nhạc</span>
+        <span style="font-size:14px; opacity:0.85">Mở không gian nghe nhạc riêng</span>
       </button>
     </div>
     </div>
@@ -656,25 +641,6 @@
   <section id="s-learn" class="screen">
     <div class="progress" id="learn-progress">Thẻ 1 / 8</div>
     <div class="card-main" onclick="speakCurrent()">
-      <div id="music-player-panel" style="display:none;" onclick="event.stopPropagation()">
-        <div class="music-source-card">
-          <div class="music-source-title">▶️ YouTube – video đã ghim</div>
-          <div class="music-youtube-frame">
-            <iframe id="music-youtube-frame" title="Video YouTube nghe nhạc" src="https://www.youtube-nocookie.com/embed/hl5XQo4Wy6Y?rel=0&playsinline=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
-          </div>
-          <div class="music-url-row">
-            <input id="music-youtube-url" type="url" value="https://youtu.be/hl5XQo4Wy6Y?feature=shared" placeholder="Dán link YouTube tại đây">
-            <button type="button" onclick="loadMusicYoutube()">Mở video</button>
-          </div>
-          <div class="music-note">Chạm nút phát ngay trong khung YouTube để nghe.</div>
-        </div>
-        <div class="music-local-card">
-          <div class="music-source-title">🎵 Nhạc có sẵn trên máy</div>
-          <input id="local-music-file" type="file" accept="audio/*">
-          <audio id="local-audio-player" controls preload="metadata"></audio>
-          <div class="music-note">Chọn một tệp nhạc trong điện thoại hoặc máy tính để phát.</div>
-        </div>
-      </div>
       <div class="emoji-hero" id="learn-emoji">🐶</div>
       <div class="word-title" id="learn-word">Chó</div>
       <div class="word-sub" id="learn-sub">gâu gâu</div>
@@ -1454,19 +1420,6 @@ function renderCard() {
   document.getElementById('btn-prev').disabled = (curIdx === 0);
   document.getElementById('btn-next').innerText = (curIdx === list.length - 1) ? 'Chơi trò chơi 🎮' : 'Tiếp theo ➡️';
   applyColorfulTheme('s-learn', curIdx);
-  const musicPanel = document.getElementById('music-player-panel');
-  const soundButton = document.getElementById('learn-sound-button');
-  const isMusic = (curTopic === 'music');
-  if (musicPanel) musicPanel.style.display = isMusic ? 'block' : 'none';
-  if (soundButton) soundButton.style.display = isMusic ? 'none' : '';
-  if (isMusic) {
-    stopMusicSources();
-    const ytFrame = document.getElementById('music-youtube-frame');
-    if (ytFrame && (!ytFrame.getAttribute('src') || ytFrame.getAttribute('src') === 'about:blank')) {
-      ytFrame.src = 'https://www.youtube-nocookie.com/embed/hl5XQo4Wy6Y?rel=0&playsinline=1';
-    }
-    return;
-  }
   speakCurrent();
 }
 
