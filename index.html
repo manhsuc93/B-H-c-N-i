@@ -349,7 +349,7 @@
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
       <span class="score-pill" id="score-badge">⭐ <span id="score-value">0</span> điểm<span id="score-delta"></span></span>
       <button id="btn-home" class="btn-top" style="display:none" onclick="goHome()">🏠 Trang chủ</button>
-      <button id="btn-parent" class="btn-top" onmousedown="startHold()" onmouseup="endHold()" ontouchstart="startHold()" ontouchend="endHold()">🔒 Bố mẹ (giữ 2s)</button>
+      <button id="btn-parent" class="btn-top" onclick="openParentLogin()">🔒 Góc phụ huynh</button>
     </div>
   </header>
 
@@ -676,7 +676,8 @@ const DATA = {
 <script>
 
 
-let curTopic = null, curIdx = 0, sessionItems = null, sessionLen = 'all', quizList = [], quizIdx = 0, optCount = 2, lockQuiz = false, holdTimer = null;
+let curTopic = null, curIdx = 0, sessionItems = null, sessionLen = 'all', quizList = [], quizIdx = 0, optCount = 2, lockQuiz = false;
+let parentAuthorized = false;
 let pauseSec = 3, followUpTimer = null, countdownInterval = null;
 let isMixedGame = false;
 let recentQuizKeys = [];
@@ -1068,6 +1069,8 @@ function applyColorfulTheme(screenId, seedIndex = 0) {
 }
 
 function showScreen(id) {
+  if (id === 's-parent' && !parentAuthorized) { openParentLogin(); return; }
+  if (id !== 's-parent') parentAuthorized = false;
   if (id !== 's-learn' || curTopic !== 'music') {
     stopMusicSources();
     const ytFrame = document.getElementById('music-youtube-frame');
@@ -1367,11 +1370,31 @@ function replayTopic() {
   startTopic(curTopic);
 }
 
-function startHold() {
-  holdTimer = setTimeout(() => showScreen('s-parent'), 2000);
+function openParentLogin() {
+  const modal = document.getElementById('parent-login-modal');
+  const input = document.getElementById('parent-pin-input');
+  const error = document.getElementById('parent-pin-error');
+  if (!modal) return;
+  modal.style.display = 'flex';
+  if (input) { input.value = ''; setTimeout(() => input.focus(), 50); }
+  if (error) error.textContent = '';
 }
-function endHold() {
-  clearTimeout(holdTimer);
+function closeParentLogin() {
+  const modal = document.getElementById('parent-login-modal');
+  if (modal) modal.style.display = 'none';
+}
+function checkParentPin(event) {
+  if (event) event.preventDefault();
+  const input = document.getElementById('parent-pin-input');
+  const error = document.getElementById('parent-pin-error');
+  if (input && input.value === '2024') {
+    parentAuthorized = true;
+    closeParentLogin();
+    showScreen('s-parent');
+  } else {
+    if (error) error.textContent = 'Mật khẩu chưa đúng. Bố mẹ vui lòng thử lại nhé!';
+    if (input) { input.value = ''; input.focus(); }
+  }
 }
 
 
@@ -1722,6 +1745,21 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 </script>
+
+
+<div id="parent-login-modal" role="dialog" aria-modal="true" aria-labelledby="parent-login-title" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.72);align-items:center;justify-content:center;padding:20px;">
+  <form onsubmit="checkParentPin(event)" style="width:min(100%,360px);background:#fff;border-radius:22px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center;">
+    <div style="font-size:42px">🔐</div>
+    <h2 id="parent-login-title" style="margin:8px 0;color:#1E293B">Dành riêng cho bố mẹ</h2>
+    <p style="color:#64748B;margin:0 0 16px">Vui lòng nhập mật khẩu để mở báo cáo và cài đặt.</p>
+    <input id="parent-pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="Nhập mật khẩu" required style="box-sizing:border-box;width:100%;padding:14px;border:2px solid #CBD5E1;border-radius:12px;font-size:24px;text-align:center;letter-spacing:8px;">
+    <div id="parent-pin-error" role="alert" style="min-height:22px;color:#DC2626;font-size:13px;margin-top:8px"></div>
+    <div style="display:flex;gap:10px;margin-top:12px">
+      <button type="button" onclick="closeParentLogin()" style="flex:1;padding:12px;border:0;border-radius:12px;background:#E2E8F0;font-weight:800">Để sau</button>
+      <button type="submit" style="flex:1;padding:12px;border:0;border-radius:12px;background:#2563EB;color:#fff;font-weight:800">Mở khóa</button>
+    </div>
+  </form>
+</div>
 
 <canvas id="fireworks-canvas"></canvas>
 <div id="fireworks-banner">
