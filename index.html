@@ -353,7 +353,97 @@
 #music-player-panel .music-note { font-size:12px; color:#64748b; margin-top:7px; }
 @media(max-width:480px){ .music-url-row{flex-direction:column;} .music-url-row button{width:100%;} }
 </style>
-
+  /* Giao diện 3 trò chơi mới */
+  .game-mini-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    background: rgba(255,255,255,0.85);
+    border: 2px solid #FDE68A;
+    border-radius: 16px;
+    padding: 8px 12px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #92400E;
+  }
+  .shadow-stage {
+    font-size: 110px;
+    line-height: 1.1;
+    margin: 12px 0;
+    padding: 18px 28px;
+    border-radius: 28px;
+    background: #F1F5F9;
+    border: 4px dashed #94A3B8;
+    transition: all 0.4s ease;
+  }
+  .shadow-stage.is-hidden {
+    filter: brightness(0) opacity(0.82);
+  }
+  .shadow-stage.is-revealed {
+    filter: none;
+    background: #DCFCE7;
+    border-color: #22C55E;
+    animation: hopJoy 0.6s ease;
+  }
+  .find-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(84px, 1fr));
+    gap: 12px;
+    width: 100%;
+    max-width: 520px;
+    margin-top: 14px;
+  }
+  .find-tile {
+    background: #FFFFFF;
+    border: 3px solid #E2E8F0;
+    border-radius: 20px;
+    padding: 14px 6px;
+    font-size: 46px;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.06);
+  }
+  .find-tile.found {
+    background: #DCFCE7;
+    border-color: #22C55E;
+    animation: hopJoy 0.5s ease;
+  }
+  .find-tile.wrong {
+    background: #FEE2E2;
+    border-color: #F87171;
+    animation: wobbleGentle 0.35s ease;
+  }
+  .treasure-map {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(90px, 1fr));
+    gap: 12px;
+    width: 100%;
+    max-width: 480px;
+    margin-top: 14px;
+  }
+  .chest-btn {
+    background: linear-gradient(160deg, #FEF3C7 0%, #FDE68A 100%);
+    border: 3px solid #D97706;
+    border-radius: 22px;
+    padding: 14px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 42px;
+    box-shadow: 0 5px 0 rgba(180, 83, 9, 0.25);
+  }
+  .chest-btn.opened {
+    background: #DCFCE7;
+    border-color: #22C55E;
+    box-shadow: none;
+  }
+  .chest-btn span.chest-label {
+    font-size: 13px;
+    font-weight: 800;
+    color: #92400E;
+  }
 </head>
 <body>
 <div id="app">
