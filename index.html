@@ -511,7 +511,7 @@
     <div id="home-hub" class="home-hub">
       <button class="hub-card hub-learning" onclick="openHomePanel('learning')"><span class="hub-icon">📖</span><span class="hub-title">Học tập</span><span class="hub-sub">Tất cả chủ đề khám phá</span></button>
       <button class="hub-card hub-speaking" onclick="openHomePanel('speaking');startSpeechTest()"><span class="hub-icon">🎤</span><span class="hub-title">Tập nói</span><span class="hub-sub">Nghe bé phát âm</span></button>
-      <button class="hub-card hub-games" onclick="openHomePanel('games')"><span class="hub-icon">🎮</span><span class="hub-title">Trò chơi</span><span class="hub-sub">Tìm hình và ghép cặp</span></button>
+      <button class="hub-card hub-games" onclick="openHomePanel('games')"><span class="hub-icon">🎮</span><span class="hub-title">Trò chơi</span><span class="hub-sub">8 trò chơi học mà chơi</span></button>
       <button class="hub-card hub-rewards" onclick="openHomePanel('rewards');renderRewards()"><span class="hub-icon">🏆</span><span class="hub-title">Phần thưởng</span><span class="hub-sub">Sao thưởng và cấp hàm</span></button>
     </div>
     <div id="home-panel-learning" class="home-panel" hidden>
@@ -600,7 +600,7 @@
         <!-- 3 TRÒ CHƠI MỚI -->
         <button class="topic-card t-animals" onclick="startShadowGame()">
           <span class="emoji-big">🎭</span>
-          <span style="font-size:20px">Đoán Hình Bí Ẩn</span>
+          <span style="font-size:20px">Nhìn Bóng Đoán Hình</span>
           <span style="font-size:13px;opacity:.85">Đoán bóng con vật, đồ vật</span>
         </button>
         <button class="topic-card t-objects" onclick="startFindObjectGame()">
@@ -612,6 +612,21 @@
           <span class="emoji-big">🗺️</span>
           <span style="font-size:20px">Săn Kho Báu</span>
           <span style="font-size:13px;opacity:.85">Mở rương nhận sao &amp; thăng cấp</span>
+        </button>
+        <button class="topic-card t-numbers" onclick="startCountGame()">
+          <span class="emoji-big">⭐</span>
+          <span style="font-size:20px">Đếm Hình Vui Nhộn</span>
+          <span style="font-size:13px;opacity:.85">Đếm hình từ 1 đến 5</span>
+        </button>
+        <button class="topic-card t-letters" onclick="startOddOneGame()">
+          <span class="emoji-big">👀</span>
+          <span style="font-size:20px">Tìm Hình Khác Biệt</span>
+          <span style="font-size:13px;opacity:.85">Quan sát và tìm hình lạc nhóm</span>
+        </button>
+        <button class="topic-card t-vehicles" onclick="startListenGame()">
+          <span class="emoji-big">🔊</span>
+          <span style="font-size:20px">Nghe Và Chọn Hình</span>
+          <span style="font-size:13px;opacity:.85">Nghe tên rồi chọn hình đúng</span>
         </button>
       </div>
     </div>
@@ -745,6 +760,39 @@
     </div>
   </section>
  
+  <!-- MÀN 3F: ĐẾM HÌNH VUI NHỘN -->
+  <section id="s-count-game" class="screen">
+    <div class="game-mini-bar"><span id="count-progress">Câu 1 / 8</span><span id="count-rank">⭐ 0</span><button class="btn-top" onclick="startCountGame()">🔄 Chơi mới</button></div>
+    <div class="card-main">
+      <div style="font-size:22px;font-weight:900;color:#0F766E">Bé hãy đếm xem có bao nhiêu hình nhé!</div>
+      <div id="count-prompt" style="font-size:72px;line-height:1.5;letter-spacing:5px;margin:18px 0;max-width:100%;overflow-wrap:anywhere"></div>
+      <div class="quiz-options" id="count-options"></div>
+      <div id="count-feedback" aria-live="polite" style="min-height:28px;font-weight:800;margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- MÀN 3G: TÌM HÌNH KHÁC BIỆT -->
+  <section id="s-odd-game" class="screen">
+    <div class="game-mini-bar"><span id="odd-progress">Lượt 1 / 8</span><span id="odd-rank">⭐ 0</span><button class="btn-top" onclick="startOddOneGame()">🔄 Chơi mới</button></div>
+    <div class="card-main">
+      <div style="font-size:22px;font-weight:900;color:#7E22CE">Hình nào không giống các bạn còn lại?</div>
+      <div id="odd-options" class="quiz-options" style="grid-template-columns:repeat(2,minmax(110px,1fr));max-width:460px"></div>
+      <div id="odd-feedback" aria-live="polite" style="min-height:28px;font-weight:800;margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- MÀN 3H: NGHE VÀ CHỌN HÌNH -->
+  <section id="s-listen-game" class="screen">
+    <div class="game-mini-bar"><span id="listen-progress">Câu 1 / 8</span><span id="listen-rank">⭐ 0</span><button class="btn-top" onclick="startListenGame()">🔄 Chơi mới</button></div>
+    <div class="card-main">
+      <div style="font-size:22px;font-weight:900;color:#0369A1">Bé hãy lắng nghe và chọn đúng hình nhé!</div>
+      <div style="font-size:68px;margin:14px">👂</div>
+      <button class="btn-sound" onclick="speakListenTarget()">🔊 Nghe lại tên hình</button>
+      <div id="listen-options" class="quiz-options"></div>
+      <div id="listen-feedback" aria-live="polite" style="min-height:28px;font-weight:800;margin-top:12px"></div>
+    </div>
+  </section>
+
  <!-- MÀN 4: TỔNG KẾT -->
   <section id="s-done" class="screen">
     <div class="card-main">
@@ -1428,6 +1476,7 @@ function startSpeechRecognition() {
 }
 
 function startTopic(key) {
+  if (typeof lastMiniGameReplay !== 'undefined') lastMiniGameReplay = null;
   curTopic = key;
   if (key !== 'music') addLearningActivity('Bắt đầu học', DATA[key].name);
   sessionItems = getActiveTopicItems(key);
@@ -1493,6 +1542,7 @@ function pickDiverseItems(pool, count) {
 }
 
 function startMixedQuiz() {
+  if (typeof lastMiniGameReplay !== 'undefined') lastMiniGameReplay = null;
   curTopic = 'mixed';
   addLearningActivity('Bắt đầu trò chơi', 'Trò chơi tìm hình');
   isMixedGame = true;
@@ -1600,6 +1650,7 @@ function checkAnswer(btn, isRight, target) {
 }
 
 function startMemoryGame() {
+  if (typeof lastMiniGameReplay !== 'undefined') lastMiniGameReplay = null;
   const pool = getAllItems();
   const chosen = pickDiverseItems(pool, 2);
   const pairs = [...chosen, ...chosen].map((item, idx) => ({ ...item, uid: idx + '-' + Math.random(), matched: false }));
@@ -1699,7 +1750,9 @@ function finishTopic() {
   showScreen('s-done');
 }
 
+let lastMiniGameReplay = null;
 function replayTopic() {
+  if (typeof lastMiniGameReplay === 'function') { lastMiniGameReplay(); return; }
   if (isMixedGame || curTopic === 'mixed') { startMixedQuiz(); return; }
   startTopic(curTopic);
 }
@@ -2071,6 +2124,9 @@ window.addEventListener('DOMContentLoaded', () => {
     const badge = document.getElementById('header-role-badge');
     if (badge) badge.innerText = `${activeFairyRole === 'prince' ? '🤴' : '👸'} ${getChildTitle()}`;
   }
+});
+
+// Các hàm trò chơi ở phạm vi toàn cục để các nút onclick gọi được.
   // ===== ĐỒNG BỘ HIỂN THỊ SAO & CẤP BẬC HÀM CHO 3 TRÒ CHƠI MỚI =====
 function updateGameRankBars() {
   const p = currentRewardProfile();
@@ -2087,6 +2143,7 @@ function updateGameRankBars() {
 let shadowList = [], shadowIdx = 0, shadowLock = false;
 
 function startShadowGame() {
+  lastMiniGameReplay = startShadowGame;
   curTopic = 'mixed';
   addLearningActivity('Bắt đầu trò chơi', 'Đoán hình con vật đồ vật');
   const pool = [...DATA.animals.items, ...DATA.objects.items];
@@ -2144,9 +2201,9 @@ function checkShadowAnswer(btn, isRight, target) {
         shadowIdx++;
         renderShadowRound();
       } else {
-        recordLessonCompletion('shadow_game', 'Đoán hình bí ẩn');
+        recordLessonCompletion('shadow_game', 'Nhìn bóng đoán hình');
         syncDoneScreenRole();
-        document.getElementById('done-msg').innerText = applyFairyRoleToText('Bé đã hoàn thành trò chơi Đoán Hình Bí Ẩn!');
+        document.getElementById('done-msg').innerText = applyFairyRoleToText('Bé đã hoàn thành trò chơi Nhìn Bóng Đoán Hình!');
         document.getElementById('done-tip').innerText = 'Bố mẹ có thể che một phần hình ảnh trong sách rồi đố bé đoán tên con vật hoặc đồ vật để tăng khả năng quan sát.';
         showScreen('s-done');
       }
@@ -2162,6 +2219,7 @@ function checkShadowAnswer(btn, isRight, target) {
 let findList = [], findIdx = 0, findLock = false;
 
 function startFindObjectGame() {
+  lastMiniGameReplay = startFindObjectGame;
   curTopic = 'objects';
   addLearningActivity('Bắt đầu trò chơi', 'Tìm đồ vật');
   const pool = [...DATA.objects.items];
@@ -2235,6 +2293,7 @@ function checkFindTile(tile, isRight, target) {
 let treasureChests = [], activeChestIdx = -1, treasureLock = false;
 
 function startTreasureGame() {
+  lastMiniGameReplay = startTreasureGame;
   curTopic = 'mixed';
   addLearningActivity('Bắt đầu trò chơi', 'Săn kho báu');
   const pool = [...DATA.animals.items, ...DATA.objects.items, ...DATA.food.items];
@@ -2333,7 +2392,142 @@ function checkTreasureAnswer(btn, isRight, target) {
     setTimeout(() => btn.classList.remove('wrong'), 700);
   }
 }
- initVisitorStats();
+// ===== 3 TRÒ CHƠI BỔ SUNG =====
+const MINI_GAME_ROUNDS = 8;
+let countRound = 0, countTarget = 1, countLocked = false;
+let oddRound = 0, oddAnswer = -1, oddLocked = false;
+let listenRound = 0, listenTarget = null, listenLocked = false;
+
+function miniGamePool() {
+  const all = [...(DATA.animals?.items || []), ...(DATA.objects?.items || []), ...(DATA.food?.items || [])];
+  const seen = new Set();
+  return all.filter(item => item && item.w && item.e && !seen.has(item.w) && seen.add(item.w));
+}
+function finishMiniGame(key, title, message, tip) {
+  recordLessonCompletion(key, title);
+  syncDoneScreenRole();
+  document.getElementById('done-msg').innerText = applyFairyRoleToText(message);
+  document.getElementById('done-tip').innerText = tip;
+  showScreen('s-done');
+}
+function updateMiniGameRank(id) {
+  const p = currentRewardProfile();
+  const el = document.getElementById(id);
+  if (el) el.innerText = `⭐ ${Number(p.stars) || 0}`;
+}
+function miniGameCorrect(btn, feedback, message, reason) {
+  btn.classList.add('correct');
+  if (feedback) feedback.innerText = message;
+  addScore(5);
+  awardStar(reason);
+}
+
+// 1. Đếm hình từ 1 đến 5
+function startCountGame() {
+  lastMiniGameReplay = startCountGame;
+  curTopic = 'mixed'; countRound = 0; countLocked = false;
+  addLearningActivity('Bắt đầu trò chơi', 'Đếm hình vui nhộn');
+  renderCountRound(); showScreen('s-count-game');
+}
+function renderCountRound() {
+  countLocked = false;
+  countTarget = 1 + Math.floor(Math.random() * 5);
+  const icons = ['⭐','🍎','🐠','🌸','⚽'];
+  const icon = icons[Math.floor(Math.random() * icons.length)];
+  document.getElementById('count-progress').innerText = `Câu ${countRound + 1} / ${MINI_GAME_ROUNDS}`;
+  document.getElementById('count-prompt').innerText = Array(countTarget).fill(icon).join(' ');
+  document.getElementById('count-feedback').innerText = '';
+  updateMiniGameRank('count-rank');
+  const answers = new Set([countTarget]);
+  while (answers.size < 3) answers.add(1 + Math.floor(Math.random() * 5));
+  const box = document.getElementById('count-options'); box.innerHTML = '';
+  [...answers].sort(() => Math.random() - .5).forEach(n => {
+    const b = document.createElement('button'); b.className = 'opt-card';
+    b.innerHTML = `<span style="font-size:42px;font-weight:900">${n}</span><span>${n === 1 ? 'hình' : 'hình'}</span>`;
+    b.onclick = () => {
+      if (countLocked) return;
+      if (n === countTarget) {
+        countLocked = true; miniGameCorrect(b, document.getElementById('count-feedback'), 'Chính xác! Bé đếm rất giỏi! ⭐', `Đếm đúng ${countTarget} hình`);
+        updateMiniGameRank('count-rank');
+        setTimeout(() => { if (++countRound < MINI_GAME_ROUNDS) renderCountRound(); else finishMiniGame('count_game','Đếm hình vui nhộn','Hoan hô! Bé đã hoàn thành trò chơi Đếm Hình Vui Nhộn!','Bố mẹ có thể cùng bé đếm đồ chơi, trái cây hoặc bậc cầu thang trong sinh hoạt hằng ngày.'); }, 950);
+      } else { b.classList.add('wrong'); document.getElementById('count-feedback').innerText = 'Bé đếm lại nhé!'; speakSingle('Bé đếm lại nhé!'); setTimeout(() => b.classList.remove('wrong'), 600); }
+    };
+    box.appendChild(b);
+  });
+}
+
+// 2. Tìm hình khác biệt trong nhóm 4 hình
+function startOddOneGame() {
+  lastMiniGameReplay = startOddOneGame;
+  curTopic = 'mixed'; oddRound = 0; oddLocked = false;
+  addLearningActivity('Bắt đầu trò chơi', 'Tìm hình khác biệt');
+  renderOddRound(); showScreen('s-odd-game');
+}
+function renderOddRound() {
+  oddLocked = false;
+  const pool = miniGamePool();
+  const shuffled = pool.slice().sort(() => Math.random() - .5);
+  const base = shuffled[0], odd = shuffled.find(x => x.w !== base.w && x.e !== base.e);
+  if (!base || !odd) return;
+  const cards = [base, base, base, odd].sort(() => Math.random() - .5);
+  oddAnswer = cards.indexOf(odd);
+  document.getElementById('odd-progress').innerText = `Lượt ${oddRound + 1} / ${MINI_GAME_ROUNDS}`;
+  document.getElementById('odd-feedback').innerText = '';
+  updateMiniGameRank('odd-rank');
+  const box = document.getElementById('odd-options'); box.innerHTML = '';
+  cards.forEach((item, index) => {
+    const b = document.createElement('button'); b.className = 'opt-card';
+    b.innerHTML = `<span class="emoji-big">${item.e}</span>`;
+    b.setAttribute('aria-label', `Hình số ${index + 1}`);
+    b.onclick = () => {
+      if (oddLocked) return;
+      if (index === oddAnswer) {
+        oddLocked = true; miniGameCorrect(b, document.getElementById('odd-feedback'), `Đúng rồi! ${item.w} là hình khác biệt!`, `Tìm đúng hình khác biệt: ${item.w}`);
+        updateMiniGameRank('odd-rank');
+        setTimeout(() => { if (++oddRound < MINI_GAME_ROUNDS) renderOddRound(); else finishMiniGame('odd_game','Tìm hình khác biệt','Tuyệt vời! Bé đã tìm ra tất cả hình khác biệt!','Bố mẹ có thể cùng bé tìm điểm khác nhau giữa các đồ vật, màu sắc và hình khối xung quanh.'); }, 1000);
+      } else { b.classList.add('wrong'); document.getElementById('odd-feedback').innerText = 'Chưa phải rồi, bé quan sát lại nhé!'; setTimeout(() => b.classList.remove('wrong'), 650); }
+    };
+    box.appendChild(b);
+  });
+}
+
+// 3. Nghe tên và chọn hình tương ứng
+function startListenGame() {
+  lastMiniGameReplay = startListenGame;
+  curTopic = 'mixed'; listenRound = 0; listenLocked = false;
+  addLearningActivity('Bắt đầu trò chơi', 'Nghe và chọn hình');
+  renderListenRound(); showScreen('s-listen-game');
+}
+function renderListenRound() {
+  listenLocked = false;
+  const pool = miniGamePool().slice().sort(() => Math.random() - .5);
+  listenTarget = pool[0];
+  const choices = [listenTarget, ...pool.slice(1,3)].sort(() => Math.random() - .5);
+  document.getElementById('listen-progress').innerText = `Câu ${listenRound + 1} / ${MINI_GAME_ROUNDS}`;
+  document.getElementById('listen-feedback').innerText = '';
+  updateMiniGameRank('listen-rank');
+  const box = document.getElementById('listen-options'); box.innerHTML = '';
+  choices.forEach(item => {
+    const b = document.createElement('button'); b.className = 'opt-card';
+    b.innerHTML = `<span class="emoji-big">${item.e}</span><span style="font-size:18px;font-weight:800">${item.w}</span>`;
+    b.onclick = () => {
+      if (listenLocked) return;
+      if (item.w === listenTarget.w) {
+        listenLocked = true; miniGameCorrect(b, document.getElementById('listen-feedback'), `Giỏi quá! Đây là ${item.w}! ⭐`, `Nghe và chọn đúng: ${item.w}`);
+        updateMiniGameRank('listen-rank');
+        setTimeout(() => { if (++listenRound < MINI_GAME_ROUNDS) renderListenRound(); else finishMiniGame('listen_game','Nghe và chọn hình','Bé đã nghe thật tinh và chọn hình thật giỏi!','Bố mẹ hãy gọi tên đồ vật trong nhà để bé nghe, tìm và chỉ vào đồ vật tương ứng.'); }, 1000);
+      } else { b.classList.add('wrong'); document.getElementById('listen-feedback').innerText = 'Bé nghe lại tên hình nhé!'; speakListenTarget(); setTimeout(() => b.classList.remove('wrong'), 650); }
+    };
+    box.appendChild(b);
+  });
+  setTimeout(speakListenTarget, 250);
+}
+function speakListenTarget() {
+  if (listenTarget) speakSingle(`Hãy tìm hình ${listenTarget.w}`);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initVisitorStats();
   if (childName && activeFairyRole) {
     const profile = ensureCurrentProfile();
     score = Number(profile && profile.score) || 0;
