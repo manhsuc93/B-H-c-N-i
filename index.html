@@ -1532,7 +1532,374 @@ function finishTopic() {
     showScreen('s-done');
     return;
   }
-  const t = DATA[curTopic];
+  /* =========================================================
+   TRÒ CHƠI 1: ĐOÁN HÌNH / CON VẬT (BÓNG HÌNH & GỢI Ý)
+   ========================================================= */
+let guessList = [], guessIdx = 0, guessLocked = false;
+
+function startGuessSilhouetteGame() {
+  const candidates = shuffleArray([
+    ...DATA.animals.items.slice(0, 18),
+    ...DATA.vehicles.items.slice(0, 8),
+    ...DATA.objects.items.slice(0, 8)
+  ]).filter(it => !it.e.includes(' '));
+  guessList = candidates.slice(0, 6);
+  guessIdx = 0;
+  showScreen('s-guess');
+  renderGuessRound();
+}
+
+function renderGuessRound() {
+  guessLocked = false;
+  const target = guessList[guessIdx];
+  document.getElementById('guess-progress').innerText = `Đoán hình • Câu ${guessIdx + 1} / ${guessList.length}`;
+  document.getElementById('guess-prompt').innerText = 'Đây là bóng hình của bạn nào nhỉ?';
+
+  const silEl = document.getElementById('guess-silhouette');
+  silEl.textContent = target.e;
+  silEl.classList.remove('revealed');
+  document.getElementById('guess-hint').innerText = `Gợi ý âm thanh / đặc điểm: "${target.s}"`;
+  document.getElementById('guess-feedback').innerText = '';
+
+  const allSingle = Object.values(DATA)
+    .flatMap(d => d.items)
+    .filter(it => !it.speakFirst && !it.e.includes(' ') && it.w !== target.w);
+  const opts = shuffleArray([target, ...shuffleArray(allSingle).slice(0, 2)]);
+  const wrap = document.getElementById('guess-options');
+  wrap.innerHTML = '';
+
+  opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = `opt-card opt-bg-${i % 5}`;
+    btn.innerHTML = `
+      <span style="font-size:46px;line-height:1.15">${opt.e}</span>
+      <span style="font-size:19px;font-weight:900;color:#0F172A">${opt.w}</span>
+      <span class="celebrate-badge"></span>
+    `;
+    btn.onclick = () => handleGuessChoice(btn, opt, target);
+    wrap.appendChild(btn);
+  });
+
+  speakGuessPrompt();
+}
+
+function speakGuessPrompt() {
+  const target = guessList[guessIdx];
+  if (!target) return;
+  speakSequence([`Đây là bóng hình của ai nhỉ? Gợi ý: ${target.s}`], 0.86);
+}
+
+function handleGuessChoice(btn, chosen, target) {
+  if (guessLocked) return;
+  const badge = btn.querySelector('.celebrate-badge');
+  if (chosen.w === target.w) {
+    guessLocked = true;
+    btn.classList.add('correct');
+    const silEl = document.getElementById('guess-silhouette');
+    if (silEl) silEl.classList.add('revealed');
+    if (badge) badge.innerText = '⭐ +1 Sao!';
+    document.getElementById('guess-feedback').innerText = `Chính xác! Là ${target.w}! (+1 ⭐)`;
+    addScore(1);
+    speakSequence([`Đúng rồi! Là ${target.w}! ${getChildTitle()} giỏi quá!`], 0.88);
+    setTimeout(() => {
+      if (guessIdx < guessList.length - 1) {
+        guessIdx++;
+        renderGuessRound();
+      } else {
+        recordCompletedLesson('guess', 'Đoán Hình / Con Vật');
+        showScreen('s-done');
+        document.getElementById('done-msg').innerText = `${getChildTitle()} đã đoán đúng hết các bóng hình!`;
+        document.getElementById('done-tip').innerText = 'Trò chơi nhìn bóng hình giúp bé quan sát đường nét và liên kết đặc điểm âm thanh với tên gọi.';
+        speak(`Hoan hô ${getChildTitle()} đoán hình siêu giỏi!`);
+      }
+    }, 1450);
+  } else {
+    btn.classList.add('wrong');
+    if (badge) { badge.style.color = '#B91C1C'; badge.innerText = 'Thử lại nhé!'; }
+    speakSequence([`Chưa đúng, nghe gợi ý lại nhé: ${target.s}`], 0.88);
+    setTimeout(() => {
+      btn.classList.remove('wrong');
+      if (badge) { badge.style.color = '#15803D'; badge.innerText = ''; }
+    }, 650);
+  }
+}
+
+/* =========================================================
+   TRÒ CHƠI 2: TÌM ĐỒ VẬT
+   ========================================================= */
+let findRounds = [], findIdx = 0, findLocked = false;
+
+function startFindObjectGame() {
+  const objPool = DATA.objects.items.filter(it => !it.e.includes(' '));
+  findRounds = shuffleArray(objPool).slice(0, 6);
+  findIdx = 0;
+  showScreen('s-find');
+  renderFindRound();
+}
+
+function renderFindRound() {
+  findLocked = false;
+  const target = findRounds[findIdx];
+  document.getElementById('find-progress').innerText = `Tìm đồ vật • Lượt ${findIdx + 1} / ${findRounds.length}`;
+  document.getElementById('find-prompt').innerText = `Hãy tìm: ${target.w}!`;
+  document.getElementById('find-subhint').innerText = `Gợi ý: ${target.s}`;
+  document.getElementById('find-feedback').innerText = '';
+
+  const others = shuffleArray(
+    DATA.objects.items.filter(it => !it.e.includes(' ') && it.w !== target.w)
+  ).slice(0, 5);
+  const gridItems = shuffleArray([target, ...others]);
+
+  const grid = document.getElementById('find-grid');
+  grid.innerHTML = '';
+  gridItems.forEach(item => {
+    const btn = document.createElement('button');
+    btn.className = 'find-item-btn';
+    btn.innerHTML = `<span style="font-size:44px;line-height:1.1">${item.e}</span><span style="font-size:14px;font-weight:800;color:#0F172A">${item.w}</span>`;
+    btn.onclick = () => handleFindChoice(btn, item, target);
+    grid.appendChild(btn);
+  });
+
+  speakFindPrompt();
+}
+
+function speakFindPrompt() {
+  const target = findRounds[findIdx];
+  if (!target) return;
+  speakSequence([`Hãy tìm ${target.w} nào!`], 0.88);
+}
+
+function handleFindChoice(btn, chosen, target) {
+  if (findLocked) return;
+  if (chosen.w === target.w) {
+    findLocked = true;
+    btn.classList.add('found-hit');
+    document.getElementById('find-feedback').innerText = `Bé đã tìm thấy ${target.w}! (+1 ⭐)`;
+    addScore(1);
+    speakSequence([`Giỏi quá! Bé đã tìm thấy ${target.w}!`], 0.88);
+    setTimeout(() => {
+      if (findIdx < findRounds.length - 1) {
+        findIdx++;
+        renderFindRound();
+      } else {
+        recordCompletedLesson('find', 'Tìm Đồ Vật');
+        showScreen('s-done');
+        document.getElementById('done-msg').innerText = `${getChildTitle()} đã tìm đúng hết các đồ vật!`;
+        document.getElementById('done-tip').innerText = 'Khi bé tìm đúng đồ vật, bố mẹ hãy hỏi thêm công dụng của đồ vật đó trong đời sống hàng ngày.';
+        speak(`Hoan hô ${getChildTitle()} tinh mắt quá!`);
+      }
+    }, 1250);
+  } else {
+    btn.classList.add('miss-hit');
+    speakSequence([`Đây là ${chosen.w}. Tìm ${target.w} nhé!`], 0.88);
+    setTimeout(() => btn.classList.remove('miss-hit'), 550);
+  }
+}
+
+/* =========================================================
+   TRÒ CHƠI 3: VẼ TRANH THEO HÌNH GỐC
+   ========================================================= */
+let drawIdx = 0, drawColor = '#EF4444', isDrawing = false, hasDrawnStroke = false;
+
+function startDrawByReferenceGame() {
+  drawIdx = 0;
+  showScreen('s-draw');
+  renderDrawRound();
+}
+
+function renderDrawRound() {
+  const tpl = DRAW_TEMPLATES[drawIdx % DRAW_TEMPLATES.length];
+  document.getElementById('draw-progress').innerText = `Vẽ theo hình gốc • Tranh ${drawIdx + 1} / ${DRAW_TEMPLATES.length}`;
+  document.getElementById('draw-title').innerText = `Vẽ theo hình gốc: ${tpl.w}`;
+  document.getElementById('draw-ref-emoji').innerText = tpl.e;
+  document.getElementById('draw-ref-word').innerText = tpl.w;
+  document.getElementById('draw-ref-tip').innerText = tpl.tip;
+  document.getElementById('draw-feedback').innerText = '';
+  clearDrawCanvas();
+  speakSequence([`Bé hãy vẽ ${tpl.w} giống hình mẫu nhé!`], 0.88);
+}
+
+function setDrawColor(hex, dotEl) {
+  drawColor = hex;
+  document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+  if (dotEl) dotEl.classList.add('active');
+}
+
+function clearDrawCanvas() {
+  const canvas = document.getElementById('draw-pad-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+  ctx.setLineDash([6, 6]);
+  ctx.strokeStyle = '#CBD5E1';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+  ctx.restore();
+  hasDrawnStroke = false;
+}
+
+function initDrawCanvasEvents() {
+  const canvas = document.getElementById('draw-pad-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  function getPos(evt) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = evt.touches && evt.touches.length ? evt.touches[0].clientX : evt.clientX;
+    const clientY = evt.touches && evt.touches.length ? evt.touches[0].clientY : evt.clientY;
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    return {
+      x: (clientX - rect.left) * scaleX,
+      y: (clientY - rect.top) * scaleY
+    };
+  }
+
+  function startStroke(evt) {
+    evt.preventDefault();
+    isDrawing = true;
+    hasDrawnStroke = true;
+    const pos = getPos(evt);
+    ctx.beginPath();
+    ctx.moveTo(pos.x, pos.y);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = drawColor;
+  }
+
+  function moveStroke(evt) {
+    if (!isDrawing) return;
+    evt.preventDefault();
+    const pos = getPos(evt);
+    ctx.lineTo(pos.x, pos.y);
+    ctx.stroke();
+  }
+
+  function endStroke() {
+    if (!isDrawing) return;
+    isDrawing = false;
+    ctx.closePath();
+  }
+
+  canvas.addEventListener('pointerdown', startStroke);
+  canvas.addEventListener('pointermove', moveStroke);
+  window.addEventListener('pointerup', endStroke);
+}
+
+function completeDrawCard() {
+  const tpl = DRAW_TEMPLATES[drawIdx % DRAW_TEMPLATES.length];
+  if (!hasDrawnStroke) {
+    document.getElementById('draw-feedback').innerText = 'Bé hãy vẽ vài nét lên khung trước rồi bấm Xong tranh nhé!';
+    speakSequence([`Bé hãy vẽ ${tpl.w} lên bảng trước nhé!`], 0.88);
+    return;
+  }
+  addScore(1);
+  document.getElementById('draw-feedback').innerText = `Bức tranh ${tpl.w} đẹp lắm! (+1 ⭐)`;
+  speakSequence([`Bức tranh ${tpl.w} đẹp quá! ${getChildTitle()} được tặng 1 ngôi sao!`], 0.88);
+  setTimeout(() => {
+    if (drawIdx < DRAW_TEMPLATES.length - 1) {
+      drawIdx++;
+      renderDrawRound();
+    } else {
+      recordCompletedLesson('draw', 'Vẽ Tranh Theo Hình Gốc');
+      showScreen('s-done');
+      document.getElementById('done-msg').innerText = `${getChildTitle()} đã hoàn thành bộ tranh theo hình mẫu!`;
+      document.getElementById('done-tip').innerText = 'Vẽ tranh theo hình mẫu giúp bé rèn vận động tinh, sự kiên nhẫn và khả năng quan sát.';
+      speak(`Hoan hô họa sĩ nhí ${getChildTitle()}!`);
+    }
+  }, 1250);
+}
+
+function nextDrawCard() {
+  drawIdx = (drawIdx + 1) % DRAW_TEMPLATES.length;
+  renderDrawRound();
+}
+
+/* =========================================================
+   TRÒ CHƠI 4: SĂN KHO BÁU
+   ========================================================= */
+let treasureRounds = [], treasureIdx = 0, treasureFound = false;
+
+function startTreasureHuntGame() {
+  const pool = shuffleArray([
+    ...DATA.animals.items.slice(0, 12),
+    ...DATA.food.items.slice(0, 8),
+    ...DATA.objects.items.slice(0, 8)
+  ]).filter(it => !it.e.includes(' '));
+  treasureRounds = pool.slice(0, 5);
+  treasureIdx = 0;
+  showScreen('s-treasure');
+  renderTreasureRound();
+}
+
+function renderTreasureRound() {
+  treasureFound = false;
+  const target = treasureRounds[treasureIdx];
+  document.getElementById('treasure-progress').innerText = `Săn kho báu • Đảo ${treasureIdx + 1} / ${treasureRounds.length}`;
+  document.getElementById('treasure-clue').innerText = `Manh mối kho báu: Tìm "${target.w}"!`;
+  document.getElementById('treasure-sub').innerText = `Gợi ý: ${target.s}`;
+  document.getElementById('treasure-feedback').innerText = '';
+
+  const allPool = Object.values(DATA)
+    .flatMap(d => d.items)
+    .filter(it => !it.speakFirst && !it.e.includes(' ') && it.w !== target.w);
+  const decoys = shuffleArray(allPool).slice(0, 5);
+  const chests = shuffleArray([
+    { ...target, isTreasure: true },
+    ...decoys.map(d => ({ ...d, isTreasure: false }))
+  ]);
+
+  const grid = document.getElementById('treasure-grid');
+  grid.innerHTML = '';
+  chests.forEach((chest, idx) => {
+    const tile = document.createElement('button');
+    tile.className = 'treasure-tile';
+    tile.innerHTML = `<span style="font-size:38px">🧰</span><span style="font-size:14px;font-weight:800;color:#78350F">Rương số ${idx + 1}</span>`;
+    tile.onclick = () => openTreasureChest(tile, chest, target);
+    grid.appendChild(tile);
+  });
+
+  speakTreasureClue();
+}
+
+function speakTreasureClue() {
+  const target = treasureRounds[treasureIdx];
+  if (!target) return;
+  speakSequence([`Manh mối kho báu: Hãy tìm ${target.w}!`], 0.88);
+}
+
+function openTreasureChest(tile, chest, target) {
+  if (treasureFound || tile.classList.contains('opened-empty')) return;
+  if (chest.isTreasure) {
+    treasureFound = true;
+    tile.classList.add('opened-gold');
+    tile.innerHTML = `<span style="font-size:42px">${chest.e}💎</span><span style="font-size:15px;font-weight:900;color:#15803D">${chest.w} (+1 ⭐)</span>`;
+    document.getElementById('treasure-feedback').innerText = `Tìm thấy kho báu ${chest.w} rồi! (+1 ⭐)`;
+    addScore(1);
+    speakSequence([`A! Kho báu ${chest.w} đây rồi! ${getChildTitle()} nhận thêm 1 ngôi sao!`], 0.88);
+    setTimeout(() => {
+      if (treasureIdx < treasureRounds.length - 1) {
+        treasureIdx++;
+        renderTreasureRound();
+      } else {
+        recordCompletedLesson('treasure', 'Săn Kho Báu');
+        showScreen('s-done');
+        document.getElementById('done-msg').innerText = `${getChildTitle()} đã chinh phục tất cả đảo kho báu!`;
+        document.getElementById('done-tip').innerText = 'Trò chơi săn kho báu theo manh mối giúp bé duy trì chú ý và phản xạ nghe hiểu.';
+        speak(`Hoan hô nhà thám hiểm ${getChildTitle()}!`);
+      }
+    }, 1350);
+  } else {
+    tile.classList.add('opened-empty');
+    tile.innerHTML = `<span style="font-size:36px">${chest.e}</span><span style="font-size:13px;font-weight:700;color:#64748B">${chest.w}</span>`;
+    document.getElementById('treasure-feedback').innerText = `Rương này có ${chest.w}, tìm tiếp ${target.w} nhé!`;
+    speakSequence([`Rương này có ${chest.w}. Tìm ${target.w} nhé!`], 0.88);
+  }
+}
+
+ const t = DATA[curTopic];
   document.getElementById('done-msg').innerText = applyFairyRoleToText(`Thiên thần đã hoàn thành chủ đề ${t.name}!`);
   document.getElementById('done-tip').innerText = applyFairyRoleToText(t.tip);
   speakSingle(`Hoan hô! Bạn nhỏ đã hoàn thành chủ đề ${t.name}!`);
