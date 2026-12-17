@@ -353,6 +353,7 @@
 #music-player-panel .music-note { font-size:12px; color:#64748b; margin-top:7px; }
 @media(max-width:480px){ .music-url-row{flex-direction:column;} .music-url-row button{width:100%;} }
 </style>
+<style>
   /* Giao diện 3 trò chơi mới */
   .game-mini-bar {
     display: flex;
@@ -444,6 +445,7 @@
     font-weight: 800;
     color: #92400E;
   }
+</style>
 </head>
 <body>
 <div id="app">
@@ -454,6 +456,7 @@
     </div>
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
       
+      <span class="score-pill" title="Điểm thưởng của bé">⭐ <span id="score-value">0</span> điểm<span id="score-delta"></span></span>
       <button id="btn-home" class="btn-top" style="display:none" onclick="goHome()">🏠 Trang chủ</button>
       <button id="btn-parent" class="btn-top" onclick="openParentLogin()">🔒 Góc phụ huynh</button>
     </div>
@@ -2336,7 +2339,8 @@ function checkTreasureAnswer(btn, isRight, target) {
     setTimeout(() => btn.classList.remove('wrong'), 700);
   }
 }
- initVisitorStats();
+window.addEventListener('DOMContentLoaded', () => {
+  initVisitorStats();
   if (childName && activeFairyRole) {
     const profile = ensureCurrentProfile();
     score = Number(profile && profile.score) || 0;
