@@ -2395,26 +2395,6 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-
-/* === BỔ SUNG HÀM & DỮ LIỆU ĐỂ 4 TRÒ CHƠI HOẠT ĐỘNG === */
-function shuffleArray(arr) {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
-const DRAW_TEMPLATES = [
-  { w: "Quả bóng", e: "⚽", tip: "Vẽ một hình tròn thật to nhé!" },
-  { w: "Ngôi sao", e: "⭐", tip: "Vẽ 5 cánh nhọn tỏa ra xung quanh." },
-  { w: "Trái tim", e: "❤️", tip: "Vẽ 2 nét cong gặp nhau ở phía dưới." },
-  { w: "Mặt trời", e: "☀️", tip: "Vẽ hình tròn ở giữa và các tia nắng." },
-  { w: "Cái cây", e: "🌳", tip: "Vẽ thân cây ở dưới và tán lá tròn ở trên." },
-  { w: "Bông hoa", e: "🌸", tip: "Vẽ nhụy hoa ở giữa và 5 cánh hoa xinh." }
-];
-
 </script>
 
 
