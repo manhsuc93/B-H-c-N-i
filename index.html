@@ -22,6 +22,8 @@
   .t-family { background: #E0E7FF; border: 3px solid #818CF8; color: #3730A3; }
   .t-letters { background: #FCE7F3; border: 3px solid #F472B6; color: #9D174D; }
   .t-numbers { background: #CCFBF1; border: 3px solid #2DD4BF; color: #115E59; }
+  .t-math { background: #FEF3C7; border: 3px solid #FBBF24; color: #92400E; }
+  .t-english { background: #DBEAFE; border: 3px solid #60A5FA; color: #1E40AF; }
   .t-objects { background: #E0F2FE; border: 3px solid #38BDF8; color: #0369A1; }
   .t-colors { background: #F3E8FF; border: 3px solid #C084FC; color: #6B21A8; }
   .t-vehicles { background: #FEE2E2; border: 3px solid #F87171; color: #991B1B; }
@@ -542,6 +544,16 @@
         <span style="font-size:21px">Con Số</span>
         <span style="font-size:14px; opacity:0.85">Số 1 đến 100</span>
       </button>
+      <button class="topic-card t-math" onclick="location.href='math.html'">
+        <span class="emoji-big">➕</span>
+        <span style="font-size:21px">Bé Học Toán</span>
+        <span style="font-size:14px; opacity:0.85">Mở lớp học Toán riêng</span>
+      </button>
+      <button class="topic-card t-english" onclick="location.href='english.html'">
+        <span class="emoji-big">🇬🇧</span>
+        <span style="font-size:21px">Bé Học Tiếng Anh</span>
+        <span style="font-size:14px; opacity:0.85">Mở lớp học Tiếng Anh riêng</span>
+      </button>
       <button class="topic-card t-objects" onclick="startTopic('objects')">
         <span class="emoji-big">🧸</span>
         <span style="font-size:21px">Đồ Vật</span>
@@ -809,7 +821,8 @@
     </div>
   </section>
 
-  </div>
+
+</div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -892,12 +905,12 @@ const DATA = {
 <script>
 
 
-let curTopic = null, curIdx = 0, sessionItems = null, sessionLen = (localStorage.getItem('fairySessionLen_v1') === '8' ? 8 : 'all'), quizList = [], quizIdx = 0, optCount = 2, lockQuiz = false;
+let curTopic = null, curIdx = 0, sessionItems = null, sessionLen = 'all', quizList = [], quizIdx = 0, optCount = 2, lockQuiz = false;
 let speechTarget = null;
 let speechRecognition = null;
 let speechAwardedForTarget = false;
 const RANK_LEVELS = ['Học viên 1','Học viên 2','Học viên 3','Học viên 4','Học viên 5','Binh nhì','Binh nhất','Hạ sĩ','Trung sĩ','Thượng sĩ','Thiếu úy','Trung úy','Thượng úy','Đại úy','Thiếu tá','Trung tá','Thượng tá','Đại tá','Thiếu tướng','Trung tướng','Thượng tướng','Đại tướng'];
-let pauseSec = Math.max(3, Math.min(5, Number(localStorage.getItem('fairyPauseSec_v1')) || 3)), followUpTimer = null, countdownInterval = null;
+let pauseSec = 3, followUpTimer = null, countdownInterval = null;
 let isMixedGame = false;
 let recentQuizKeys = [];
 let memCards = [], memFlipped = [], memLock = false, memMatchedCount = 0;
@@ -1026,7 +1039,6 @@ const PRAISE_LINES = [
 
 function setSessionLen(len) {
   sessionLen = len;
-  try { localStorage.setItem('fairySessionLen_v1', len === 8 ? '8' : 'all'); } catch (e) {}
   const bAll = document.getElementById('len-all');
   const b8 = document.getElementById('len-8');
   if (bAll) bAll.classList.toggle('active', len === 'all');
@@ -1109,7 +1121,7 @@ if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== un
   window.speechSynthesis.onvoiceschanged = () => { getViVoice(); };
 }
 
-let activeFairyRole = null;
+let activeFairyRole = localStorage.getItem('fairyActiveRole') || null;
 let speechQueueTimer = null;
 let childName = localStorage.getItem('fairyChildName') || '';
 
@@ -1139,6 +1151,7 @@ function chooseFairyRole(role) {
   if (error) error.style.display = 'none';
   if (input) input.removeAttribute('aria-invalid');
   activeFairyRole = role;
+  localStorage.setItem('fairyActiveRole', role);
   const profile = ensureCurrentProfile();
   score = Number(profile && profile.score) || 0;
   updateScoreUI();
@@ -1241,7 +1254,6 @@ function speakTwoSteps(firstText, secondText, displaySecondText) {
 
 function setPauseSec(sec) {
   pauseSec = sec;
-  try { localStorage.setItem('fairyPauseSec_v1', String(sec)); } catch (e) {}
   [3, 4, 5].forEach(n => {
     const btn = document.getElementById('pause-' + n);
     if (btn) btn.classList.toggle('active', n === sec);
@@ -1459,11 +1471,30 @@ function renderCard() {
   speakCurrent();
 }
 
+function speakLearningItem(item) {
+  const phrase = item.speakFirst || item.w;
+  if (item.lang && 'speechSynthesis' in window) {
+    try {
+      clearTimeout(speechQueueTimer);
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(phrase);
+      const voices = window.speechSynthesis.getVoices();
+      const voice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(item.lang.toLowerCase().slice(0,2)));
+      if (voice) utterance.voice = voice;
+      utterance.lang = item.lang;
+      utterance.rate = 0.88;
+      utterance.pitch = 1.0;
+      window.speechSynthesis.speak(utterance);
+      return;
+    } catch (e) {}
+  }
+  speakSingle(phrase);
+}
+
 function speakCurrent() {
   const item = getCurrentList()[curIdx];
-  const firstSpeech = item.speakFirst || item.w;
   clearPaceTimers();
-  speakSingle(firstSpeech);
+  speakLearningItem(item);
 }
 
 function prevCard() { if (curIdx > 0) { curIdx--; renderCard(); } }
@@ -1550,7 +1581,7 @@ function renderQuiz() {
     sayBtn.innerText = '🔊 Gọi tên';
     sayBtn.onclick = (ev) => {
       ev.stopPropagation();
-      speakSingle(c.speakFirst || c.w);
+      speakLearningItem(c);
     };
     btn.innerHTML = `<span class="emoji-big">${c.e}</span><span style="font-size:20px">${c.w}</span>`;
     btn.appendChild(badge);
@@ -1700,8 +1731,6 @@ function replayTopic() {
   if (isMixedGame || curTopic === 'mixed') { startMixedQuiz(); return; }
   startTopic(curTopic);
 }
-
-
 
 let localMusicObjectUrl = null;
 
@@ -1875,6 +1904,9 @@ function recordLessonCompletion(topicKey, title) {
     profile.activities.unshift({ label: 'Hoàn thành', detail: title, at: Date.now() });
     profile.activities = profile.activities.slice(0, 8);
   });
+}
+function escapeParentText(value) {
+  return String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
 
 // THỐNG KÊ ONLINE: dùng Firebase Realtime Database (miễn phí theo hạn mức).
@@ -2408,6 +2440,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 </script>
+
 
 
 <canvas id="fireworks-canvas"></canvas>
