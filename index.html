@@ -587,11 +587,38 @@
         <p class="parent-note">Tính năng nhận diện giọng nói phụ thuộc trình duyệt và quyền dùng micro. Nếu iPhone không hỗ trợ, bé vẫn có thể luyện nghe mẫu.</p>
       </div>
     </div>
-    <div id="home-panel-games" class="home-panel" hidden>
-      <div class="home-panel-head"><h2>🎮 Khu trò chơi</h2><button class="home-back" onclick="closeHomePanel()">← Trang chủ</button></div>
+        <div id="home-panel-games" class="home-panel" hidden>
+      <div class="home-panel-head">
+        <h2>🎮 Khu trò chơi</h2>
+        <button class="home-back" onclick="closeHomePanel()">← Trang chủ</button>
+      </div>
       <div class="grid-topics">
-        <button class="topic-card t-game" onclick="startMixedQuiz()"><span class="emoji-big">🧩</span><span style="font-size:21px">Trò Chơi Tìm Hình</span><span style="font-size:14px;opacity:.85">Chọn đúng hình – nhận sao</span></button>
-        <button class="topic-card t-colors" onclick="startMemoryGame()"><span class="emoji-big">🃏</span><span style="font-size:21px">Lật Hình Ghép Cặp</span><span style="font-size:14px;opacity:.85">Tìm hai hình giống nhau</span></button>
+        <button class="topic-card t-game" onclick="startMixedQuiz()">
+          <span class="emoji-big">🧩</span>
+          <span style="font-size:20px">Trò Chơi Tìm Hình</span>
+          <span style="font-size:13px;opacity:.85">Chọn đúng hình – nhận sao</span>
+        </button>
+        <button class="topic-card t-colors" onclick="startMemoryGame()">
+          <span class="emoji-big">🃏</span>
+          <span style="font-size:20px">Lật Hình Ghép Cặp</span>
+          <span style="font-size:13px;opacity:.85">Tìm hai hình giống nhau</span>
+        </button>
+        <!-- 3 TRÒ CHƠI MỚI -->
+        <button class="topic-card t-animals" onclick="startShadowGame()">
+          <span class="emoji-big">🎭</span>
+          <span style="font-size:20px">Đoán Hình Bí Ẩn</span>
+          <span style="font-size:13px;opacity:.85">Đoán bóng con vật, đồ vật</span>
+        </button>
+        <button class="topic-card t-objects" onclick="startFindObjectGame()">
+          <span class="emoji-big">🔎</span>
+          <span style="font-size:20px">Tìm Đồ Vật</span>
+          <span style="font-size:13px;opacity:.85">Tinh mắt tìm món theo gợi ý</span>
+        </button>
+        <button class="topic-card t-food" onclick="startTreasureGame()">
+          <span class="emoji-big">🗺️</span>
+          <span style="font-size:20px">Săn Kho Báu</span>
+          <span style="font-size:13px;opacity:.85">Mở rương nhận sao &amp; thăng cấp</span>
+        </button>
       </div>
     </div>
     <div id="home-panel-rewards" class="home-panel" hidden>
