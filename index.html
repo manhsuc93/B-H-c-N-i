@@ -363,7 +363,7 @@
       <span class="role-badge" id="header-role-badge" onclick="showWelcome()" style="cursor:pointer" title="Đổi danh xưng">🧚 Bé ngoan</span>
     </div>
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
-      <span class="score-pill" id="score-badge">⭐ <span id="score-value">0</span> điểm<span id="score-delta"></span></span>
+      
       <button id="btn-home" class="btn-top" style="display:none" onclick="goHome()">🏠 Trang chủ</button>
       <button id="btn-parent" class="btn-top" onclick="openParentLogin()">🔒 Góc phụ huynh</button>
     </div>
@@ -739,7 +739,7 @@ let parentAuthorized = false;
 let speechTarget = null;
 let speechRecognition = null;
 let speechAwardedForTarget = false;
-const RANK_LEVELS = ['Học viên 1','Học viên 2','Học viên 3','Học viên 4','Học viên 5','Hạ sĩ','Trung sĩ','Thượng sĩ','Thiếu úy','Trung úy','Thượng úy','Đại úy','Thiếu tá','Trung tá','Thượng tá','Đại tá','Thiếu tướng','Trung tướng','Thượng tướng','Đại tướng'];
+const RANK_LEVELS = ['Học viên 1','Học viên 2','Học viên 3','Học viên 4','Học viên 5','Binh nhì','Binh nhất','Hạ sĩ','Trung sĩ','Thượng sĩ','Thiếu úy','Trung úy','Thượng úy','Đại úy','Thiếu tá','Trung tá','Thượng tá','Đại tá','Thiếu tướng','Trung tướng','Thượng tướng','Đại tướng'];
 let pauseSec = 3, followUpTimer = null, countdownInterval = null;
 let isMixedGame = false;
 let recentQuizKeys = [];
