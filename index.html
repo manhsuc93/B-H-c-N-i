@@ -616,7 +616,6 @@
             <div class="parent-stat"><strong id="parent-lessons">0</strong><span>Lượt hoàn thành</span></div>
             <div class="parent-stat"><strong id="parent-score">0</strong><span>Điểm tích lũy</span></div>
             <div class="parent-stat"><strong id="parent-days">0</strong><span>Ngày có học</span></div>
-            <div class="parent-stat"><strong id="parent-stars">0 ⭐</strong><span>Sao thưởng · Cấp hàm</span></div>
           </div>
           <h3>🌱 Tiến độ theo chủ đề</h3>
           <div id="parent-topic-progress"></div>
@@ -1549,10 +1548,17 @@ function openParentLogin() {
   const modal = document.getElementById('parent-login-modal');
   const input = document.getElementById('parent-pin-input');
   const error = document.getElementById('parent-pin-error');
+  const hint = document.getElementById('parent-pin-hint');
   if (!modal) return;
   modal.style.display = 'flex';
   if (input) { input.value = ''; setTimeout(() => input.focus(), 50); }
   if (error) error.textContent = '';
+  if (hint) hint.style.display = 'none';
+}
+function toggleParentPinHint() {
+  const hint = document.getElementById('parent-pin-hint');
+  if (!hint) return;
+  hint.style.display = (hint.style.display === 'none' || !hint.style.display) ? 'block' : 'none';
 }
 function closeParentLogin() {
   const modal = document.getElementById('parent-login-modal');
@@ -1567,7 +1573,7 @@ function checkParentPin(event) {
     closeParentLogin();
     showScreen('s-parent');
   } else {
-    if (error) error.textContent = 'Mật khẩu chưa đúng. Bố mẹ vui lòng thử lại nhé!';
+    if (error) error.textContent = 'Mật khẩu chưa đúng. Bố mẹ bấm "Hướng dẫn lấy mật khẩu" bên dưới nhé!';
     if (input) { input.value = ''; input.focus(); }
   }
 }
@@ -1758,7 +1764,6 @@ function renderParentDashboard() {
   const lessonsEl = document.getElementById('parent-lessons');
   const scoreEl = document.getElementById('parent-score');
   const daysEl = document.getElementById('parent-days');
-  const starsEl = document.getElementById('parent-stars');
   if (timeEl) {
     const mins = Math.floor((Number(profile && profile.totalSeconds) || 0) / 60);
     timeEl.textContent = mins >= 60 ? `${Math.floor(mins/60)}g ${mins%60}p` : `${mins} phút`;
@@ -1931,6 +1936,10 @@ window.addEventListener('DOMContentLoaded', () => {
     <p style="color:#64748B;margin:0 0 16px">Vui lòng nhập mật khẩu để mở báo cáo và cài đặt.</p>
     <input id="parent-pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="Nhập mật khẩu" required style="box-sizing:border-box;width:100%;padding:14px;border:2px solid #CBD5E1;border-radius:12px;font-size:24px;text-align:center;letter-spacing:8px;">
     <div id="parent-pin-error" role="alert" style="min-height:22px;color:#DC2626;font-size:13px;margin-top:8px"></div>
+    <button type="button" onclick="toggleParentPinHint()" style="margin-top:4px;padding:8px 12px;border:1px dashed #93C5FD;border-radius:10px;background:#EFF6FF;color:#1D4ED8;font-size:13px;font-weight:700;cursor:pointer;">❓ Hướng dẫn lấy mật khẩu</button>
+    <div id="parent-pin-hint" style="display:none;margin-top:10px;padding:12px;border-radius:12px;background:#FEF3C7;border:1.5px solid #F59E0B;color:#92400E;font-size:13px;line-height:1.5;text-align:left;">
+      <strong>Hướng dẫn:</strong> Mật khẩu mặc định để mở Góc phụ huynh là <strong>2024</strong>. Bố mẹ hãy nhập 4 chữ số <strong>2024</strong> vào ô phía trên rồi bấm <strong>Mở khóa</strong> nhé.
+    </div>
     <div style="display:flex;gap:10px;margin-top:12px">
       <button type="button" onclick="closeParentLogin()" style="flex:1;padding:12px;border:0;border-radius:12px;background:#E2E8F0;font-weight:800">Để sau</button>
       <button type="submit" style="flex:1;padding:12px;border:0;border-radius:12px;background:#2563EB;color:#fff;font-weight:800">Mở khóa</button>
