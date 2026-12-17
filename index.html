@@ -301,6 +301,39 @@
   .stats-label { font-size:13px; color:#334155; font-weight:700; }
   #visitor-stats-status { font-size:13px; color:#64748B; margin-top:8px; line-height:1.45; }
 
+
+  .parent-dashboard { width:100%; margin:10px 0 16px; }
+  .parent-dashboard h3 { color:#1D4ED8; margin:8px 0 10px; }
+  .parent-stat-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin:10px 0; }
+  .parent-stat { background:#fff; border:2px solid #BFDBFE; border-radius:17px; padding:12px 8px; text-align:center; }
+  .parent-stat strong { display:block; color:#1D4ED8; font-size:clamp(22px,5vw,30px); }
+  .parent-stat span { font-size:12px; font-weight:700; color:#475569; }
+  .parent-progress-row { margin:10px 0; }
+  .parent-progress-head { display:flex; justify-content:space-between; gap:8px; font-size:13px; font-weight:800; margin-bottom:5px; }
+  .parent-progress-track { height:10px; background:#E2E8F0; border-radius:99px; overflow:hidden; }
+  .parent-progress-fill { height:100%; background:linear-gradient(90deg,#34D399,#60A5FA); border-radius:99px; }
+  .parent-profile-list { display:flex; flex-wrap:wrap; gap:7px; }
+  .parent-profile-chip { background:#F3E8FF; color:#6B21A8; border:1px solid #D8B4FE; border-radius:999px; padding:7px 10px; font-size:12px; font-weight:800; }
+  .parent-note { color:#64748B; font-size:12px; line-height:1.5; }
+  .parent-activity { padding:9px 0; border-bottom:1px solid #E2E8F0; font-size:13px; }
+  @media(min-width:560px){ .parent-stat-grid{grid-template-columns:repeat(4,minmax(0,1fr));} }
+
+
+  .home-hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+  .hub-card{border:0;border-radius:22px;min-height:118px;padding:18px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:900;box-shadow:0 5px 14px rgba(30,41,59,.08);color:#172554}
+  .hub-card .hub-icon{font-size:34px}.hub-card .hub-title{font-size:20px}.hub-card .hub-sub{font-size:12px;font-weight:700;opacity:.8;text-align:center}
+  .hub-learning{background:#FDE7B2}.hub-speaking{background:#E8DDFB}.hub-games{background:#DDF3E4}.hub-rewards{background:#FCE0E8}
+  .home-panel{margin-top:14px}.home-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
+  .home-panel-head h2{margin:0;color:#1E3A8A}.home-back{border:0;border-radius:12px;padding:9px 13px;background:#E0E7FF;color:#1E40AF;font-weight:800}
+  .home-panel[hidden]{display:none!important}
+  .reward-card{background:linear-gradient(145deg,#FFF7D6,#FDE7F3);border:2px solid #F9D66B;border-radius:22px;padding:20px;text-align:center;margin:12px 0}
+  .reward-star-count{font-size:42px;font-weight:1000;color:#B45309}.reward-rank{font-size:25px;font-weight:1000;color:#1D4ED8;margin:8px 0}
+  .reward-track{height:14px;background:#E5E7EB;border-radius:99px;overflow:hidden;margin:12px 0}.reward-fill{height:100%;width:0;background:linear-gradient(90deg,#F59E0B,#FBBF24);border-radius:99px}
+  .speech-test-card{background:#F5F3FF;border:2px solid #C4B5FD;border-radius:22px;padding:18px;text-align:center;margin:12px 0}
+  .speech-test-word{font-size:32px;font-weight:1000;color:#5B21B6;margin:12px 0}.speech-test-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.speech-test-actions button{border:0;border-radius:14px;padding:13px 16px;font-weight:900}
+  #speech-result{min-height:44px;margin:12px 0;font-weight:800;color:#334155}
+  @media(max-width:360px){.hub-title{font-size:17px!important}.hub-card{min-height:105px}}
+
 </style>
 
 <style>
@@ -330,9 +363,9 @@
       <span class="role-badge" id="header-role-badge" onclick="showWelcome()" style="cursor:pointer" title="Đổi danh xưng">🧚 Bé ngoan</span>
     </div>
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
-      <span class="score-pill" id="score-badge">⭐ <span id="score-value">0</span> điểm<span id="score-delta"></span></span>
+      
       <button id="btn-home" class="btn-top" style="display:none" onclick="goHome()">🏠 Trang chủ</button>
-      <button id="btn-parent" class="btn-top" onmousedown="startHold()" onmouseup="endHold()" ontouchstart="startHold()" ontouchend="endHold()">🔒 Bố mẹ (giữ 2s)</button>
+      <button id="btn-parent" class="btn-top" onclick="openParentLogin()">🔒 Góc phụ huynh</button>
     </div>
   </header>
 
@@ -381,7 +414,16 @@
 
   <!-- MÀN 1: CHỌN CHỦ ĐỀ -->
   <section id="s-home" class="screen">
-    <p style="text-align:center; font-size:18px; color:#475569; margin:4px 0 12px;">Chạm vào một chủ đề để cùng thiên thần khám phá nhé!</p>
+    <p style="text-align:center;font-size:18px;color:#475569;margin:4px 0 12px">Chào mừng bé đến với thế giới học tập vui vẻ!</p>
+    <div id="home-hub" class="home-hub">
+      <button class="hub-card hub-learning" onclick="openHomePanel('learning')"><span class="hub-icon">📖</span><span class="hub-title">Học tập</span><span class="hub-sub">Tất cả chủ đề khám phá</span></button>
+      <button class="hub-card hub-speaking" onclick="openHomePanel('speaking');startSpeechTest()"><span class="hub-icon">🎤</span><span class="hub-title">Tập nói</span><span class="hub-sub">Nghe bé phát âm</span></button>
+      <button class="hub-card hub-games" onclick="openHomePanel('games')"><span class="hub-icon">🎮</span><span class="hub-title">Trò chơi</span><span class="hub-sub">Tìm hình và ghép cặp</span></button>
+      <button class="hub-card hub-rewards" onclick="openHomePanel('rewards');renderRewards()"><span class="hub-icon">🏆</span><span class="hub-title">Phần thưởng</span><span class="hub-sub">Sao thưởng và cấp hàm</span></button>
+    </div>
+    <div id="home-panel-learning" class="home-panel" hidden>
+      <div class="home-panel-head"><h2>📚 Các chủ đề học tập</h2><button class="home-back" onclick="closeHomePanel()">← Trang chủ</button></div>
+      <p style="text-align:center;color:#64748B">Chọn một chủ đề để bắt đầu học nhé!</p>
     <div class="grid-topics">
       <button class="topic-card t-animals" onclick="startTopic('animals')">
         <span class="emoji-big">🐶</span>
@@ -438,6 +480,39 @@
         <span style="font-size:21px">Nghe Nhạc</span>
         <span style="font-size:14px; opacity:0.85">YouTube và nhạc trong máy</span>
       </button>
+    </div>
+    </div>
+    <div id="home-panel-speaking" class="home-panel" hidden>
+      <div class="home-panel-head"><h2>🎤 Kiểm tra phát âm</h2><button class="home-back" onclick="closeHomePanel()">← Trang chủ</button></div>
+      <div class="speech-test-card">
+        <div style="font-size:48px">🗣️</div><div>Con hãy nghe từ rồi nói lại nhé!</div>
+        <div id="speech-test-emoji" style="font-size:52px;margin:10px">🐶</div>
+        <div id="speech-test-word" class="speech-test-word">Con chó</div>
+        <div class="speech-test-actions">
+          <button style="background:#DDD6FE;color:#4C1D95" onclick="speakSpeechTarget()">🔊 Nghe mẫu</button>
+          <button style="background:#7C3AED;color:white" onclick="startSpeechRecognition()">🎙️ Bé phát âm</button>
+          <button style="background:#E0F2FE;color:#075985" onclick="nextSpeechTarget()">Từ tiếp theo ➜</button>
+        </div>
+        <div id="speech-result" aria-live="polite">Bấm “Bé phát âm” và nói vào micro.</div>
+        <p class="parent-note">Tính năng nhận diện giọng nói phụ thuộc trình duyệt và quyền dùng micro. Nếu iPhone không hỗ trợ, bé vẫn có thể luyện nghe mẫu.</p>
+      </div>
+    </div>
+    <div id="home-panel-games" class="home-panel" hidden>
+      <div class="home-panel-head"><h2>🎮 Khu trò chơi</h2><button class="home-back" onclick="closeHomePanel()">← Trang chủ</button></div>
+      <div class="grid-topics">
+        <button class="topic-card t-game" onclick="startMixedQuiz()"><span class="emoji-big">🧩</span><span style="font-size:21px">Trò Chơi Tìm Hình</span><span style="font-size:14px;opacity:.85">Chọn đúng hình – nhận sao</span></button>
+        <button class="topic-card t-colors" onclick="startMemoryGame()"><span class="emoji-big">🃏</span><span style="font-size:21px">Lật Hình Ghép Cặp</span><span style="font-size:14px;opacity:.85">Tìm hai hình giống nhau</span></button>
+      </div>
+    </div>
+    <div id="home-panel-rewards" class="home-panel" hidden>
+      <div class="home-panel-head"><h2>🏆 Phần thưởng của bé</h2><button class="home-back" onclick="closeHomePanel()">← Trang chủ</button></div>
+      <div class="reward-card">
+        <div style="font-size:48px">🌟</div><div class="reward-star-count"><span id="reward-stars">0</span> ⭐</div>
+        <div class="reward-rank" id="reward-rank">Học viên 1</div>
+        <div id="reward-next">Còn 10 sao để lên cấp tiếp theo</div>
+        <div class="reward-track"><div class="reward-fill" id="reward-fill"></div></div>
+        <div style="font-size:13px;color:#64748B">Mỗi lần phát âm đúng hoặc tìm đúng hình/ghép đúng cặp, bé nhận 1 sao. Đủ 10 sao sẽ lên một cấp.</div>
+      </div>
     </div>
   </section>
 
@@ -531,6 +606,27 @@
   <section id="s-parent" class="screen">
     <div class="card-main" style="align-items:stretch; text-align:left">
       <h2 style="margin-top:0; color:#1E293B">👨‍👩‍👧 Góc Dành Cho Phụ Huynh</h2>
+
+      <div class="parent-dashboard">
+        <div class="tip-box" style="background:#EFF6FF;border-color:#93C5FD;color:#1E3A8A">
+          <strong>📊 Báo cáo học tập của bé</strong>
+          <div id="parent-current-child" style="font-size:14px;margin-top:5px">Chưa chọn hồ sơ bé</div>
+          <div class="parent-stat-grid">
+            <div class="parent-stat"><strong id="parent-time">0 phút</strong><span>Thời gian học trên thiết bị này</span></div>
+            <div class="parent-stat"><strong id="parent-lessons">0</strong><span>Lượt hoàn thành</span></div>
+            <div class="parent-stat"><strong id="parent-score">0</strong><span>Điểm tích lũy</span></div>
+            <div class="parent-stat"><strong id="parent-days">0</strong><span>Ngày có học</span></div>
+          </div>
+          <h3>🌱 Tiến độ theo chủ đề</h3>
+          <div id="parent-topic-progress"></div>
+          <h3>👧👦 Hồ sơ đã học trên thiết bị</h3>
+          <div class="parent-profile-list" id="parent-profile-list"></div>
+          <h3>🕒 Hoạt động gần đây</h3>
+          <div id="parent-activity-list"></div>
+          <p class="parent-note">Dữ liệu học tập được lưu trên trình duyệt/thiết bị này, không gửi tên bé lên Firebase. Nếu xóa dữ liệu trình duyệt hoặc đổi thiết bị, báo cáo này có thể không còn. Thời gian chỉ tính ở màn hình học/trò chơi khi website đang hiển thị; màn hình chủ và nghe nhạc không được tính.</p>
+        </div>
+      </div>
+
       <div class="tip-box">
         <strong>Khoảng nghỉ giữa 2 nhịp đọc (từ khóa &rarr; gợi ý):</strong><br>
         <div class="pause-row">
@@ -638,7 +734,12 @@ const DATA = {
 <script>
 
 
-let curTopic = null, curIdx = 0, sessionItems = null, sessionLen = 'all', quizList = [], quizIdx = 0, optCount = 2, lockQuiz = false, holdTimer = null;
+let curTopic = null, curIdx = 0, sessionItems = null, sessionLen = 'all', quizList = [], quizIdx = 0, optCount = 2, lockQuiz = false;
+let parentAuthorized = false;
+let speechTarget = null;
+let speechRecognition = null;
+let speechAwardedForTarget = false;
+const RANK_LEVELS = ['Học viên 1','Học viên 2','Học viên 3','Học viên 4','Học viên 5','Binh nhì','Binh nhất','Hạ sĩ','Trung sĩ','Thượng sĩ','Thiếu úy','Trung úy','Thượng úy','Đại úy','Thiếu tá','Trung tá','Thượng tá','Đại tá','Thiếu tướng','Trung tướng','Thượng tướng','Đại tướng'];
 let pauseSec = 3, followUpTimer = null, countdownInterval = null;
 let isMixedGame = false;
 let recentQuizKeys = [];
@@ -669,6 +770,7 @@ function updateScoreUI(delta = 0) {
 function addScore(points) {
   score += points;
   updateScoreUI(points);
+  updateCurrentProfile(profile => { profile.score = score; });
   if (score >= 100 && !fireworksTriggeredForHundred) {
     fireworksTriggeredForHundred = true;
     launchFireworks();
@@ -879,6 +981,10 @@ function chooseFairyRole(role) {
   if (error) error.style.display = 'none';
   if (input) input.removeAttribute('aria-invalid');
   activeFairyRole = role;
+  const profile = ensureCurrentProfile();
+  score = Number(profile && profile.score) || 0;
+  updateScoreUI();
+  startLearningClock();
   const badge = document.getElementById('header-role-badge');
   if (role === 'prince') {
     if (badge) badge.innerText = `🤴 ${getChildTitle()}`;
@@ -1025,6 +1131,8 @@ function applyColorfulTheme(screenId, seedIndex = 0) {
 }
 
 function showScreen(id) {
+  if (id === 's-parent' && !parentAuthorized) { openParentLogin(); return; }
+  if (id !== 's-parent') parentAuthorized = false;
   if (id !== 's-learn' || curTopic !== 'music') {
     stopMusicSources();
     const ytFrame = document.getElementById('music-youtube-frame');
@@ -1036,18 +1144,132 @@ function showScreen(id) {
   document.getElementById(id).classList.add('active');
   document.getElementById('btn-home').style.display = (id === 's-home' || id === 's-welcome') ? 'none' : 'inline-block';
   applyColorfulTheme(id, id === 's-quiz' ? quizIdx : curIdx);
-  if (id === 's-parent') initVisitorStats();
+  if (id === 's-parent') {
+    initVisitorStats();
+    renderParentDashboard();
+  }
 }
 
 function goHome() {
+  closeHomePanel();
   clearPaceTimers();
   clearTimeout(speechQueueTimer);
   try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
   showScreen('s-home');
 }
 
+function openHomePanel(name) {
+  const hub = document.getElementById('home-hub');
+  if (hub) hub.style.display = 'none';
+  ['learning','speaking','games','rewards'].forEach(k => {
+    const panel = document.getElementById('home-panel-' + k);
+    if (panel) panel.hidden = k !== name;
+  });
+}
+function closeHomePanel() {
+  ['learning','speaking','games','rewards'].forEach(k => {
+    const panel = document.getElementById('home-panel-' + k);
+    if (panel) panel.hidden = true;
+  });
+  const hub = document.getElementById('home-hub');
+  if (hub) hub.style.display = 'grid';
+}
+function currentRewardProfile() {
+  const p = ensureCurrentProfile();
+  if (!p) return {stars:0};
+  if (!Number.isFinite(Number(p.stars))) p.stars = 0;
+  return p;
+}
+function awardStar(reason) {
+  if (!childName || !activeFairyRole) return;
+  let oldRank = 0, newRank = 0, total = 0;
+  updateCurrentProfile(profile => {
+    profile.stars = Math.max(0, Number(profile.stars) || 0);
+    oldRank = Math.min(RANK_LEVELS.length - 1, Math.floor(profile.stars / 10));
+    profile.stars += 1;
+    total = profile.stars;
+    newRank = Math.min(RANK_LEVELS.length - 1, Math.floor(profile.stars / 10));
+    profile.activities = Array.isArray(profile.activities) ? profile.activities : [];
+    profile.activities.unshift({label:'Nhận 1 sao ⭐',detail:reason || 'Hoàn thành thử thách',at:Date.now()});
+    profile.activities = profile.activities.slice(0,8);
+  });
+  renderRewards();
+  if (newRank > oldRank) {
+    const rank = RANK_LEVELS[newRank];
+    speakSingle(`Chúc mừng! Bé đã có mười sao và thăng cấp ${rank}!`);
+    setTimeout(() => alert(`🎉 Chúc mừng bé! Bé đã đạt ${total} sao và thăng cấp: ${rank}!`), 500);
+  }
+}
+function renderRewards() {
+  const p = currentRewardProfile();
+  const stars = Math.max(0, Number(p.stars) || 0);
+  const rankIndex = Math.min(RANK_LEVELS.length - 1, Math.floor(stars / 10));
+  const within = stars % 10;
+  const starsEl = document.getElementById('reward-stars');
+  const rankEl = document.getElementById('reward-rank');
+  const nextEl = document.getElementById('reward-next');
+  const fill = document.getElementById('reward-fill');
+  if (starsEl) starsEl.textContent = stars;
+  if (rankEl) rankEl.textContent = RANK_LEVELS[rankIndex];
+  if (nextEl) nextEl.textContent = rankIndex === RANK_LEVELS.length - 1 ? 'Bé đã đạt cấp bậc cao nhất: Đại tướng!' : `Còn ${10-within} sao để lên ${RANK_LEVELS[rankIndex+1]}`;
+  if (fill) fill.style.width = (rankIndex === RANK_LEVELS.length-1 ? 100 : within*10) + '%';
+}
+function normalizeSpeechText(value) {
+  return String(value || '').toLocaleLowerCase('vi').normalize('NFC').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+}
+function startSpeechTest() {
+  const pool = getAllItems().filter(item => item._topic !== 'music' && String(item.w || '').trim().split(/\s+/).length <= 3);
+  if (!pool.length) return;
+  speechTarget = pool[Math.floor(Math.random()*pool.length)];
+  speechAwardedForTarget = false;
+  const word = document.getElementById('speech-test-word');
+  const emoji = document.getElementById('speech-test-emoji');
+  const result = document.getElementById('speech-result');
+  if (word) word.textContent = speechTarget.w;
+  if (emoji) emoji.textContent = speechTarget.e;
+  if (result) result.textContent = 'Bấm “Nghe mẫu”, sau đó bấm “Bé phát âm” nhé!';
+}
+function speakSpeechTarget() {
+  if (speechTarget) speakSingle(speechTarget.speakFirst || speechTarget.w);
+}
+function nextSpeechTarget() { startSpeechTest(); }
+function startSpeechRecognition() {
+  if (!speechTarget || speechAwardedForTarget) return;
+  const API = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const result = document.getElementById('speech-result');
+  if (!API) {
+    if (result) result.textContent = 'Trình duyệt này chưa hỗ trợ nhận diện giọng nói. Bé vẫn có thể nghe mẫu; hãy thử Chrome hoặc trình duyệt có hỗ trợ micro.';
+    return;
+  }
+  try {
+    if (speechRecognition) { try { speechRecognition.abort(); } catch(e) {} }
+    speechRecognition = new API();
+    speechRecognition.lang = 'vi-VN';
+    speechRecognition.interimResults = false;
+    speechRecognition.maxAlternatives = 3;
+    if (result) result.textContent = 'Đang nghe… Bé hãy nói thật rõ nhé!';
+    speechRecognition.onresult = event => {
+      const alternatives = Array.from(event.results[0] || []).map(x => normalizeSpeechText(x.transcript));
+      const expected = normalizeSpeechText(speechTarget.w);
+      const matched = alternatives.some(text => text === expected || text.includes(expected) || expected.includes(text) && text.length >= 2);
+      if (matched) {
+        speechAwardedForTarget = true;
+        if (result) result.textContent = `🌟 Tuyệt vời! Hệ thống nghe được: “${event.results[0][0].transcript}”. Bé nhận 1 sao!`;
+        awardStar('Phát âm đúng: ' + speechTarget.w);
+        speakSingle('Giỏi quá! Bé phát âm rất tốt!');
+      } else {
+        if (result) result.textContent = `Bố mẹ cùng bé thử lại nhé. Hệ thống nghe được: “${event.results[0][0].transcript}”. Từ cần nói là “${speechTarget.w}”.`;
+      }
+    };
+    speechRecognition.onerror = event => { if (result) result.textContent = event.error === 'not-allowed' ? 'Micro chưa được cấp quyền. Hãy cho phép website sử dụng micro.' : 'Chưa nghe rõ, bé thử nói lại nhé!'; };
+    speechRecognition.onend = () => {};
+    speechRecognition.start();
+  } catch(e) { if (result) result.textContent = 'Không thể bật micro lúc này. Bé thử lại nhé!'; }
+}
+
 function startTopic(key) {
   curTopic = key;
+  if (key !== 'music') addLearningActivity('Bắt đầu học', DATA[key].name);
   sessionItems = getActiveTopicItems(key);
   curIdx = 0;
   renderCard();
@@ -1112,6 +1334,7 @@ function pickDiverseItems(pool, count) {
 
 function startMixedQuiz() {
   curTopic = 'mixed';
+  addLearningActivity('Bắt đầu trò chơi', 'Trò chơi tìm hình');
   isMixedGame = true;
   const topics = Object.keys(DATA);
   let picked = [];
@@ -1127,6 +1350,7 @@ function startMixedQuiz() {
 
 function startQuiz() {
   isMixedGame = false;
+  addLearningActivity('Bắt đầu luyện tập', DATA[curTopic] ? DATA[curTopic].name : 'Chủ đề');
   quizList = pickDiverseItems([...DATA[curTopic].items], 20);
   quizIdx = 0;
   renderQuiz();
@@ -1193,6 +1417,7 @@ function checkAnswer(btn, isRight, target) {
   if (isRight) {
     lockQuiz = true;
     addScore(5);
+    awardStar('Tìm đúng hình');
     btn.classList.add('correct');
     const badge = btn.querySelector('.celebrate-badge');
     if (badge) badge.innerText = '⭐ Đúng rồi! +5 điểm';
@@ -1262,6 +1487,7 @@ function onFlipMemory(idx) {
       a.matched = true;
       b.matched = true;
       addScore(5);
+      awardStar('Ghép đúng một cặp hình');
       memMatchedCount += 1;
       document.getElementById('mem-status').innerText = `Đã ghép: ${memMatchedCount} / 2 cặp`;
       memFlipped = [];
@@ -1269,6 +1495,7 @@ function onFlipMemory(idx) {
       renderMemoryGrid();
       setTimeout(() => {
         if (memMatchedCount === 2) {
+          recordLessonCompletion('memory', 'Lật hình ghép cặp');
           speakSingle('Hoan hô! Bạn nhỏ ghép cặp giỏi quá!');
           setTimeout(() => startMemoryGame(), 1800);
         } else {
@@ -1294,6 +1521,9 @@ function syncDoneScreenRole() {
 }
 
 function finishTopic() {
+  const completedKey = (isMixedGame || curTopic === 'mixed') ? 'mixed' : curTopic;
+  const completedTitle = completedKey === 'mixed' ? 'Trò chơi tìm hình' : (DATA[completedKey] ? DATA[completedKey].name : 'Bài học');
+  recordLessonCompletion(completedKey, completedTitle);
   syncDoneScreenRole();
   if (isMixedGame || curTopic === 'mixed') {
     document.getElementById('done-msg').innerText = applyFairyRoleToText("Thiên thần đã hoàn thành Trò Chơi Tìm Hình!");
@@ -1314,11 +1544,38 @@ function replayTopic() {
   startTopic(curTopic);
 }
 
-function startHold() {
-  holdTimer = setTimeout(() => showScreen('s-parent'), 2000);
+function openParentLogin() {
+  const modal = document.getElementById('parent-login-modal');
+  const input = document.getElementById('parent-pin-input');
+  const error = document.getElementById('parent-pin-error');
+  const hint = document.getElementById('parent-pin-hint');
+  if (!modal) return;
+  modal.style.display = 'flex';
+  if (input) { input.value = ''; setTimeout(() => input.focus(), 50); }
+  if (error) error.textContent = '';
+  if (hint) hint.style.display = 'none';
 }
-function endHold() {
-  clearTimeout(holdTimer);
+function toggleParentPinHint() {
+  const hint = document.getElementById('parent-pin-hint');
+  if (!hint) return;
+  hint.style.display = (hint.style.display === 'none' || !hint.style.display) ? 'block' : 'none';
+}
+function closeParentLogin() {
+  const modal = document.getElementById('parent-login-modal');
+  if (modal) modal.style.display = 'none';
+}
+function checkParentPin(event) {
+  if (event) event.preventDefault();
+  const input = document.getElementById('parent-pin-input');
+  const error = document.getElementById('parent-pin-error');
+  if (input && input.value === '2024') {
+    parentAuthorized = true;
+    closeParentLogin();
+    showScreen('s-parent');
+  } else {
+    if (error) error.textContent = 'Mật khẩu chưa đúng. Bố mẹ bấm "Hướng dẫn lấy mật khẩu" bên dưới nhé!';
+    if (input) { input.value = ''; input.focus(); }
+  }
 }
 
 
@@ -1397,6 +1654,150 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 });
+
+
+// HỒ SƠ VÀ TIẾN ĐỘ HỌC: lưu cục bộ trên thiết bị, không gửi tên bé lên máy chủ.
+const LEARNING_STORE_KEY = 'fairyLearningProfiles_v1';
+let learningTimer = null;
+let learningLastTick = 0;
+
+function loadLearningProfiles() {
+  try { return JSON.parse(localStorage.getItem(LEARNING_STORE_KEY) || '{}') || {}; }
+  catch (e) { return {}; }
+}
+function saveLearningProfiles(profiles) {
+  try { localStorage.setItem(LEARNING_STORE_KEY, JSON.stringify(profiles)); }
+  catch (e) { console.warn('Không thể lưu tiến độ học trên thiết bị:', e); }
+}
+function currentProfileKey() {
+  const name = String(childName || '').trim().toLocaleLowerCase('vi');
+  return name && activeFairyRole ? `${name}::${activeFairyRole}` : '';
+}
+function ensureCurrentProfile() {
+  const key = currentProfileKey();
+  if (!key) return null;
+  const profiles = loadLearningProfiles();
+  if (!profiles[key]) {
+    profiles[key] = {
+      name: childName,
+      role: activeFairyRole,
+      score: 0,
+      stars: 0,
+      totalSeconds: 0,
+      completedLessons: 0,
+      activeDays: {},
+      topics: {},
+      activities: []
+    };
+  }
+  profiles[key].name = childName;
+  profiles[key].role = activeFairyRole;
+  saveLearningProfiles(profiles);
+  return profiles[key];
+}
+function updateCurrentProfile(mutator) {
+  const key = currentProfileKey();
+  if (!key) return;
+  const profiles = loadLearningProfiles();
+  const profile = profiles[key] || {
+    name: childName, role: activeFairyRole, score: 0, stars: 0, totalSeconds: 0,
+    completedLessons: 0, activeDays: {}, topics: {}, activities: []
+  };
+  mutator(profile);
+  profiles[key] = profile;
+  saveLearningProfiles(profiles);
+}
+function addLearningActivity(label, detail) {
+  updateCurrentProfile(profile => {
+    profile.activities = Array.isArray(profile.activities) ? profile.activities : [];
+    profile.activities.unshift({ label, detail: detail || '', at: Date.now() });
+    profile.activities = profile.activities.slice(0, 8);
+    const date = vietnamDateKey();
+    profile.activeDays = profile.activeDays || {};
+    profile.activeDays[date] = true;
+  });
+}
+function startLearningClock() {
+  if (learningTimer) return;
+  learningLastTick = Date.now();
+  learningTimer = setInterval(() => {
+    const now = Date.now();
+    const visible = !document.hidden;
+    const screen = document.querySelector('.screen.active');
+    const shouldCount = !!(childName && activeFairyRole && visible && screen &&
+      ['s-learn','s-quiz','s-memory'].includes(screen.id));
+    if (shouldCount) {
+      const elapsed = Math.min(30, Math.max(0, Math.floor((now - learningLastTick) / 1000)));
+      if (elapsed > 0) {
+        updateCurrentProfile(profile => {
+          profile.totalSeconds = (Number(profile.totalSeconds) || 0) + elapsed;
+          profile.activeDays = profile.activeDays || {};
+          profile.activeDays[vietnamDateKey()] = true;
+        });
+      }
+    }
+    learningLastTick = now;
+  }, 15000);
+}
+function recordLessonCompletion(topicKey, title) {
+  if (!childName || !activeFairyRole) return;
+  updateCurrentProfile(profile => {
+    profile.completedLessons = (Number(profile.completedLessons) || 0) + 1;
+    profile.topics = profile.topics || {};
+    profile.topics[topicKey] = (Number(profile.topics[topicKey]) || 0) + 1;
+    profile.activeDays = profile.activeDays || {};
+    profile.activeDays[vietnamDateKey()] = true;
+    profile.activities = Array.isArray(profile.activities) ? profile.activities : [];
+    profile.activities.unshift({ label: 'Hoàn thành', detail: title, at: Date.now() });
+    profile.activities = profile.activities.slice(0, 8);
+  });
+}
+function renderParentDashboard() {
+  const profiles = loadLearningProfiles();
+  const key = currentProfileKey();
+  const profile = key ? profiles[key] : null;
+  const currentEl = document.getElementById('parent-current-child');
+  if (currentEl) currentEl.textContent = profile
+    ? `${profile.role === 'prince' ? '🤴 Hoàng tử' : '👸 Công chúa'} ${profile.name}`
+    : 'Chưa có hồ sơ đang chọn. Hãy nhập tên bé ở màn hình đầu tiên.';
+  const timeEl = document.getElementById('parent-time');
+  const lessonsEl = document.getElementById('parent-lessons');
+  const scoreEl = document.getElementById('parent-score');
+  const daysEl = document.getElementById('parent-days');
+  if (timeEl) {
+    const mins = Math.floor((Number(profile && profile.totalSeconds) || 0) / 60);
+    timeEl.textContent = mins >= 60 ? `${Math.floor(mins/60)}g ${mins%60}p` : `${mins} phút`;
+  }
+  if (lessonsEl) lessonsEl.textContent = String(Number(profile && profile.completedLessons) || 0);
+  if (scoreEl) scoreEl.textContent = String(Number(profile && profile.score) || 0);
+  if (daysEl) daysEl.textContent = String(Object.keys((profile && profile.activeDays) || {}).length);
+  const topicEl = document.getElementById('parent-topic-progress');
+  if (topicEl) {
+    const topics = Object.keys(DATA).filter(k => k !== 'music');
+    topicEl.innerHTML = topics.map(k => {
+      const count = Number(profile && profile.topics && profile.topics[k]) || 0;
+      const pct = count ? Math.min(100, count * 20) : 0;
+      return `<div class="parent-progress-row"><div class="parent-progress-head"><span>${DATA[k].name}</span><span>${count} lượt</span></div><div class="parent-progress-track"><div class="parent-progress-fill" style="width:${pct}%"></div></div></div>`;
+    }).join('');
+  }
+  const profileEl = document.getElementById('parent-profile-list');
+  if (profileEl) {
+    const entries = Object.values(profiles);
+    profileEl.innerHTML = entries.length ? entries.map(p =>
+      `<span class="parent-profile-chip">${p.role === 'prince' ? '🤴' : '👸'} ${escapeParentText(p.name)} · ${Number(p.completedLessons)||0} bài</span>`
+    ).join('') : '<span class="parent-note">Chưa có hồ sơ nào.</span>';
+  }
+  const activityEl = document.getElementById('parent-activity-list');
+  if (activityEl) {
+    const activities = (profile && profile.activities) || [];
+    activityEl.innerHTML = activities.length ? activities.slice(0,5).map(a =>
+      `<div class="parent-activity"><strong>${escapeParentText(a.label)}</strong> · ${escapeParentText(a.detail)}<div class="parent-note">${new Date(a.at).toLocaleString('vi-VN')}</div></div>`
+    ).join('') : '<div class="parent-note">Chưa có hoạt động. Bé hãy học một chủ đề để bắt đầu nhé!</div>';
+  }
+}
+function escapeParentText(value) {
+  return String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
 
 // THỐNG KÊ ONLINE: dùng Firebase Realtime Database (miễn phí theo hạn mức).
 // Chỉ lưu mã ẩn danh và số lượt; KHÔNG gửi tên bé lên máy chủ.
@@ -1482,6 +1883,27 @@ function initVisitorStats() {
   }
 }
 
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    // Ghi nhận phần thời gian ngắn cuối cùng trước khi trình duyệt chuyển nền.
+    const now = Date.now();
+    const screen = document.querySelector('.screen.active');
+    if (childName && activeFairyRole && screen && ['s-learn','s-quiz','s-memory'].includes(screen.id)) {
+      const elapsed = Math.min(15, Math.max(0, Math.floor((now - learningLastTick) / 1000)));
+      if (elapsed > 0) updateCurrentProfile(profile => {
+        profile.totalSeconds = (Number(profile.totalSeconds) || 0) + elapsed;
+        profile.activeDays = profile.activeDays || {};
+        profile.activeDays[vietnamDateKey()] = true;
+      });
+    }
+  }
+  learningLastTick = Date.now();
+});
+window.addEventListener('pagehide', () => {
+  if (learningTimer) { clearInterval(learningTimer); learningTimer = null; }
+});
+
 window.addEventListener('DOMContentLoaded', () => {
   const nameInput = document.getElementById('child-name-input');
   if (nameInput && childName) nameInput.value = childName;
@@ -1490,6 +1912,12 @@ window.addEventListener('DOMContentLoaded', () => {
     if (badge) badge.innerText = `${activeFairyRole === 'prince' ? '🤴' : '👸'} ${getChildTitle()}`;
   }
   initVisitorStats();
+  if (childName && activeFairyRole) {
+    const profile = ensureCurrentProfile();
+    score = Number(profile && profile.score) || 0;
+    updateScoreUI();
+    startLearningClock();
+  }
   const wScreen = document.getElementById('s-welcome');
   if (wScreen && wScreen.classList.contains('active')) {
     setTimeout(() => {
@@ -1499,6 +1927,25 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 </script>
+
+
+<div id="parent-login-modal" role="dialog" aria-modal="true" aria-labelledby="parent-login-title" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.72);align-items:center;justify-content:center;padding:20px;">
+  <form onsubmit="checkParentPin(event)" style="width:min(100%,360px);background:#fff;border-radius:22px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center;">
+    <div style="font-size:42px">🔐</div>
+    <h2 id="parent-login-title" style="margin:8px 0;color:#1E293B">Dành riêng cho bố mẹ</h2>
+    <p style="color:#64748B;margin:0 0 16px">Vui lòng nhập mật khẩu để mở báo cáo và cài đặt.</p>
+    <input id="parent-pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="Nhập mật khẩu" required style="box-sizing:border-box;width:100%;padding:14px;border:2px solid #CBD5E1;border-radius:12px;font-size:24px;text-align:center;letter-spacing:8px;">
+    <div id="parent-pin-error" role="alert" style="min-height:22px;color:#DC2626;font-size:13px;margin-top:8px"></div>
+    <button type="button" onclick="toggleParentPinHint()" style="margin-top:4px;padding:8px 12px;border:1px dashed #93C5FD;border-radius:10px;background:#EFF6FF;color:#1D4ED8;font-size:13px;font-weight:700;cursor:pointer;">❓ Hướng dẫn lấy mật khẩu</button>
+    <div id="parent-pin-hint" style="display:none;margin-top:10px;padding:12px;border-radius:12px;background:#FEF3C7;border:1.5px solid #F59E0B;color:#92400E;font-size:13px;line-height:1.5;text-align:left;">
+      <strong>Hướng dẫn:</strong> Mật khẩu mặc định để mở Góc phụ huynh là <strong>2024</strong>. Bố mẹ hãy nhập 4 chữ số <strong>2024</strong> vào ô phía trên rồi bấm <strong>Mở khóa</strong> nhé.
+    </div>
+    <div style="display:flex;gap:10px;margin-top:12px">
+      <button type="button" onclick="closeParentLogin()" style="flex:1;padding:12px;border:0;border-radius:12px;background:#E2E8F0;font-weight:800">Để sau</button>
+      <button type="submit" style="flex:1;padding:12px;border:0;border-radius:12px;background:#2563EB;color:#fff;font-weight:800">Mở khóa</button>
+    </div>
+  </form>
+</div>
 
 <canvas id="fireworks-canvas"></canvas>
 <div id="fireworks-banner">
