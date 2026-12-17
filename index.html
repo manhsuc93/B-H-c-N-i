@@ -446,6 +446,23 @@
 @media(max-width:480px){ .music-url-row{flex-direction:column;} .music-url-row button{width:100%;} }
 </style>
 
+
+<style>
+/* Banner lớn trong trang danh sách chủ đề */
+.topics-hero-banner{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:190px;margin:22px 0 18px;padding:clamp(20px,4vw,34px);border-radius:28px;color:#fff;background:radial-gradient(circle at 85% 18%,rgba(255,255,255,.28),transparent 25%),linear-gradient(120deg,#4338CA 0%,#7C3AED 45%,#EC4899 100%);box-shadow:0 16px 36px rgba(91,33,182,.24)}
+.topics-hero-banner:before,.topics-hero-banner:after{content:"";position:absolute;border-radius:50%;z-index:-1;background:rgba(255,255,255,.12)}
+.topics-hero-banner:before{width:210px;height:210px;right:16%;top:-125px}.topics-hero-banner:after{width:150px;height:150px;right:2%;bottom:-100px}
+.topics-hero-copy{max-width:650px}.topics-hero-kicker{display:inline-block;font-size:12px;letter-spacing:1.7px;font-weight:900;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:7px 12px}
+.topics-hero-copy h3{font-size:clamp(24px,5vw,38px);line-height:1.1;margin:12px 0 8px;color:#fff;font-weight:1000;text-shadow:0 2px 8px rgba(30,27,75,.18)}.topics-hero-copy p{font-size:clamp(14px,2.4vw,17px);line-height:1.55;margin:0;max-width:560px;color:#F5F3FF}
+.topics-hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}.topics-hero-tags span{padding:7px 11px;border-radius:99px;background:rgba(255,255,255,.17);font-size:13px;font-weight:800;border:1px solid rgba(255,255,255,.22)}
+.topics-hero-art{font-size:clamp(36px,7vw,64px);white-space:nowrap;filter:drop-shadow(0 5px 7px rgba(30,27,75,.22));animation:topicsFloat 4s ease-in-out infinite}
+@keyframes topicsFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.topics-parent-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}.topic-tool-card{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;text-decoration:none;color:#1E293B;border:2px solid #E2E8F0;border-radius:19px;padding:15px;background:#fff;box-shadow:0 5px 16px rgba(15,23,42,.06);cursor:pointer;font:inherit}.topic-tool-card>span{font-size:28px}.topic-tool-card strong{font-size:17px}.topic-tool-card small{font-size:12px;color:#64748B}.parent-tool{background:linear-gradient(135deg,#EFF6FF,#F5F3FF);border-color:#C7D2FE}.reward-tool{background:linear-gradient(135deg,#FFFBEB,#FFF1F2);border-color:#FDE68A}
+.topics-stats-wrap{max-width:650px;margin:18px auto 8px}.topics-stats-wrap .welcome-stats-wrap{max-width:none!important;margin:0!important}.topics-stats-wrap .tip-box{border-radius:20px}
+@media(max-width:520px){.topics-hero-banner{min-height:180px;padding:19px;gap:4px}.topics-hero-art{font-size:35px;white-space:normal;max-width:90px;text-align:center}.topics-parent-tools{gap:8px}.topic-tool-card{padding:12px}.topic-tool-card strong{font-size:15px}.topic-tool-card small{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.topics-hero-art{animation:none}}
+</style>
+
 </head>
 <body>
 <div id="app">
@@ -457,9 +474,6 @@
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
       
       <button id="btn-home" class="btn-top" style="display:none" onclick="goHome()">🏠 Trang chủ</button>
-      <a class="btn-top" href="parent.html" style="text-decoration:none">👨‍👩‍👧 Phụ huynh</a>
-      <a class="btn-top" href="rewards.html" style="text-decoration:none">🏆 Phần thưởng</a>
-      <a class="btn-top" href="statistics.html" style="text-decoration:none">📊 Thống kê</a>
     </div>
   </header>
 
@@ -487,17 +501,6 @@
           <span style="font-size:13px; opacity:0.85">Cô chủ &bull; Tiểu thư</span>
         </button>
       </div>
-      <div class="welcome-stats-wrap" style="max-width:520px;margin:18px auto 0;width:100%;text-align:left;">
-        <div class="tip-box" style="background:#F0FDF4;border-color:#86EFAC;color:#14532D">
-          <strong>📊 Thống kê lượt sử dụng ứng dụng</strong>
-          <div class="stats-grid">
-            <div class="stats-card"><span class="stats-number" id="stats-online">—</span><span class="stats-label">Đang online</span></div>
-            <div class="stats-card"><span class="stats-number" id="stats-today">—</span><span class="stats-label">Hôm nay</span></div>
-            <div class="stats-card"><span class="stats-number" id="stats-total">—</span><span class="stats-label">Tổng lượt truy cập</span></div>
-          </div>
-          <div id="visitor-stats-status">Đang kiểm tra kết nối thống kê…</div>
-        </div>
-      </div>
     </div>
     <div class="qr-support-box">
       <div class="qr-support-title">💖 Ủng hộ tác giả để phát triển</div>
@@ -513,10 +516,18 @@
       <button class="hub-card hub-learning" onclick="openHomePanel('learning')"><span class="hub-icon">📖</span><span class="hub-title">Học tập</span><span class="hub-sub">Tất cả chủ đề khám phá</span></button>
       <button class="hub-card hub-speaking" onclick="openHomePanel('speaking');startSpeechTest()"><span class="hub-icon">🎤</span><span class="hub-title">Tập nói</span><span class="hub-sub">Nghe bé phát âm</span></button>
       <button class="hub-card hub-games" onclick="openHomePanel('games')"><span class="hub-icon">🎮</span><span class="hub-title">Trò chơi</span><span class="hub-sub">8 trò chơi học mà chơi</span></button>
-      <button class="hub-card hub-rewards" onclick="openHomePanel('rewards');renderRewards()"><span class="hub-icon">🏆</span><span class="hub-title">Phần thưởng</span><span class="hub-sub">Sao thưởng và cấp hàm</span></button>
     </div>
     <div id="home-panel-learning" class="home-panel" hidden>
       <div class="home-panel-head"><h2>📚 Các chủ đề học tập</h2><button class="home-back" onclick="closeHomePanel()">← Trang chủ</button></div>
+      <section class="topics-hero-banner" aria-label="Chào mừng đến khu vườn học tập">
+        <div class="topics-hero-copy">
+          <span class="topics-hero-kicker">✨ KHÁM PHÁ MỖI NGÀY</span>
+          <h3>VƯỜN TRI THỨC THẦN TIÊN</h3>
+          <p>Mỗi chủ đề là một chuyến phiêu lưu mới. Bé học điều hay, tích lũy ngôi sao và lớn lên từng ngày!</p>
+          <div class="topics-hero-tags"><span>📚 Học vui</span><span>🌟 Nhận sao</span><span>🦄 Khám phá</span></div>
+        </div>
+        <div class="topics-hero-art" aria-hidden="true">🏰🦄🌈🧚‍♀️</div>
+      </section>
       <p style="text-align:center;color:#64748B">Chọn một chủ đề để bắt đầu học nhé!</p>
     <div class="grid-topics">
       <button class="topic-card t-animals" onclick="startTopic('animals')">
@@ -576,6 +587,23 @@
         <span style="font-size:14px; opacity:0.85">YouTube và nhạc trong máy</span>
       </button>
     </div>
+      <div class="topics-parent-tools">
+        <a class="topic-tool-card parent-tool" href="parent.html"><span>👨‍👩‍👧</span><strong>Góc phụ huynh</strong><small>Theo dõi và quản lý hồ sơ bé</small></a>
+        <button class="topic-tool-card reward-tool" onclick="openHomePanel('rewards');renderRewards()"><span>🏆</span><strong>Phần thưởng</strong><small>Xem sao thưởng và cấp hàm</small></button>
+      </div>
+      <div class="topics-stats-wrap">
+      <div class="welcome-stats-wrap" style="max-width:520px;margin:18px auto 0;width:100%;text-align:left;">
+        <div class="tip-box" style="background:#F0FDF4;border-color:#86EFAC;color:#14532D">
+          <strong>📊 Thống kê lượt sử dụng ứng dụng</strong>
+          <div class="stats-grid">
+            <div class="stats-card"><span class="stats-number" id="stats-online">—</span><span class="stats-label">Đang online</span></div>
+            <div class="stats-card"><span class="stats-number" id="stats-today">—</span><span class="stats-label">Hôm nay</span></div>
+            <div class="stats-card"><span class="stats-number" id="stats-total">—</span><span class="stats-label">Tổng lượt truy cập</span></div>
+          </div>
+          <div id="visitor-stats-status">Đang kiểm tra kết nối thống kê…</div>
+        </div>
+      </div>
+      </div>
     </div>
     <div id="home-panel-speaking" class="home-panel" hidden>
       <div class="home-panel-head"><h2>🎤 Kiểm tra phát âm</h2><button class="home-back" onclick="closeHomePanel()">← Trang chủ</button></div>
