@@ -502,135 +502,17 @@
   <section id="s-home" class="screen">
     <p style="text-align:center;font-size:18px;color:#475569;margin:4px 0 12px">Chào mừng bé đến với thế giới học tập vui vẻ!</p>
     <div id="home-hub" class="home-hub">
-      <button class="hub-card hub-learning" onclick="openHomePanel('learning')"><span class="hub-icon">📖</span><span class="hub-title">Học tập</span><span class="hub-sub">Tất cả chủ đề khám phá</span></button>
-      <button class="hub-card hub-speaking" onclick="openHomePanel('speaking');startSpeechTest()"><span class="hub-icon">🎤</span><span class="hub-title">Tập nói</span><span class="hub-sub">Nghe bé phát âm</span></button>
-      <button class="hub-card hub-games" onclick="openHomePanel('games')"><span class="hub-icon">🎮</span><span class="hub-title">Trò chơi</span><span class="hub-sub">8 trò chơi học mà chơi</span></button>
+      <a class="hub-card hub-learning" href="learning.html" style="text-decoration:none"><span class="hub-icon">📖</span><span class="hub-title">Học tập</span><span class="hub-sub">Tất cả chủ đề khám phá</span></a>
+      <a class="hub-card hub-speaking" href="speaking.html" style="text-decoration:none"><span class="hub-icon">🎤</span><span class="hub-title">Tập nói</span><span class="hub-sub">Nghe bé phát âm</span></a>
+      <a class="hub-card hub-games" href="games.html" style="text-decoration:none"><span class="hub-icon">🎮</span><span class="hub-title">Trò chơi</span><span class="hub-sub">8 trò chơi học mà chơi</span></a>
       <a class="hub-card hub-music" href="music.html" style="text-decoration:none"><span class="hub-icon">🎧</span><span class="hub-title">Góc Âm Nhạc</span><span class="hub-sub">Nghe nhạc và thư giãn</span></a>
       <a class="hub-card hub-rewards" href="rewards.html" style="text-decoration:none"><span class="hub-icon">🏆</span><span class="hub-title">Phần thưởng</span><span class="hub-sub">Sao thưởng và cấp hàm</span></a>
       <a class="hub-card hub-parent" href="parent.html" style="text-decoration:none"><span class="hub-icon">👨‍👩‍👧</span><span class="hub-title">Phụ huynh</span><span class="hub-sub">Quản lý hồ sơ và tiến độ của bé</span></a>
       <a class="hub-card hub-statistics" href="statistics.html" style="text-decoration:none"><span class="hub-icon">📊</span><span class="hub-title">Thống kê</span><span class="hub-sub">Theo dõi hoạt động học tập</span></a>
     </div>
-    <div id="home-panel-learning" class="home-panel" hidden>
-      <div class="home-panel-head"><h2>📚 Các chủ đề học tập</h2><button class="home-back" onclick="closeHomePanel()">← Trang chủ</button></div>
-      <p style="text-align:center;color:#64748B">Chọn một chủ đề để bắt đầu học nhé!</p>
-    <div class="grid-topics">
-      <button class="topic-card t-animals" onclick="startTopic('animals')">
-        <span class="emoji-big">🐶</span>
-        <span style="font-size:21px">Động Vật</span>
-        <span style="font-size:14px; opacity:0.85">100 bạn nhỏ</span>
-      </button>
-      <button class="topic-card t-food" onclick="startTopic('food')">
-        <span class="emoji-big">🍌</span>
-        <span style="font-size:21px">Đồ Ăn</span>
-        <span style="font-size:14px; opacity:0.85">100 món quen</span>
-      </button>
-      <button class="topic-card t-family" onclick="startTopic('family')">
-        <span class="emoji-big">👨‍👩‍👧‍👦</span>
-        <span style="font-size:21px">Gia Đình</span>
-        <span style="font-size:14px; opacity:0.85">100 từ gia đình</span>
-      </button>
-      <button class="topic-card t-letters" onclick="startTopic('letters')">
-        <span class="emoji-big">🔤</span>
-        <span style="font-size:21px">Chữ Cái</span>
-        <span style="font-size:14px; opacity:0.85">29 chữ cái</span>
-      </button>
-      <button class="topic-card t-numbers" onclick="startTopic('numbers')">
-        <span class="emoji-big">🔢</span>
-        <span style="font-size:21px">Con Số</span>
-        <span style="font-size:14px; opacity:0.85">Số 1 đến 100</span>
-      </button>
-      <button class="topic-card t-math" onclick="location.href='math.html'">
-        <span class="emoji-big">➕</span>
-        <span style="font-size:21px">Bé Học Toán</span>
-        <span style="font-size:14px; opacity:0.85">Mở lớp học Toán riêng</span>
-      </button>
-      <button class="topic-card t-english" onclick="location.href='english.html'">
-        <span class="emoji-big">🇬🇧</span>
-        <span style="font-size:21px">Bé Học Tiếng Anh</span>
-        <span style="font-size:14px; opacity:0.85">Mở lớp học Tiếng Anh riêng</span>
-      </button>
-      <button class="topic-card t-objects" onclick="startTopic('objects')">
-        <span class="emoji-big">🧸</span>
-        <span style="font-size:21px">Đồ Vật</span>
-        <span style="font-size:14px; opacity:0.85">100 món quanh cậu ấm</span>
-      </button>
-      <button class="topic-card t-colors" onclick="startTopic('colors')">
-        <span class="emoji-big">🎨</span>
-        <span style="font-size:21px">Màu Sắc</span>
-        <span style="font-size:14px; opacity:0.85">100 sắc màu</span>
-      </button>
-      <button class="topic-card t-vehicles" onclick="startTopic('vehicles')">
-        <span class="emoji-big">🚗</span>
-        <span style="font-size:21px">Phương Tiện</span>
-        <span style="font-size:14px; opacity:0.85">100 phương tiện</span>
-      </button>
     
-    </div>
-    </div>
-    <div id="home-panel-speaking" class="home-panel" hidden>
-      <div class="home-panel-head"><h2>🎤 Kiểm tra phát âm</h2><button class="home-back" onclick="closeHomePanel()">← Trang chủ</button></div>
-      <div class="speech-test-card">
-        <div style="font-size:48px">🗣️</div><div>Con hãy nghe từ rồi nói lại nhé!</div>
-        <div id="speech-test-emoji" style="font-size:52px;margin:10px">🐶</div>
-        <div id="speech-test-word" class="speech-test-word">Con chó</div>
-        <div class="speech-test-actions">
-          <button style="background:#DDD6FE;color:#4C1D95" onclick="speakSpeechTarget()">🔊 Nghe mẫu</button>
-          <button style="background:#7C3AED;color:white" onclick="startSpeechRecognition()">🎙️ Bé phát âm</button>
-          <button style="background:#E0F2FE;color:#075985" onclick="nextSpeechTarget()">Từ tiếp theo ➜</button>
-        </div>
-        <div id="speech-result" aria-live="polite">Bấm “Bé phát âm” và nói vào micro.</div>
-        <p class="parent-note">Tính năng nhận diện giọng nói phụ thuộc trình duyệt và quyền dùng micro. Nếu iPhone không hỗ trợ, bé vẫn có thể luyện nghe mẫu.</p>
-      </div>
-    </div>
-        <div id="home-panel-games" class="home-panel" hidden>
-      <div class="home-panel-head">
-        <h2>🎮 Khu trò chơi</h2>
-        <button class="home-back" onclick="closeHomePanel()">← Trang chủ</button>
-      </div>
-      <div class="grid-topics">
-        <button class="topic-card t-game" onclick="startMixedQuiz()">
-          <span class="emoji-big">🧩</span>
-          <span style="font-size:20px">Trò Chơi Tìm Hình</span>
-          <span style="font-size:13px;opacity:.85">Chọn đúng hình – nhận sao</span>
-        </button>
-        <button class="topic-card t-colors" onclick="startMemoryGame()">
-          <span class="emoji-big">🃏</span>
-          <span style="font-size:20px">Lật Hình Ghép Cặp</span>
-          <span style="font-size:13px;opacity:.85">Tìm hai hình giống nhau</span>
-        </button>
-        <!-- 3 TRÒ CHƠI MỚI -->
-        <button class="topic-card t-animals" onclick="startShadowGame()">
-          <span class="emoji-big">🎭</span>
-          <span style="font-size:20px">Nhìn Bóng Đoán Hình</span>
-          <span style="font-size:13px;opacity:.85">Đoán bóng con vật, đồ vật</span>
-        </button>
-        <button class="topic-card t-objects" onclick="startFindObjectGame()">
-          <span class="emoji-big">🔎</span>
-          <span style="font-size:20px">Tìm Đồ Vật</span>
-          <span style="font-size:13px;opacity:.85">Tinh mắt tìm món theo gợi ý</span>
-        </button>
-        <button class="topic-card t-food" onclick="startTreasureGame()">
-          <span class="emoji-big">🗺️</span>
-          <span style="font-size:20px">Săn Kho Báu</span>
-          <span style="font-size:13px;opacity:.85">Mở rương nhận sao &amp; thăng cấp</span>
-        </button>
-        <button class="topic-card t-numbers" onclick="startCountGame()">
-          <span class="emoji-big">⭐</span>
-          <span style="font-size:20px">Đếm Hình Vui Nhộn</span>
-          <span style="font-size:13px;opacity:.85">Đếm hình từ 1 đến 5</span>
-        </button>
-        <button class="topic-card t-letters" onclick="startOddOneGame()">
-          <span class="emoji-big">👀</span>
-          <span style="font-size:20px">Tìm Hình Khác Biệt</span>
-          <span style="font-size:13px;opacity:.85">Quan sát và tìm hình lạc nhóm</span>
-        </button>
-        <button class="topic-card t-vehicles" onclick="startListenGame()">
-          <span class="emoji-big">🔊</span>
-          <span style="font-size:20px">Nghe Và Chọn Hình</span>
-          <span style="font-size:13px;opacity:.85">Nghe tên rồi chọn hình đúng</span>
-        </button>
-      </div>
-    </div>
+    
+        
     <div id="home-panel-rewards" class="home-panel" hidden>
       <div class="home-panel-head"><h2>🏆 Phần thưởng của bé</h2><button class="home-back" onclick="closeHomePanel()">← Trang chủ</button></div>
       <div class="reward-card">
