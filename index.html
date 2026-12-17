@@ -455,7 +455,6 @@
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
       
       <button id="btn-home" class="btn-top" style="display:none" onclick="goHome()">🏠 Trang chủ</button>
-      <button id="btn-parent" class="btn-top" onclick="openParentLogin()">🔒 Góc phụ huynh</button>
       <a class="btn-top" href="parent.html" style="text-decoration:none">👨‍👩‍👧 Phụ huynh</a>
       <a class="btn-top" href="rewards.html" style="text-decoration:none">🏆 Phần thưởng</a>
       <a class="btn-top" href="statistics.html" style="text-decoration:none">📊 Thống kê</a>
@@ -810,56 +809,7 @@
     </div>
   </section>
 
-  <!-- MÀN PHỤ HUYNH -->
-  <section id="s-parent" class="screen">
-    <div class="card-main" style="align-items:stretch; text-align:left">
-      <h2 style="margin-top:0; color:#1E293B">👨‍👩‍👧 Góc Dành Cho Phụ Huynh</h2>
-
-      <div class="parent-dashboard">
-        <div class="tip-box" style="background:#EFF6FF;border-color:#93C5FD;color:#1E3A8A">
-          <strong>📊 Báo cáo học tập của bé</strong>
-          <div id="parent-current-child" style="font-size:14px;margin-top:5px">Chưa chọn hồ sơ bé</div>
-          <div class="parent-stat-grid">
-            <div class="parent-stat"><strong id="parent-time">0 phút</strong><span>Thời gian học trên thiết bị này</span></div>
-            <div class="parent-stat"><strong id="parent-lessons">0</strong><span>Lượt hoàn thành</span></div>
-            <div class="parent-stat"><strong id="parent-score">0</strong><span>Điểm tích lũy</span></div>
-            <div class="parent-stat"><strong id="parent-days">0</strong><span>Ngày có học</span></div>
-          </div>
-          <h3>🌱 Tiến độ theo chủ đề</h3>
-          <div id="parent-topic-progress"></div>
-          <h3>👧👦 Hồ sơ đã học trên thiết bị</h3>
-          <div class="parent-profile-list" id="parent-profile-list"></div>
-          <h3>🕒 Hoạt động gần đây</h3>
-          <div id="parent-activity-list"></div>
-          <p class="parent-note">Dữ liệu học tập được lưu trên trình duyệt/thiết bị này, không gửi tên bé lên Firebase. Nếu xóa dữ liệu trình duyệt hoặc đổi thiết bị, báo cáo này có thể không còn. Thời gian chỉ tính ở màn hình học/trò chơi khi website đang hiển thị; màn hình chủ và nghe nhạc không được tính.</p>
-        </div>
-      </div>
-
-      <div class="tip-box">
-        <strong>Khoảng nghỉ giữa 2 nhịp đọc (từ khóa &rarr; gợi ý):</strong><br>
-        <div class="pause-row">
-          <button class="btn-pause active" id="pause-3" onclick="setPauseSec(3)">Nghỉ 3 giây</button>
-          <button class="btn-pause" id="pause-4" onclick="setPauseSec(4)">Nghỉ 4 giây</button>
-          <button class="btn-pause" id="pause-5" onclick="setPauseSec(5)">Nghỉ 5 giây</button>
-        </div>
-      </div>
-      <div class="tip-box">
-        <strong>Độ dài lượt học cho bạn nhỏ:</strong><br>
-        <div class="pause-row">
-          <button class="btn-pause active" id="len-all" onclick="setSessionLen('all')">Tất cả thẻ</button>
-          <button class="btn-pause" id="len-8" onclick="setSessionLen(8)">Gọn 8 thẻ/lượt</button>
-        </div>
-      </div>
-      <div class="tip-box">
-        <strong>1. Nguyên tắc "Chờ 3–5 giây":</strong> Sau khi đọc từ chính hoặc hỏi con, bố mẹ hãy mỉm cười chờ vài giây để con có thời gian xử lý và bật âm trước khi gợi ý tiếp.
-      </div>
-      <div class="tip-box">
-        <strong>2. Luôn khen nỗ lực:</strong> Dù thiên thần chỉ mới chỉ tay, nhìn theo hoặc phát âm chưa tròn tiếng (ví dụ nói "măm" thay vì "cơm"), hãy khen ngay để tạo hứng thú giao tiếp.
-      </div>
-      <button class="btn-nav btn-primary" onclick="goHome()">Đóng góc phụ huynh</button>
-    </div>
-  </section>
-</div>
+  </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -942,13 +892,12 @@ const DATA = {
 <script>
 
 
-let curTopic = null, curIdx = 0, sessionItems = null, sessionLen = 'all', quizList = [], quizIdx = 0, optCount = 2, lockQuiz = false;
-let parentAuthorized = false;
+let curTopic = null, curIdx = 0, sessionItems = null, sessionLen = (localStorage.getItem('fairySessionLen_v1') === '8' ? 8 : 'all'), quizList = [], quizIdx = 0, optCount = 2, lockQuiz = false;
 let speechTarget = null;
 let speechRecognition = null;
 let speechAwardedForTarget = false;
 const RANK_LEVELS = ['Học viên 1','Học viên 2','Học viên 3','Học viên 4','Học viên 5','Binh nhì','Binh nhất','Hạ sĩ','Trung sĩ','Thượng sĩ','Thiếu úy','Trung úy','Thượng úy','Đại úy','Thiếu tá','Trung tá','Thượng tá','Đại tá','Thiếu tướng','Trung tướng','Thượng tướng','Đại tướng'];
-let pauseSec = 3, followUpTimer = null, countdownInterval = null;
+let pauseSec = Math.max(3, Math.min(5, Number(localStorage.getItem('fairyPauseSec_v1')) || 3)), followUpTimer = null, countdownInterval = null;
 let isMixedGame = false;
 let recentQuizKeys = [];
 let memCards = [], memFlipped = [], memLock = false, memMatchedCount = 0;
@@ -1077,6 +1026,7 @@ const PRAISE_LINES = [
 
 function setSessionLen(len) {
   sessionLen = len;
+  try { localStorage.setItem('fairySessionLen_v1', len === 8 ? '8' : 'all'); } catch (e) {}
   const bAll = document.getElementById('len-all');
   const b8 = document.getElementById('len-8');
   if (bAll) bAll.classList.toggle('active', len === 'all');
@@ -1291,6 +1241,7 @@ function speakTwoSteps(firstText, secondText, displaySecondText) {
 
 function setPauseSec(sec) {
   pauseSec = sec;
+  try { localStorage.setItem('fairyPauseSec_v1', String(sec)); } catch (e) {}
   [3, 4, 5].forEach(n => {
     const btn = document.getElementById('pause-' + n);
     if (btn) btn.classList.toggle('active', n === sec);
@@ -1325,7 +1276,6 @@ function applyColorfulTheme(screenId, seedIndex = 0) {
   if (screenId === 's-welcome') bodyEl.classList.add('theme-welcome');
   else if (screenId === 's-home') bodyEl.classList.add('theme-home');
   else if (screenId === 's-memory') bodyEl.classList.add('theme-memory');
-  else if (screenId === 's-parent') bodyEl.classList.add('theme-parent');
   else if (activeTopicKey) bodyEl.classList.add('theme-' + activeTopicKey);
 
   const cardMains = document.querySelectorAll('.card-main');
@@ -1339,8 +1289,6 @@ function applyColorfulTheme(screenId, seedIndex = 0) {
 }
 
 function showScreen(id) {
-  if (id === 's-parent' && !parentAuthorized) { openParentLogin(); return; }
-  if (id !== 's-parent') parentAuthorized = false;
   if (id !== 's-learn' || curTopic !== 'music') {
     stopMusicSources();
     const ytFrame = document.getElementById('music-youtube-frame');
@@ -1352,10 +1300,6 @@ function showScreen(id) {
   document.getElementById(id).classList.add('active');
   document.getElementById('btn-home').style.display = (id === 's-home' || id === 's-welcome') ? 'none' : 'inline-block';
   applyColorfulTheme(id, id === 's-quiz' ? quizIdx : curIdx);
-  if (id === 's-parent') {
-    initVisitorStats();
-    renderParentDashboard();
-  }
 }
 
 function goHome() {
@@ -1757,39 +1701,6 @@ function replayTopic() {
   startTopic(curTopic);
 }
 
-function openParentLogin() {
-  const modal = document.getElementById('parent-login-modal');
-  const input = document.getElementById('parent-pin-input');
-  const error = document.getElementById('parent-pin-error');
-  const hint = document.getElementById('parent-pin-hint');
-  if (!modal) return;
-  modal.style.display = 'flex';
-  if (input) { input.value = ''; setTimeout(() => input.focus(), 50); }
-  if (error) error.textContent = '';
-  if (hint) hint.style.display = 'none';
-}
-function toggleParentPinHint() {
-  const hint = document.getElementById('parent-pin-hint');
-  if (!hint) return;
-  hint.style.display = (hint.style.display === 'none' || !hint.style.display) ? 'block' : 'none';
-}
-function closeParentLogin() {
-  const modal = document.getElementById('parent-login-modal');
-  if (modal) modal.style.display = 'none';
-}
-function checkParentPin(event) {
-  if (event) event.preventDefault();
-  const input = document.getElementById('parent-pin-input');
-  const error = document.getElementById('parent-pin-error');
-  if (input && input.value === '2024') {
-    parentAuthorized = true;
-    closeParentLogin();
-    showScreen('s-parent');
-  } else {
-    if (error) error.textContent = 'Mật khẩu chưa đúng. Bố mẹ bấm "Hướng dẫn lấy mật khẩu" bên dưới nhé!';
-    if (input) { input.value = ''; input.focus(); }
-  }
-}
 
 
 let localMusicObjectUrl = null;
@@ -1964,52 +1875,6 @@ function recordLessonCompletion(topicKey, title) {
     profile.activities.unshift({ label: 'Hoàn thành', detail: title, at: Date.now() });
     profile.activities = profile.activities.slice(0, 8);
   });
-}
-function renderParentDashboard() {
-  const profiles = loadLearningProfiles();
-  const key = currentProfileKey();
-  const profile = key ? profiles[key] : null;
-  const currentEl = document.getElementById('parent-current-child');
-  if (currentEl) currentEl.textContent = profile
-    ? `${profile.role === 'prince' ? '🤴 Hoàng tử' : '👸 Công chúa'} ${profile.name}`
-    : 'Chưa có hồ sơ đang chọn. Hãy nhập tên bé ở màn hình đầu tiên.';
-  const timeEl = document.getElementById('parent-time');
-  const lessonsEl = document.getElementById('parent-lessons');
-  const scoreEl = document.getElementById('parent-score');
-  const daysEl = document.getElementById('parent-days');
-  if (timeEl) {
-    const mins = Math.floor((Number(profile && profile.totalSeconds) || 0) / 60);
-    timeEl.textContent = mins >= 60 ? `${Math.floor(mins/60)}g ${mins%60}p` : `${mins} phút`;
-  }
-  if (lessonsEl) lessonsEl.textContent = String(Number(profile && profile.completedLessons) || 0);
-  if (scoreEl) scoreEl.textContent = String(Number(profile && profile.score) || 0);
-  if (daysEl) daysEl.textContent = String(Object.keys((profile && profile.activeDays) || {}).length);
-  const topicEl = document.getElementById('parent-topic-progress');
-  if (topicEl) {
-    const topics = Object.keys(DATA).filter(k => k !== 'music');
-    topicEl.innerHTML = topics.map(k => {
-      const count = Number(profile && profile.topics && profile.topics[k]) || 0;
-      const pct = count ? Math.min(100, count * 20) : 0;
-      return `<div class="parent-progress-row"><div class="parent-progress-head"><span>${DATA[k].name}</span><span>${count} lượt</span></div><div class="parent-progress-track"><div class="parent-progress-fill" style="width:${pct}%"></div></div></div>`;
-    }).join('');
-  }
-  const profileEl = document.getElementById('parent-profile-list');
-  if (profileEl) {
-    const entries = Object.values(profiles);
-    profileEl.innerHTML = entries.length ? entries.map(p =>
-      `<span class="parent-profile-chip">${p.role === 'prince' ? '🤴' : '👸'} ${escapeParentText(p.name)} · ${Number(p.completedLessons)||0} bài</span>`
-    ).join('') : '<span class="parent-note">Chưa có hồ sơ nào.</span>';
-  }
-  const activityEl = document.getElementById('parent-activity-list');
-  if (activityEl) {
-    const activities = (profile && profile.activities) || [];
-    activityEl.innerHTML = activities.length ? activities.slice(0,5).map(a =>
-      `<div class="parent-activity"><strong>${escapeParentText(a.label)}</strong> · ${escapeParentText(a.detail)}<div class="parent-note">${new Date(a.at).toLocaleString('vi-VN')}</div></div>`
-    ).join('') : '<div class="parent-note">Chưa có hoạt động. Bé hãy học một chủ đề để bắt đầu nhé!</div>';
-  }
-}
-function escapeParentText(value) {
-  return String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
 
 // THỐNG KÊ ONLINE: dùng Firebase Realtime Database (miễn phí theo hạn mức).
@@ -2544,24 +2409,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 </script>
 
-
-<div id="parent-login-modal" role="dialog" aria-modal="true" aria-labelledby="parent-login-title" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.72);align-items:center;justify-content:center;padding:20px;">
-  <form onsubmit="checkParentPin(event)" style="width:min(100%,360px);background:#fff;border-radius:22px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center;">
-    <div style="font-size:42px">🔐</div>
-    <h2 id="parent-login-title" style="margin:8px 0;color:#1E293B">Dành riêng cho bố mẹ</h2>
-    <p style="color:#64748B;margin:0 0 16px">Vui lòng nhập mật khẩu để mở báo cáo và cài đặt.</p>
-    <input id="parent-pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="Nhập mật khẩu" required style="box-sizing:border-box;width:100%;padding:14px;border:2px solid #CBD5E1;border-radius:12px;font-size:24px;text-align:center;letter-spacing:8px;">
-    <div id="parent-pin-error" role="alert" style="min-height:22px;color:#DC2626;font-size:13px;margin-top:8px"></div>
-    <button type="button" onclick="toggleParentPinHint()" style="margin-top:4px;padding:8px 12px;border:1px dashed #93C5FD;border-radius:10px;background:#EFF6FF;color:#1D4ED8;font-size:13px;font-weight:700;cursor:pointer;">❓ Hướng dẫn lấy mật khẩu</button>
-    <div id="parent-pin-hint" style="display:none;margin-top:10px;padding:12px;border-radius:12px;background:#FEF3C7;border:1.5px solid #F59E0B;color:#92400E;font-size:13px;line-height:1.5;text-align:left;">
-      <strong>Hướng dẫn:</strong> Mật khẩu mặc định để mở Góc phụ huynh là <strong>2024</strong>. Bố mẹ hãy nhập 4 chữ số <strong>2024</strong> vào ô phía trên rồi bấm <strong>Mở khóa</strong> nhé.
-    </div>
-    <div style="display:flex;gap:10px;margin-top:12px">
-      <button type="button" onclick="closeParentLogin()" style="flex:1;padding:12px;border:0;border-radius:12px;background:#E2E8F0;font-weight:800">Để sau</button>
-      <button type="submit" style="flex:1;padding:12px;border:0;border-radius:12px;background:#2563EB;color:#fff;font-weight:800">Mở khóa</button>
-    </div>
-  </form>
-</div>
 
 <canvas id="fireworks-canvas"></canvas>
 <div id="fireworks-banner">
