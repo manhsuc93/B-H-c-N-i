@@ -239,6 +239,16 @@
   .parent-note { color:#64748B; font-size:12px; line-height:1.5; }
   .parent-activity { padding:9px 0; border-bottom:1px solid #E2E8F0; font-size:13px; }
   @media(min-width:560px){ .parent-stat-grid{grid-template-columns:repeat(3,minmax(0,1fr));} }
+  .parent-reset-box { background:#FEF2F2; border:2px solid #FCA5A5; border-radius:20px; padding:16px; margin:12px 0; color:#7F1D1D; }
+  .parent-reset-title { font-weight:900; font-size:15px; color:#991B1B; margin-bottom:6px; }
+  .parent-reset-desc { font-size:13px; color:#7F1D1D; line-height:1.45; margin-bottom:12px; }
+  .parent-confirm-dialog { margin-top:12px; background:#FFFFFF; border:2px solid #F87171; border-radius:16px; padding:14px; }
+  .parent-confirm-q { font-weight:800; font-size:14px; color:#1E293B; margin-bottom:10px; }
+  .parent-confirm-actions { display:flex; gap:10px; flex-wrap:wrap; }
+  .btn-reset-trigger { background:#DC2626; color:#FFFFFF; padding:11px 16px; font-size:14px; border-radius:14px; box-shadow:0 4px 0 #991B1B; }
+  .btn-confirm-yes { background:#DC2626; color:#FFFFFF; padding:10px 18px; font-size:14px; border-radius:14px; }
+  .btn-confirm-no { background:#E2E8F0; color:#1E293B; padding:10px 18px; font-size:14px; border-radius:14px; }
+
 
   .home-hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
   .hub-card{border:0;border-radius:22px;min-height:118px;padding:18px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:900;box-shadow:0 5px 14px rgba(30,41,59,.08);color:#172554}
@@ -740,6 +750,20 @@
           <button class="btn-pause" id="len-8" onclick="setSessionLen(8)">Gọn 8 thẻ/lượt</button>
         </div>
       </div>
+      <div class="parent-reset-box" id="parent-reset-box">
+        <div class="parent-reset-title">🔄 Reset sao và bậc hàm về từ đầu</div>
+        <div class="parent-reset-desc">Đưa số sao tích lũy và cấp bậc hàm của bé hiện tại về mức ban đầu (0 sao, Học viên 1).</div>
+        <button type="button" class="btn-reset-trigger" id="btn-open-reset" onclick="promptResetStarsAndRank()">Reset sao &amp; bậc hàm</button>
+        <div class="parent-confirm-dialog" id="parent-reset-confirm" hidden>
+          <div class="parent-confirm-q">Bạn có chắc chắn muốn reset sao và bậc hàm về từ đầu không?</div>
+          <div class="parent-confirm-actions">
+            <button type="button" class="btn-confirm-yes" id="btn-confirm-reset-yes" onclick="confirmResetStarsAndRank(true)">Có</button>
+            <button type="button" class="btn-confirm-no" id="btn-confirm-reset-no" onclick="confirmResetStarsAndRank(false)">Không</button>
+          </div>
+        </div>
+        <div id="parent-reset-status" style="font-size:13px;font-weight:700;color:#15803D;margin-top:8px"></div>
+      </div>
+
       <button class="btn-nav btn-primary" onclick="goHome()">Đóng góc phụ huynh</button>
     </div>
   </section>
@@ -2021,6 +2045,49 @@ function renderRewards() {
   fillEl.style.width = `${Math.min(100, (inLevel / 10) * 100)}%`;
 }
 
+
+function promptResetStarsAndRank() {
+  const box = document.getElementById('parent-reset-confirm');
+  const statusEl = document.getElementById('parent-reset-status');
+  if (statusEl) statusEl.textContent = '';
+  if (box) box.hidden = false;
+}
+
+function confirmResetStarsAndRank(agreed) {
+  const box = document.getElementById('parent-reset-confirm');
+  const statusEl = document.getElementById('parent-reset-status');
+  if (box) box.hidden = true;
+
+  if (!agreed) {
+    if (statusEl) {
+      statusEl.style.color = '#475569';
+      statusEl.textContent = 'Đã hủy reset. Sao và bậc hàm của bé được giữ nguyên.';
+    }
+    return;
+  }
+
+  score = 0;
+  fireworksTriggeredForHundred = false;
+  speechAwardedForTarget = false;
+  updateScoreUI(0);
+  updateCurrentProfile(profile => {
+    profile.score = 0;
+    profile.activities = profile.activities || [];
+    profile.activities.unshift({
+      text: 'Đã reset sao và bậc hàm về từ đầu',
+      time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+    });
+    profile.activities = profile.activities.slice(0, 8);
+  });
+  renderRewards();
+  renderParentDashboard();
+
+  if (statusEl) {
+    statusEl.style.color = '#15803D';
+    statusEl.textContent = 'Đã reset sao và bậc hàm về từ đầu thành công!';
+  }
+}
+
 function setPauseSec(sec) {
   pauseSec = sec;
   [3, 4, 5].forEach(s => {
@@ -2032,6 +2099,8 @@ function setPauseSec(sec) {
 function openParentLogin() {
   if (parentAuthorized) {
     renderParentDashboard();
+    const cBox = document.getElementById('parent-reset-confirm'); if (cBox) cBox.hidden = true;
+    const rSt = document.getElementById('parent-reset-status'); if (rSt) rSt.textContent = '';
     showScreen('s-parent');
     return;
   }
