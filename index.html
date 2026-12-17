@@ -324,7 +324,7 @@
   .home-hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
   .hub-card{border:0;border-radius:22px;min-height:118px;padding:18px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:900;box-shadow:0 5px 14px rgba(30,41,59,.08);color:#172554}
   .hub-card .hub-icon{font-size:34px}.hub-card .hub-title{font-size:20px}.hub-card .hub-sub{font-size:12px;font-weight:700;opacity:.8;text-align:center}
-  .hub-learning{background:#FDE7B2}.hub-speaking{background:#E8DDFB}.hub-games{background:#DDF3E4}.hub-rewards{background:#FCE0E8}
+  .hub-learning{background:#FDE7B2}.hub-speaking{background:#E8DDFB}.hub-games{background:#DDF3E4}.hub-rewards{background:#FCE0E8}.hub-parent{background:#DBEAFE}.hub-statistics{background:#D1FAE5}
   .home-panel{margin-top:14px}.home-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
   .home-panel-head h2{margin:0;color:#1E3A8A}.home-back{border:0;border-radius:12px;padding:9px 13px;background:#E0E7FF;color:#1E40AF;font-weight:800}
   .home-panel[hidden]{display:none!important}
@@ -457,9 +457,6 @@
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
       
       <button id="btn-home" class="btn-top" style="display:none" onclick="goHome()">🏠 Trang chủ</button>
-      <a class="btn-top" href="parent.html" style="text-decoration:none">👨‍👩‍👧 Phụ huynh</a>
-      <a class="btn-top" href="rewards.html" style="text-decoration:none">🏆 Phần thưởng</a>
-      <a class="btn-top" href="statistics.html" style="text-decoration:none">📊 Thống kê</a>
     </div>
   </header>
 
@@ -513,7 +510,9 @@
       <button class="hub-card hub-learning" onclick="openHomePanel('learning')"><span class="hub-icon">📖</span><span class="hub-title">Học tập</span><span class="hub-sub">Tất cả chủ đề khám phá</span></button>
       <button class="hub-card hub-speaking" onclick="openHomePanel('speaking');startSpeechTest()"><span class="hub-icon">🎤</span><span class="hub-title">Tập nói</span><span class="hub-sub">Nghe bé phát âm</span></button>
       <button class="hub-card hub-games" onclick="openHomePanel('games')"><span class="hub-icon">🎮</span><span class="hub-title">Trò chơi</span><span class="hub-sub">8 trò chơi học mà chơi</span></button>
-      <button class="hub-card hub-rewards" onclick="openHomePanel('rewards');renderRewards()"><span class="hub-icon">🏆</span><span class="hub-title">Phần thưởng</span><span class="hub-sub">Sao thưởng và cấp hàm</span></button>
+      <a class="hub-card hub-rewards" href="rewards.html" style="text-decoration:none"><span class="hub-icon">🏆</span><span class="hub-title">Phần thưởng</span><span class="hub-sub">Sao thưởng và cấp hàm</span></a>
+      <a class="hub-card hub-parent" href="parent.html" style="text-decoration:none"><span class="hub-icon">👨‍👩‍👧</span><span class="hub-title">Phụ huynh</span><span class="hub-sub">Quản lý hồ sơ và tiến độ của bé</span></a>
+      <a class="hub-card hub-statistics" href="statistics.html" style="text-decoration:none"><span class="hub-icon">📊</span><span class="hub-title">Thống kê</span><span class="hub-sub">Theo dõi hoạt động học tập</span></a>
     </div>
     <div id="home-panel-learning" class="home-panel" hidden>
       <div class="home-panel-head"><h2>📚 Các chủ đề học tập</h2><button class="home-back" onclick="closeHomePanel()">← Trang chủ</button></div>
