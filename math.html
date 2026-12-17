@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff7df"><title>Bé Học Toán - Thế Giới Thần Tiên</title>
+<style>
+:root{--bg:#fff7df;--ink:#26324b;--accent:#d97706;--soft:#fff7df;}
+*{box-sizing:border-box} body{margin:0;background:linear-gradient(145deg,var(--bg),#fff 70%);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);min-height:100vh;padding:16px}
+.wrap{max-width:760px;margin:auto} .top{display:flex;align-items:center;gap:12px;margin:4px 0 18px} .back{border:0;border-radius:14px;padding:11px 14px;background:#fff;box-shadow:0 3px 12px #26324b18;font-weight:700;color:var(--ink);text-decoration:none}
+h1{font-size:clamp(24px,5vw,34px);margin:8px 0 3px} .sub{margin:0;color:#58657b} .panel{background:#fff;border-radius:24px;padding:20px;margin:14px 0;box-shadow:0 8px 28px #26324b12}
+.progress{height:10px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:14px 0} .bar{height:100%;width:0;background:var(--accent);transition:width .2s}
+.emoji{font-size:clamp(58px,15vw,90px);text-align:center;margin:8px} .word{font-size:clamp(28px,7vw,40px);font-weight:850;text-align:center;color:var(--accent);margin:6px} .meaning{text-align:center;font-size:19px;min-height:30px}
+.actions,.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px} button{font:inherit;cursor:pointer} .action,.answer{border:0;border-radius:15px;padding:14px;background:var(--soft);color:var(--ink);font-weight:750;min-height:52px} .primary{background:var(--accent);color:white} .answer{background:#f4f6fa;border:2px solid transparent} .answer:disabled{opacity:.8;cursor:default} .answer.correct{border-color:#16a34a;background:#dcfce7} .answer.wrong{border-color:#ef4444;background:#fee2e2}
+.modebar{display:flex;gap:8px;flex-wrap:wrap} .modebar button{flex:1} .hidden{display:none!important} .feedback{font-weight:750;text-align:center;min-height:28px;margin:12px 0} .small{color:#64748b;font-size:14px;text-align:center} .score{font-weight:800;color:var(--accent)}
+@media(max-width:420px){body{padding:10px}.panel{padding:15px}.actions{grid-template-columns:1fr 1fr}}
+</style></head><body><main class="wrap">
+<div class="top"><a class="back" href="index.html">← Học tập</a><div><h1>🔢 Bé Học Toán</h1><p class="sub">Cùng bé làm quen với số, phép cộng, phép trừ và so sánh.</p></div></div>
+<section class="panel"><div class="modebar"><button class="action primary" id="learnMode">📖 Học bài</button><button class="action" id="quizMode">🎯 Luyện tập</button></div><div class="progress"><div class="bar" id="bar"></div></div><div class="small" id="counter"></div>
+<div id="learn"><div class="emoji" id="emoji"></div><div class="word" id="word"></div><div class="meaning" id="meaning"></div><div class="actions"><button class="action" id="speak">🔊 Nghe đọc</button><button class="action primary" id="next">Tiếp theo ➜</button></div></div>
+<div id="quiz" class="hidden"><h2 id="question" style="text-align:center;font-size:22px"></h2><div class="answers" id="answers"></div><div class="feedback" id="feedback" aria-live="polite"></div><div class="actions"><button class="action primary hidden" id="nextQuestion">Câu tiếp theo ➜</button></div></div>
+<div id="done" class="hidden" style="text-align:center"><div style="font-size:64px">🏆</div><h2>Hoàn thành bài học!</h2><p id="doneText"></p><button class="action primary" id="again">Học lại</button></div>
+</section><p class="small">Tiến độ, điểm thưởng và hoạt động được lưu cùng hồ sơ bé trên thiết bị này.</p><p class="small" id="profileInfo"></p>
+</main>
+<script>
+const TOPIC_KEY='math';
+const TOPIC={
+    name: "Bé Học Toán",
+    tip: "Bố mẹ cùng bé học qua đồ vật thật: đếm ngón tay, đồ chơi và trái cây. Bắt đầu từ số lượng nhỏ, khuyến khích bé tự đếm và khen mọi cố gắng.",
+    items: [
+      {w:"Số 1",s:"Một đồ vật",e:"1️⃣",q:"Đâu là số 1?",p:"Chính xác, số 1!"},
+      {w:"Số 2",s:"Hai đồ vật",e:"2️⃣",q:"Đâu là số 2?",p:"Giỏi quá, số 2!"},
+      {w:"Số 3",s:"Ba đồ vật",e:"3️⃣",q:"Đâu là số 3?",p:"Đúng rồi, số 3!"},
+      {w:"Số 4",s:"Bốn đồ vật",e:"4️⃣",q:"Đâu là số 4?",p:"Tuyệt vời, số 4!"},
+      {w:"Số 5",s:"Năm đồ vật",e:"5️⃣",q:"Đâu là số 5?",p:"Bé đếm rất giỏi!"},
+      {w:"Số 6",s:"Sáu đồ vật",e:"6️⃣",q:"Đâu là số 6?",p:"Chính xác, số 6!"},
+      {w:"Số 7",s:"Bảy đồ vật",e:"7️⃣",q:"Đâu là số 7?",p:"Giỏi quá, số 7!"},
+      {w:"Số 8",s:"Tám đồ vật",e:"8️⃣",q:"Đâu là số 8?",p:"Đúng rồi, số 8!"},
+      {w:"Số 9",s:"Chín đồ vật",e:"9️⃣",q:"Đâu là số 9?",p:"Tuyệt vời, số 9!"},
+      {w:"Số 10",s:"Mười đồ vật",e:"🔟",q:"Đâu là số 10?",p:"Bé đã đếm đến 10!"},
+      {w:"Phép cộng 1 + 1",s:"Một cộng một bằng hai",e:"🍎➕🍎",q:"Một quả táo cộng một quả táo là mấy quả?",p:"Đúng rồi, bằng 2!"},
+      {w:"Phép cộng 2 + 1",s:"Hai cộng một bằng ba",e:"🍓🍓➕🍓",q:"Hai quả dâu thêm một quả là mấy?",p:"Chính xác, bằng 3!"},
+      {w:"Phép cộng 2 + 2",s:"Hai cộng hai bằng bốn",e:"🧸🧸➕🧸🧸",q:"Hai bạn gấu thêm hai bạn gấu là mấy?",p:"Giỏi quá, bằng 4!"},
+      {w:"Phép trừ 2 - 1",s:"Hai bớt một còn một",e:"🍌🍌➖🍌",q:"Có hai quả chuối, ăn một quả còn mấy?",p:"Đúng rồi, còn 1!"},
+      {w:"Phép trừ 3 - 1",s:"Ba bớt một còn hai",e:"⭐️⭐️⭐️➖⭐️",q:"Có ba ngôi sao, bớt một còn mấy?",p:"Tuyệt vời, còn 2!"},
+      {w:"Lớn hơn",s:"Số 5 lớn hơn số 3",e:"5 > 3",q:"Số nào lớn hơn: 5 hay 3?",p:"Chính xác, 5 lớn hơn 3!"},
+      {w:"Bé hơn",s:"Số 2 bé hơn số 4",e:"2 < 4",q:"Số nào bé hơn: 2 hay 4?",p:"Đúng rồi, 2 bé hơn 4!"},
+      {w:"Bằng nhau",s:"Hai bên có số lượng bằng nhau",e:"3 = 3",q:"Ba bằng mấy?",p:"Giỏi quá, 3 bằng 3!"}
+    ]
+  };
+const items=TOPIC.items;
+const $=id=>document.getElementById(id);
+let index=0,mode='learn',correct=0,answered=false,startedAt=Date.now();
+const STORE='fairyLearningProfiles_v1';
+const childName=localStorage.getItem('fairyChildName')||'';
+const role=localStorage.getItem('fairyActiveRole')||'';
+const profileKey=childName.trim().toLocaleLowerCase('vi')+'::'+role;
+function readProfiles(){try{return JSON.parse(localStorage.getItem(STORE)||'{}')}catch(e){return {}}}
+function updateProfile(fn){if(!childName||!role)return;const all=readProfiles();const p=all[profileKey]||{name:childName,role,score:0,stars:0,totalSeconds:0,completedLessons:0,activeDays:{},topics:{},activities:[]};fn(p);all[profileKey]=p;localStorage.setItem(STORE,JSON.stringify(all));}
+function dateKey(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function activity(label,detail){updateProfile(p=>{p.activities=Array.isArray(p.activities)?p.activities:[];p.activities.unshift({label,detail,at:Date.now()});p.activities=p.activities.slice(0,8);p.activeDays=p.activeDays||{};p.activeDays[dateKey()]=true;})}
+function award(points){updateProfile(p=>{p.score=(Number(p.score)||0)+points;p.stars=(Number(p.stars)||0)+1;p.activeDays=p.activeDays||{};p.activeDays[dateKey()]=true;})}
+function addTime(){const sec=Math.max(0,Math.floor((Date.now()-startedAt)/1000));if(sec)updateProfile(p=>{p.totalSeconds=(Number(p.totalSeconds)||0)+sec;p.activeDays=p.activeDays||{};p.activeDays[dateKey()]=true;});startedAt=Date.now();}
+function showMode(next){mode=next;$('learn').classList.toggle('hidden',next!=='learn');$('quiz').classList.toggle('hidden',next!=='quiz');$('done').classList.add('hidden');$('learnMode').classList.toggle('primary',next==='learn');$('quizMode').classList.toggle('primary',next==='quiz');index=0;correct=0;if(next==='learn')renderLearn();else renderQuiz();}
+function renderProgress(){$('counter').textContent=`${Math.min(index+1,items.length)} / ${items.length}`; $('bar').style.width=`${Math.min(100,index/items.length*100)}%`;}
+function renderLearn(){renderProgress();const item=items[index];$('emoji').textContent=item.e||'⭐';$('word').textContent=item.w;$('meaning').textContent=item.s||'';}
+function speak(){const item=items[index];if(!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(item.speakFirst||item.w);u.lang=item.lang||'vi-VN';u.rate=.85;const voices=window.speechSynthesis.getVoices();const prefix=u.lang.toLowerCase().slice(0,2);const voice=voices.find(v=>v.lang.toLowerCase().startsWith(prefix));if(voice)u.voice=voice;window.speechSynthesis.speak(u);}
+function nextLearn(){if(index<items.length-1){index++;renderLearn();}else finish('learn');}
+function renderQuiz(){answered=false;renderProgress();const item=items[index];$('question').textContent=item.q||('Hãy chọn đáp án đúng: '+item.w);$('feedback').textContent='';$('nextQuestion').classList.add('hidden');const pool=items.filter((x,i)=>i!==index);const distractors=[];while(distractors.length<3&&pool.length){const j=Math.floor(Math.random()*pool.length);const candidate=pool.splice(j,1)[0];if(!distractors.some(x=>x.w===candidate.w))distractors.push(candidate);}const choices=[item,...distractors].sort(()=>Math.random()-.5);$('answers').innerHTML='';choices.forEach(choice=>{const b=document.createElement('button');b.className='answer';b.textContent=(choice.e?choice.e+' ':'')+choice.w;b.onclick=()=>checkAnswer(b,choice===item,item);$('answers').appendChild(b);});}
+function checkAnswer(button,ok,item){if(answered)return;answered=true;document.querySelectorAll('.answer').forEach(b=>b.disabled=true);if(ok){correct++;button.classList.add('correct');$('feedback').textContent='🌟 '+(item.p||'Chính xác!');award(2);}else{button.classList.add('wrong');$('feedback').textContent='💛 Chưa đúng, đáp án là: '+item.w;document.querySelectorAll('.answer').forEach(b=>{if(b.textContent.includes(item.w))b.classList.add('correct')});}$('nextQuestion').classList.remove('hidden');}
+function nextQuiz(){if(index<items.length-1){index++;renderQuiz();}else finish('quiz');}
+function finish(which){addTime();$('learn').classList.add('hidden');$('quiz').classList.add('hidden');$('done').classList.remove('hidden');$('bar').style.width='100%';$('counter').textContent=`${items.length} / ${items.length}`;if(which==='quiz'){$('doneText').textContent=`Bé trả lời đúng ${correct} / ${items.length} câu và nhận ${correct*2} điểm thưởng!`;}else{$('doneText').textContent='Bé đã xem hết '+items.length+' thẻ học. Hãy thử phần Luyện tập để nhận điểm thưởng nhé!';}updateProfile(p=>{p.completedLessons=(Number(p.completedLessons)||0)+1;p.topics=p.topics||{};p.topics[TOPIC_KEY]=(Number(p.topics[TOPIC_KEY])||0)+1;p.activeDays=p.activeDays||{};p.activeDays[dateKey()]=true;p.activities=Array.isArray(p.activities)?p.activities:[];p.activities.unshift({label:'Hoàn thành',detail:TOPIC.name,at:Date.now()});p.activities=p.activities.slice(0,8);});}
+$('next').onclick=nextLearn;$('speak').onclick=speak;$('learnMode').onclick=()=>showMode('learn');$('quizMode').onclick=()=>showMode('quiz');$('nextQuestion').onclick=nextQuiz;$('again').onclick=()=>showMode('learn');
+$('profileInfo').textContent=childName&&role?`Đang học: ${role==='prince'?'Hoàng tử':'Công chúa'} ${childName}`:'Chưa chọn hồ sơ bé. Hãy quay lại trang chủ và chọn hồ sơ để lưu điểm thưởng.';
+if(childName&&role)activity('Bắt đầu học',TOPIC.name);
+renderLearn();
+window.addEventListener('pagehide',addTime);
+</script></body></html>
