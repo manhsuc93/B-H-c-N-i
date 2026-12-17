@@ -497,11 +497,38 @@
         <p class="parent-note">Tính năng nhận diện giọng nói phụ thuộc trình duyệt và quyền dùng micro. Nếu iPhone không hỗ trợ, bé vẫn có thể luyện nghe mẫu.</p>
       </div>
     </div>
-    <div id="home-panel-games" class="home-panel" hidden>
-      <div class="home-panel-head"><h2>🎮 Khu trò chơi</h2><button class="home-back" onclick="closeHomePanel()">← Trang chủ</button></div>
+        <div id="home-panel-games" class="home-panel" hidden>
+      <div class="home-panel-head">
+        <h2>🎮 Khu trò chơi</h2>
+        <button class="home-back" onclick="closeHomePanel()">← Trang chủ</button>
+      </div>
       <div class="grid-topics">
-        <button class="topic-card t-game" onclick="startMixedQuiz()"><span class="emoji-big">🧩</span><span style="font-size:21px">Trò Chơi Tìm Hình</span><span style="font-size:14px;opacity:.85">Chọn đúng hình – nhận sao</span></button>
-        <button class="topic-card t-colors" onclick="startMemoryGame()"><span class="emoji-big">🃏</span><span style="font-size:21px">Lật Hình Ghép Cặp</span><span style="font-size:14px;opacity:.85">Tìm hai hình giống nhau</span></button>
+        <button class="topic-card t-game" onclick="startMixedQuiz()">
+          <span class="emoji-big">🧩</span>
+          <span style="font-size:20px">Trò Chơi Tìm Hình</span>
+          <span style="font-size:13px;opacity:.85">Chọn đúng hình – nhận sao</span>
+        </button>
+        <button class="topic-card t-colors" onclick="startMemoryGame()">
+          <span class="emoji-big">🃏</span>
+          <span style="font-size:20px">Lật Hình Ghép Cặp</span>
+          <span style="font-size:13px;opacity:.85">Tìm hai hình giống nhau</span>
+        </button>
+        <!-- 3 TRÒ CHƠI MỚI -->
+        <button class="topic-card t-animals" onclick="startShadowGame()">
+          <span class="emoji-big">🎭</span>
+          <span style="font-size:20px">Đoán Hình Bí Ẩn</span>
+          <span style="font-size:13px;opacity:.85">Đoán bóng con vật, đồ vật</span>
+        </button>
+        <button class="topic-card t-objects" onclick="startFindObjectGame()">
+          <span class="emoji-big">🔎</span>
+          <span style="font-size:20px">Tìm Đồ Vật</span>
+          <span style="font-size:13px;opacity:.85">Tinh mắt tìm món theo gợi ý</span>
+        </button>
+        <button class="topic-card t-food" onclick="startTreasureGame()">
+          <span class="emoji-big">🗺️</span>
+          <span style="font-size:20px">Săn Kho Báu</span>
+          <span style="font-size:13px;opacity:.85">Mở rương nhận sao &amp; thăng cấp</span>
+        </button>
       </div>
     </div>
     <div id="home-panel-rewards" class="home-panel" hidden>
@@ -584,7 +611,53 @@
       <div class="mem-grid" id="mem-grid"></div>
     </div>
   </section>
+  <!-- MÀN 3C: TRÒ CHƠI 1 - ĐOÁN HÌNH CON VẬT / ĐỒ VẬT (ĐOÁN BÓNG) -->
+  <section id="s-shadow" class="screen">
+    <div class="game-mini-bar">
+      <span id="shadow-progress">Câu 1 / 10</span>
+      <span id="shadow-rank-bar">⭐ 0 • Học viên 1</span>
+      <button class="btn-top" style="padding:6px 12px" onclick="startShadowGame()">🔄 Chơi mới</button>
+    </div>
+    <div class="card-main">
+      <div style="font-size:22px; font-weight:800; color:#15803D">Đây là bóng của bạn nào nhỉ?</div>
+      <div id="shadow-stage" class="shadow-stage is-hidden">🐶</div>
+      <div id="shadow-hint" style="font-size:17px; color:#475569; font-weight:700; margin-bottom:8px;">Gợi ý: gâu gâu</div>
+      <button class="btn-sound" onclick="speakShadowHint()">🔊 Nghe gợi ý</button>
+      <div class="quiz-options" id="shadow-options"></div>
+    </div>
+  </section>
 
+  <!-- MÀN 3D: TRÒ CHƠI 2 - TÌM ĐỒ VẬT -->
+  <section id="s-find" class="screen">
+    <div class="game-mini-bar">
+      <span id="find-progress">Lượt 1 / 8</span>
+      <span id="find-rank-bar">⭐ 0 • Học viên 1</span>
+      <button class="btn-top" style="padding:6px 12px" onclick="startFindObjectGame()">🔄 Đổi bàn</button>
+    </div>
+    <div class="card-main">
+      <div style="font-size:22px; font-weight:800; color:#0369A1" id="find-question">Bé hãy tìm quả bóng nhé!</div>
+      <button class="btn-sound" style="margin-top:8px" onclick="speakFindTarget()">🔊 Nghe lại yêu cầu</button>
+      <div class="find-grid" id="find-grid"></div>
+    </div>
+  </section>
+
+  <!-- MÀN 3E: TRÒ CHƠI 3 - SĂN KHO BÁU -->
+  <section id="s-treasure" class="screen">
+    <div class="game-mini-bar">
+      <span id="treasure-progress">Kho báu: 0 / 6</span>
+      <span id="treasure-rank-bar">⭐ 0 • Học viên 1</span>
+      <button class="btn-top" style="padding:6px 12px" onclick="startTreasureGame()">🔄 Bản đồ mới</button>
+    </div>
+    <div class="card-main">
+      <div style="font-size:22px; font-weight:800; color:#B45309">Chạm vào rương báu để mở thử thách!</div>
+      <div id="treasure-msg" style="font-size:16px; color:#475569; margin-top:6px; font-weight:700;">Mở rương đúng sẽ nhận sao vàng ⭐</div>
+      <div class="treasure-map" id="treasure-map"></div>
+      <div id="treasure-quiz-box" style="display:none; width:100%; max-width:520px; margin-top:16px; padding:14px; border-radius:22px; background:#FFFBEB; border:3px dashed #F59E0B;">
+        <div id="treasure-q-text" style="font-size:20px; font-weight:800; color:#92400E;">Tìm con vật này nhé!</div>
+        <div class="quiz-options" id="treasure-options"></div>
+      </div>
+    </div>
+  </section>
   <!-- MÀN 4: TỔNG KẾT -->
   <section id="s-done" class="screen">
     <div class="card-main">
