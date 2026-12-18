@@ -534,9 +534,10 @@
       <div class="welcome-modal-card">
         <button class="modal-close" type="button" onclick="closeWelcomeModals()" aria-label="Đóng">×</button>
         <h2 id="feedback-modal-title">✍️ Góp ý cho tác giả</h2>
-        <p>Ý kiến của bạn giúp ứng dụng ngày càng tốt hơn. Hãy viết góp ý bên dưới rồi sao chép để gửi cho tác giả.</p>
+        <p>Hãy nhập ý kiến hoặc đề xuất của bạn. Nhấn nút bên dưới để mở Gmail với nội dung đã điền sẵn.</p>
+        <p style="margin:8px 0;font-weight:800;color:#9D174D">📧 Email tác giả: nguyenmanhsuc.93@gmail.com</p>
         <textarea id="author-feedback" rows="5" maxlength="1500" placeholder="Bạn muốn góp ý hoặc đề xuất điều gì?" style="width:100%;padding:13px;border:2px solid #F9A8D4;border-radius:14px;font:inherit;resize:vertical;user-select:text"></textarea>
-        <button type="button" class="feedback-copy-btn" onclick="copyAuthorFeedback()">📋 Sao chép góp ý</button>
+        <button type="button" class="feedback-copy-btn" onclick="sendAuthorFeedbackByEmail()">📧 Gửi góp ý qua Gmail</button>
         <p id="feedback-copy-status" aria-live="polite"></p>
       </div>
     </div>
@@ -1042,18 +1043,20 @@ function openWelcomeModal(id) {
 function closeWelcomeModals() {
   document.querySelectorAll('.welcome-modal').forEach(m => { m.hidden = true; });
 }
-function copyAuthorFeedback() {
+function sendAuthorFeedbackByEmail() {
   const field = document.getElementById('author-feedback');
   const status = document.getElementById('feedback-copy-status');
   const value = (field && field.value || '').trim();
-  if (!value) { if (status) status.textContent = 'Bạn hãy nhập nội dung góp ý trước nhé.'; return; }
-  const done = () => { if (status) status.textContent = 'Đã sao chép nội dung. Bạn có thể dán và gửi cho tác giả.'; };
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(value).then(done).catch(() => { field.select(); try { document.execCommand('copy'); done(); } catch(e) { if(status) status.textContent='Không thể tự sao chép trên thiết bị này. Bạn hãy nhấn giữ để sao chép nội dung.'; } });
-  } else {
-    field.select();
-    try { document.execCommand('copy'); done(); } catch(e) { if(status) status.textContent='Bạn hãy nhấn giữ nội dung để sao chép.'; }
+  if (!value) {
+    if (status) status.textContent = 'Bạn hãy nhập nội dung góp ý trước nhé.';
+    if (field) field.focus();
+    return;
   }
+  const subject = 'Góp ý cho website Thế Giới Thần Tiên';
+  const body = 'Xin chào tác giả,\n\nTôi muốn góp ý về website Thế Giới Thần Tiên:\n\n' + value + '\n\nTrân trọng.';
+  const mailto = 'mailto:nguyenmanhsuc.93@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  if (status) status.textContent = 'Đang mở ứng dụng email để bạn kiểm tra và gửi góp ý…';
+  window.location.href = mailto;
 }
 
 function chooseFairyRole(role) {
