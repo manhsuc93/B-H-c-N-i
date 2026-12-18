@@ -2326,11 +2326,12 @@ document.addEventListener('DOMContentLoaded', () => {
   <div style="font-size:18px; font-weight:700; color:#1E293B; margin-top:4px;">Thiên thần giỏi xuất sắc quá!</div>
 </div>
 
-<!-- FIX: Open the standalone games panel directly instead of showing the welcome cover. -->
+<!-- Initialize the standalone page without redirecting to the main page. -->
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   if (document.body && document.body.dataset.standalonePage === 'games') {
-    if (typeof goHome === 'function') goHome();
+    if (typeof showScreen === 'function') showScreen('s-home');
+    if (typeof openHomePanel === 'function') openHomePanel('games');
   }
 }, { once: true });
 </script>
