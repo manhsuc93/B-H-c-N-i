@@ -501,9 +501,9 @@
   <!-- MÀN 1: CHỌN CHỦ ĐỀ -->
   <section id="s-home" class="screen">
     <p style="text-align:center;font-size:18px;color:#475569;margin:4px 0 12px">Chào mừng bé đến với thế giới học tập vui vẻ!</p>
-    <div id="home-hub" class="home-hub"><a class="hub-card hub-parent" href="index.html" style="text-decoration:none"><span class="hub-icon">🏠</span><span class="hub-title">Trang chủ</span><span class="hub-sub">Quay lại các mục chính</span></a></div>
+    <div id="home-hub" class="home-hub"><a class="hub-card hub-parent" href="index.html#home" style="text-decoration:none"><span class="hub-icon">🏠</span><span class="hub-title">Trang chủ</span><span class="hub-sub">Quay lại các mục chính</span></a></div>
     <div id="home-panel-learning" class="home-panel" hidden>
-      <div class="home-panel-head"><h2>📚 Các chủ đề học tập</h2><a class="home-back" href="index.html" style="text-decoration:none;display:inline-block">← Trang chủ</a></div>
+      <div class="home-panel-head"><h2>📚 Các chủ đề học tập</h2><a class="home-back" href="index.html#home" style="text-decoration:none;display:inline-block">← Trang chủ</a></div>
       <p style="text-align:center;color:#64748B">Chọn một chủ đề để bắt đầu học nhé!</p>
     <div class="grid-topics">
       <button class="topic-card t-animals" onclick="startTopic('animals')">
@@ -1206,6 +1206,7 @@ function showScreen(id) {
 }
 
 function goHome() {
+  if (document.body.dataset.standalonePage) { window.location.href = 'index.html#home'; return; }
   closeHomePanel();
   clearPaceTimers();
   clearTimeout(speechQueueTimer);

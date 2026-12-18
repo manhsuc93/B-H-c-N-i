@@ -2439,5 +2439,14 @@ document.addEventListener('DOMContentLoaded', () => {
   <div style="font-size:18px; font-weight:700; color:#1E293B; margin-top:4px;">Thiên thần giỏi xuất sắc quá!</div>
 </div>
 <script>document.addEventListener('keydown',e=>{if(e.key==='Escape')closeWelcomeModals()});</script>
+
+<script>
+// Deep link: index.html#home opens the castle subject homepage, not the welcome screen.
+document.addEventListener('DOMContentLoaded', function () {
+  if (window.location.hash === '#home') {
+    if (typeof goHome === 'function') goHome();
+  }
+});
+</script>
 </body>
 </html>
