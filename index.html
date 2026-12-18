@@ -472,11 +472,79 @@
     .welcome-modal-card { padding:22px 16px; }
   }
 
+
+  /* Trang chủ phong cách lâu đài cổ tích */
+  body.theme-home{background:#dff4ff;display:block;}
+  body.theme-home #app{width:100%;max-width:100%;padding:0;}
+  body.theme-home header{display:none;}
+  #s-home{padding:0!important;}
+  #home-hub{display:none!important;}
+  .storybook-home{width:100%;max-width:1500px;margin:0 auto;padding:0 0 18px;}
+  .storybook-art{position:relative;width:100%;line-height:0;overflow:hidden;background:#9bdcff;}
+  .storybook-bg{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;}
+  .storybook-profile{position:absolute;left:2.2%;top:2%;width:25%;min-height:9%;display:flex;align-items:center;gap:8px;padding:7px 12px;border:2px solid #9b5b1b;border-radius:16px;background:linear-gradient(135deg,#fff0b6,#e8a84e);box-shadow:0 3px 8px #542b3a55;color:#54220b;line-height:1.15;font-size:clamp(10px,1.8vw,23px);}
+  .storybook-profile>span:first-child{font-size:1.7em}.storybook-profile strong,.storybook-profile small{display:block}.storybook-profile small{font-weight:900;margin-top:3px;font-size:.82em;}
+  .storybook-settings{position:absolute;right:2.2%;top:2%;width:6.8%;aspect-ratio:1;border-radius:50%;font-size:clamp(18px,3vw,42px);background:#168cf0;border:3px solid #fff;color:white;box-shadow:0 3px 9px #143c7666;}
+  .storybook-parent{position:absolute;right:1.4%;top:13%;padding:1.05% 1.6%;border-radius:999px;background:linear-gradient(135deg,#ed19c7,#8514d7);border:2px solid #ffb4f4;color:white;text-decoration:none;font-weight:1000;font-size:clamp(10px,1.55vw,22px);line-height:1.2;box-shadow:0 4px 8px #41145c66;}
+  .storybook-hit{position:absolute;display:block;border-radius:28px;outline:0;}
+  .storybook-hit:focus-visible{outline:4px solid #fff;box-shadow:0 0 0 7px #facc15;}
+  .hit-learning{left:25%;top:39%;width:24%;height:16%;}
+  .hit-speaking{left:50.5%;top:39%;width:25%;height:16%;}
+  .hit-games{left:25%;top:57%;width:24%;height:16%;}
+  .hit-rewards{left:50.5%;top:57%;width:25%;height:16%;}
+  .hit-english{left:34%;top:74%;width:33%;height:16%;}
+  .storybook-extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 14px;margin:0 auto;max-width:900px;}
+  .storybook-extra-card{min-height:92px;border-radius:20px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;text-decoration:none;color:#17315e;box-shadow:0 5px 12px #1e3a8a18;}
+  .storybook-extra-card span{font-size:27px}.storybook-extra-card strong{font-size:17px}.storybook-extra-card small{font-size:12px;font-weight:700;opacity:.8;}
+  .extra-music{background:linear-gradient(135deg,#dbeafe,#c4e8ff)}.extra-stats{background:linear-gradient(135deg,#d1fae5,#bbf7d0)}
+  @media(min-width:900px){.storybook-home{padding:10px 16px 22px}.storybook-art{border-radius:24px;box-shadow:0 12px 35px #1e3a8a30}.storybook-extra{margin-top:12px}}
+  @media(max-width:480px){.storybook-profile{left:2%;top:2%;width:29%;padding:4px 6px;gap:4px;border-radius:10px}.storybook-parent{top:13%;font-size:10px;padding:5px 8px}.storybook-settings{border-width:2px}.storybook-extra{gap:8px;padding:0 9px}.storybook-extra-card{min-height:78px;border-radius:15px}.storybook-extra-card strong{font-size:15px}.storybook-extra-card small{font-size:10px}}
 </style>
 
 <style>
 </style>
 
+<style id="storybook-home-redesign">
+#s-home{padding:0!important;background:#d9f3ff!important}
+#s-home>.storybook-home{width:100%;max-width:1500px;margin:0 auto;padding:0}
+#s-home .storybook-stage{position:relative;width:100%;aspect-ratio:3/2;overflow:hidden;isolation:isolate;background:#79c9f7}
+#s-home .storybook-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+#s-home .storybook-title{position:absolute;z-index:2;left:25%;top:3.5%;width:50%;padding:1.2% 2%;border:3px solid #a85b17;border-radius:22px;background:linear-gradient(180deg,#ffe89b,#f4a72f);box-shadow:0 5px 0 #9b4d19,0 8px 16px #53280c55;text-align:center;color:#57250d;line-height:1.12;transform:rotate(-1deg)}
+#s-home .storybook-title strong{display:block;font-size:clamp(17px,3.2vw,45px);font-weight:1000;text-shadow:1px 2px #fff5b8}
+#s-home .storybook-title span{display:block;margin-top:4px;font-size:clamp(9px,1.45vw,20px);font-weight:900}
+#s-home .storybook-profile{position:absolute;left:1.5%;top:2%;width:22%;min-height:9%;display:flex;align-items:center;gap:8px;padding:6px 10px;border:2px solid #a96b28;border-radius:15px;background:linear-gradient(135deg,#fff4c9,#e8a84e);box-shadow:0 3px 8px #542b3a55;color:#54220b;line-height:1.15;font-size:clamp(9px,1.45vw,19px);z-index:2}
+#s-home .storybook-profile>span:first-child{font-size:1.7em}
+#s-home .storybook-profile strong,#s-home .storybook-profile small{display:block}
+#s-home .storybook-profile small{font-weight:900;margin-top:3px}
+#s-home .storybook-settings{position:absolute;right:2%;top:2%;width:6.5%;aspect-ratio:1;border-radius:50%;font-size:clamp(18px,3vw,40px);background:#168cf0;border:3px solid white;color:white;box-shadow:0 3px 9px #143c7666;z-index:2}
+#s-home .storybook-menu{position:absolute;left:24%;top:31%;width:52%;height:64%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:2.2%;z-index:1}
+#s-home .storybook-menu-card{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px 5px;border:3px solid #fff;border-radius:18px;text-align:center;text-decoration:none;color:white;line-height:1.05;box-shadow:0 4px 0 #55316c66,0 6px 12px #26365a55;text-shadow:0 2px 3px #23305a99;transition:transform .15s,filter .15s}
+#s-home .storybook-menu-card:active{transform:scale(.97);filter:brightness(1.08)}
+#s-home .storybook-menu-card span{font-size:clamp(18px,3vw,40px);line-height:1}
+#s-home .storybook-menu-card b{font-size:clamp(12px,1.8vw,25px);font-weight:1000}
+#s-home .storybook-menu-card small{font-size:clamp(8px,1.05vw,14px);font-weight:800}
+#s-home .menu-learning{background:linear-gradient(145deg,#16c9f5,#0874d9)}
+#s-home .menu-speaking{background:linear-gradient(145deg,#8ae900,#18ad22)}
+#s-home .menu-games{background:linear-gradient(145deg,#ffd52f,#f18b00)}
+#s-home .menu-music{background:linear-gradient(145deg,#59b8ff,#316ee5)}
+#s-home .menu-rewards{background:linear-gradient(145deg,#ec62c7,#c32383)}
+#s-home .menu-parent{background:linear-gradient(145deg,#bd68ff,#7026d6)}
+#s-home .menu-stats{background:linear-gradient(145deg,#32dba5,#0d9b79);grid-column:1/3;width:48%;justify-self:center}
+@media(min-width:900px){#s-home .storybook-stage{border-radius:0 0 26px 26px;box-shadow:0 12px 35px #1e3a8a30}}
+@media(max-width:600px){
+#s-home .storybook-stage{aspect-ratio:3/2}
+#s-home .storybook-title{left:25%;top:4%;width:50%;border-width:2px;border-radius:12px;padding:1.4% 1%}
+#s-home .storybook-title strong{font-size:clamp(13px,3.3vw,23px)}
+#s-home .storybook-title span{font-size:clamp(7px,1.6vw,11px);margin-top:2px}
+#s-home .storybook-profile{left:1.5%;top:2%;width:23%;padding:4px 5px;gap:4px;border-radius:9px;font-size:clamp(8px,1.8vw,12px)}
+#s-home .storybook-settings{right:2%;top:2%;width:7%;border-width:2px;font-size:clamp(16px,4vw,26px)}
+#s-home .storybook-menu{left:23%;top:31%;width:54%;height:65%;gap:2%;grid-template-rows:repeat(4,minmax(0,1fr))}
+#s-home .storybook-menu-card{border-width:2px;border-radius:10px;padding:2px 3px;gap:1px;box-shadow:0 2px 0 #55316c66,0 3px 6px #26365a55}
+#s-home .storybook-menu-card span{font-size:clamp(15px,4.4vw,25px)}
+#s-home .storybook-menu-card b{font-size:clamp(10px,2.5vw,15px)}
+#s-home .storybook-menu-card small{font-size:clamp(7px,1.65vw,10px)}
+}
+</style>
 </head>
 <body>
 <div id="app">
@@ -543,30 +611,36 @@
     </div>
   </section>
 
-  <!-- MÀN 1: CHỌN CHỦ ĐỀ -->
+  <!-- MÀN 1: TRANG CHỦ THẾ GIỚI THẦN TIÊN -->
   <section id="s-home" class="screen">
-    <p style="text-align:center;font-size:18px;color:#475569;margin:4px 0 12px">Chào mừng bé đến với thế giới học tập vui vẻ!</p>
-    <div id="home-hub" class="home-hub">
-      <a class="hub-card hub-learning" href="learning.html" style="text-decoration:none"><span class="hub-icon">📖</span><span class="hub-title">Học tập</span><span class="hub-sub">Tất cả chủ đề khám phá</span></a>
-      <a class="hub-card hub-speaking" href="speaking.html" style="text-decoration:none"><span class="hub-icon">🎤</span><span class="hub-title">Tập nói</span><span class="hub-sub">Nghe bé phát âm</span></a>
-      <a class="hub-card hub-games" href="games.html" style="text-decoration:none"><span class="hub-icon">🎮</span><span class="hub-title">Trò chơi</span><span class="hub-sub">8 trò chơi học mà chơi</span></a>
-      <a class="hub-card hub-music" href="music.html" style="text-decoration:none"><span class="hub-icon">🎧</span><span class="hub-title">Góc Âm Nhạc</span><span class="hub-sub">Nghe nhạc và thư giãn</span></a>
-      <a class="hub-card hub-rewards" href="rewards.html" style="text-decoration:none"><span class="hub-icon">🏆</span><span class="hub-title">Phần thưởng</span><span class="hub-sub">Sao thưởng và cấp hàm</span></a>
-      <a class="hub-card hub-parent" href="parent.html" style="text-decoration:none"><span class="hub-icon">👨‍👩‍👧</span><span class="hub-title">Phụ huynh</span><span class="hub-sub">Quản lý hồ sơ và tiến độ của bé</span></a>
-      <a class="hub-card hub-statistics" href="statistics.html" style="text-decoration:none"><span class="hub-icon">📊</span><span class="hub-title">Thống kê</span><span class="hub-sub">Theo dõi hoạt động học tập</span></a>
-    </div>
-    
-    
-        
-    <div id="home-panel-rewards" class="home-panel" hidden>
-      <div class="home-panel-head"><h2>🏆 Phần thưởng của bé</h2><button class="home-back" onclick="closeHomePanel()">← Trang chủ</button></div>
-      <div class="reward-card">
-        <div style="font-size:48px">🌟</div><div class="reward-star-count"><span id="reward-stars">0</span> ⭐</div>
-        <div class="reward-rank" id="reward-rank">Học viên 1</div>
-        <div id="reward-next">Còn 10 sao để lên cấp tiếp theo</div>
-        <div class="reward-track"><div class="reward-fill" id="reward-fill"></div></div>
-        <div style="font-size:13px;color:#64748B">Mỗi lần phát âm đúng hoặc tìm đúng hình/ghép đúng cặp, bé nhận 1 sao. Đủ 10 sao sẽ lên một cấp.</div>
+    <div class="storybook-home">
+      <div class="storybook-stage">
+        <img src="assets/home-castle.webp" alt="Lâu đài thần tiên cùng Hoàng tử và Công chúa" class="storybook-bg">
+        <div class="storybook-title"><strong>✨ Thế Giới Thần Tiên ✨</strong><span>Học vui – Học giỏi – Vươn tới tương lai</span></div>
+        <div class="storybook-profile" aria-live="polite">
+          <span id="home-hero-role">👑</span>
+          <span><strong id="home-hero-child">Bé yêu</strong><small><span id="home-hero-stars">0</span> ⭐</small></span>
+        </div>
+        <button class="storybook-settings" type="button" onclick="showWelcome()" aria-label="Đổi hồ sơ bé">⚙️</button>
+        <nav class="storybook-menu" aria-label="Các chủ đề trên trang chủ">
+          <a class="storybook-menu-card menu-learning" href="learning.html"><span>📖</span><b>Học tập</b><small>Khám phá tri thức</small></a>
+          <a class="storybook-menu-card menu-speaking" href="speaking.html"><span>🎤</span><b>Tập nói</b><small>Luyện phát âm</small></a>
+          <a class="storybook-menu-card menu-games" href="games.html"><span>🎮</span><b>Trò chơi</b><small>Học mà chơi</small></a>
+          <a class="storybook-menu-card menu-music" href="music.html"><span>🎧</span><b>Góc Âm Nhạc</b><small>Nghe nhạc và thư giãn</small></a>
+          <a class="storybook-menu-card menu-rewards" href="rewards.html"><span>🏆</span><b>Phần thưởng</b><small>Sao thưởng và cấp hàm</small></a>
+          <a class="storybook-menu-card menu-parent" href="parent.html"><span>👨‍👩‍👧</span><b>Phụ huynh</b><small>Quản lý hồ sơ và tiến độ</small></a>
+          <a class="storybook-menu-card menu-stats" href="statistics.html"><span>📊</span><b>Thống kê</b><small>Theo dõi hoạt động học tập</small></a>
+        </nav>
       </div>
+    </div>
+    <div id="home-hub" class="home-hub" style="display:none">
+      <a class="hub-card hub-learning" href="learning.html"><span class="hub-icon">📖</span><span class="hub-title">Học tập</span><span class="hub-sub">Tất cả chủ đề khám phá</span></a>
+      <a class="hub-card hub-speaking" href="speaking.html"><span class="hub-icon">🎤</span><span class="hub-title">Tập nói</span><span class="hub-sub">Nghe bé phát âm</span></a>
+      <a class="hub-card hub-games" href="games.html"><span class="hub-icon">🎮</span><span class="hub-title">Trò chơi</span><span class="hub-sub">8 trò chơi học mà chơi</span></a>
+      <a class="hub-card hub-music" href="music.html"><span class="hub-icon">🎧</span><span class="hub-title">Góc Âm Nhạc</span><span class="hub-sub">Nghe nhạc và thư giãn</span></a>
+      <a class="hub-card hub-rewards" href="rewards.html"><span class="hub-icon">🏆</span><span class="hub-title">Phần thưởng</span><span class="hub-sub">Sao thưởng và cấp hàm</span></a>
+      <a class="hub-card hub-parent" href="parent.html"><span class="hub-icon">👨‍👩‍👧</span><span class="hub-title">Phụ huynh</span><span class="hub-sub">Quản lý hồ sơ và tiến độ của bé</span></a>
+      <a class="hub-card hub-statistics" href="statistics.html"><span class="hub-icon">📊</span><span class="hub-title">Thống kê</span><span class="hub-sub">Theo dõi hoạt động học tập</span></a>
     </div>
   </section>
 
@@ -1238,6 +1312,12 @@ function showScreen(id) {
 
 function goHome() {
   closeHomePanel();
+  const heroName = document.getElementById('home-hero-child');
+  const heroStars = document.getElementById('home-hero-stars');
+  const heroRole = document.getElementById('home-hero-role');
+  if (heroName) heroName.textContent = childName ? `Bé ${childName}` : 'Bé yêu';
+  if (heroStars) heroStars.textContent = String(Number(score) || 0);
+  if (heroRole) heroRole.textContent = activeFairyRole === 'princess' ? '👸' : '🤴';
   clearPaceTimers();
   clearTimeout(speechQueueTimer);
   try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
