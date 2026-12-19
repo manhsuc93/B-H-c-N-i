@@ -35,7 +35,7 @@
 </head>
 <body>
 <main class="character-wrap">
- <div class="character-top"><h2 style="margin:4px 0;color:#5b21b6">🏰 Phòng riêng của bé</h2><a id="character-back" class="character-action" href="./index.html#home" onclick="returnToCastle();return false">🏠 Về lâu đài</a></div>
+ <div class="character-top"><h2 style="margin:4px 0;color:#5b21b6">🏰 Phòng riêng của bé</h2><a id="character-back" class="character-action" href="./index.html#home">🏠 Về lâu đài</a></div>
  <section id="character-content">
   <div class="character-stage"><div id="character-role-label" style="font-weight:1000;color:#6d28d9;font-size:20px">Nhân vật của bé</div><div id="character-avatar" class="character-avatar" aria-label="Nhân vật toàn thân"></div><div id="character-outfit" class="character-outfit"></div><div id="character-child-name" style="font-size:20px;font-weight:1000;color:#312e81">Bé yêu</div><div class="character-star">⭐ <span id="character-stars">0</span> sao · <span id="character-rank">Học viên 1</span></div></div>
   <div class="character-tabs"><button id="character-tab-wardrobe" onclick="showCharacterTab('wardrobe')">👗 Tủ đồ của bé</button><button id="character-tab-shop" class="active" onclick="showCharacterTab('shop')">🛍️ Cửa hàng · 30 món</button></div>
@@ -46,11 +46,8 @@
 </main>
 <script>
 const STORE='fairyLearningProfiles_v1';
-const characterEntryParams=new URLSearchParams(window.location.search);
-const entryChildName=characterEntryParams.get('child');
-const entryRole=characterEntryParams.get('role');
-let childName=entryChildName!==null?entryChildName:(localStorage.getItem('fairyChildName')||'');
-let activeFairyRole=entryRole!==null?entryRole:(localStorage.getItem('fairyActiveRole')||null);
+let childName=localStorage.getItem('fairyChildName')||'';
+let activeFairyRole=localStorage.getItem('fairyActiveRole')||null;
 const levels=['Học viên 1','Học viên 2','Học viên 3','Học viên 4','Học viên 5','Binh nhì','Binh nhất','Hạ sĩ','Trung sĩ','Thượng sĩ','Thiếu úy','Trung úy','Thượng úy','Đại úy','Thiếu tá','Trung tá','Thượng tá','Đại tá','Thiếu tướng','Trung tướng','Thượng tướng','Đại tướng'];
 const catalogs={prince:[
 {id:'p-cape',name:'Áo choàng hoàng tử',icon:'🧥',type:'cape',color:'#2563eb',price:8,rank:0,desc:'Áo choàng khởi đầu dũng cảm.'},
@@ -81,38 +78,33 @@ const catalogs={prince:[
 {id:'p-crown-king',name:'Vương miện Đại Hoàng tử',icon:'👑',type:'diamond',slot:'accessory',price:220,rank:19,desc:'Vật phẩm tối thượng của hoàng gia.'},
 {id:'p-celestial',name:'Bộ lễ phục thiên giới',icon:'✨',type:'royal',color:'#fbbf24',price:260,rank:21,desc:'Bộ lễ phục cao cấp nhất.'}
 ],princess:[
-{id:'g-inner',name:'Bộ đồ mặc trong kín đáo',icon:'👚',type:'underwear',color:'#fbcfe8',price:5,rank:0,desc:'Trang phục mặc trong kín đáo, lịch sự.',spriteIndex:0},
-{id:'g-tee-pink',name:'Áo thun hồng ngọc',icon:'👚',type:'shirt',color:'#f9a8d4',price:12,rank:1,desc:'Áo thun hồng mềm mại với viền nơ.',spriteIndex:1},
-{id:'g-tee-lilac',name:'Áo thun tím pastel',icon:'👚',type:'shirt',color:'#c4b5fd',price:18,rank:2,desc:'Sắc tím dịu dàng, họa tiết ngôi sao.',spriteIndex:2},
-{id:'g-skirt',name:'Chân váy xếp ly hoa',icon:'👗',type:'skirt',color:'#fb7185',price:24,rank:3,desc:'Chân váy xếp ly với họa tiết hoa nhỏ.',spriteIndex:3},
-{id:'g-shirt-white',name:'Áo kiểu trắng ngọc trai',icon:'👚',type:'shirt',color:'#f8fafc',price:30,rank:4,desc:'Áo trắng cổ ren và nơ ngọc trai.',spriteIndex:4},
-{id:'g-shirt-lilac',name:'Áo kiểu tím hoàng gia',icon:'👚',type:'shirt',color:'#a78bfa',price:42,rank:5,desc:'Áo tím thêu hoa bạc.',spriteIndex:5},
-{id:'g-trousers',name:'Quần váy pastel',icon:'👖',type:'trousers',color:'#c4b5fd',price:45,rank:6,desc:'Quần váy thoải mái màu lavender.',spriteIndex:6},
-{id:'g-cardigan',name:'Áo khoác cardigan hoa',icon:'🧥',type:'vest',color:'#f9a8d4',price:58,rank:7,desc:'Cardigan hồng với hàng cúc ngọc.',spriteIndex:7},
-{id:'g-jacket',name:'Áo khoác công chúa',icon:'🧥',type:'vest',color:'#be185d',price:68,rank:8,desc:'Áo khoác nhung hồng đậm.',spriteIndex:8},
-{id:'g-dress',name:'Váy công chúa hoa hồng',icon:'👗',type:'dress',color:'#ec4899',price:80,rank:9,desc:'Váy xòe hoa hồng với nơ eo.',spriteIndex:9},
-{id:'g-royal',name:'Váy dạ hội hoàng gia',icon:'💃',type:'royalDress',color:'#a855f7',price:100,rank:10,desc:'Váy dạ hội tím nhiều lớp.',spriteIndex:10},
-{id:'g-cape',name:'Áo choàng tiên hoa',icon:'🧥',type:'cape',color:'#db2777',price:120,rank:11,desc:'Áo choàng hồng thêu cánh hoa.',spriteIndex:11},
-{id:'g-crystal',name:'Váy pha lê tím mộng mơ',icon:'👗',type:'royalDress',color:'#8b5cf6',price:140,rank:12,desc:'Váy tím đính họa tiết pha lê và cánh bướm.',spriteIndex:12},
-{id:'g-royal-blue',name:'Váy dạ hội xanh sapphire',icon:'👗',type:'royalDress',color:'#2563eb',price:160,rank:13,desc:'Váy xanh sapphire đính pha lê xanh.',spriteIndex:13},
-{id:'g-royal-white',name:'Váy dạ hội vàng kim',icon:'👗',type:'royalDress',color:'#fef3c7',price:190,rank:15,desc:'Váy vàng champagne thêu chỉ vàng.',spriteIndex:14},
-{id:'g-emerald',name:'Váy vườn ngọc lục bảo',icon:'👗',type:'royalDress',color:'#047857',price:210,rank:16,desc:'Váy xanh lục bảo với họa tiết lá phép thuật.',spriteIndex:15},
-{id:'g-moonlight',name:'Váy ánh trăng bạc',icon:'👗',type:'royalDress',color:'#c4b5fd',price:235,rank:17,desc:'Váy tím bạc nhiều tầng, lấp lánh ánh trăng.',spriteIndex:16},
-{id:'g-ruby',name:'Váy hoàng gia đỏ ruby',icon:'👗',type:'royalDress',color:'#be123c',price:270,rank:19,desc:'Váy đỏ ruby đính đá quý và ren vàng.',spriteIndex:17},
-{id:'g-gold',name:'Váy nữ hoàng vàng kim',icon:'👑',type:'royalDress',color:'#eab308',price:300,rank:20,desc:'Váy vàng kim nhiều tầng cùng họa tiết hoàng gia.',spriteIndex:18},
-{id:'g-celestial',name:'Váy Công chúa Thế Giới Thần Tiên',icon:'✨',type:'starDress',color:'#fbbf24',price:400,rank:21,desc:'Tuyệt tác nhiều tầng váy, vương miện, trang sức và phép thuật.',spriteIndex:19},
-{id:'g-star',name:'Váy dạ quang (bộ sưu tập cũ)',icon:'🌟',type:'starDress',color:'#0ea5e9',price:150,rank:17,desc:'Trang phục đã có từ phiên bản trước.'},
+{id:'g-dress',name:'Váy công chúa',icon:'👗',type:'dress',color:'#ec4899',price:8,rank:0,desc:'Chiếc váy xinh xắn đầu tiên.'},
 {id:'g-crown',name:'Vương miện hoa',icon:'👑',type:'crown',slot:'accessory',price:15,rank:1,desc:'Lấp lánh như ánh nắng.'},
 {id:'g-wand',name:'Đũa phép diệu kỳ',icon:'🪄',type:'wand',slot:'accessory',price:25,rank:2,desc:'Phép màu của lòng tốt.'},
 {id:'g-wings',name:'Đôi cánh tiên',icon:'🧚',type:'wings',slot:'accessory',price:35,rank:4,desc:'Bay đến xứ sở thần tiên.'},
+{id:'g-royal',name:'Váy dạ hội hoàng gia',icon:'💃',type:'royalDress',color:'#a855f7',price:50,rank:6,desc:'Lộng lẫy trong vũ hội.'},
 {id:'g-unicorn',name:'Kỳ lân cầu vồng',icon:'🦄',type:'unicorn',slot:'accessory',price:70,rank:9,desc:'Người bạn phép thuật.'},
 {id:'g-diamond',name:'Vương miện kim cương',icon:'💎',type:'diamond',slot:'accessory',price:100,rank:13,desc:'Báu vật của công chúa.'},
+{id:'g-star',name:'Váy dạ quang',icon:'🌟',type:'starDress',color:'#0ea5e9',price:150,rank:17,desc:'Tỏa sáng như ngàn vì sao.'},
+{id:'g-inner',name:'Bộ đồ mặc trong kín đáo',icon:'👚',type:'underwear',color:'#fbcfe8',price:5,rank:0,desc:'Áo và quần mặc trong kín đáo, lịch sự.'},
+{id:'g-tee-pink',name:'Áo thun hồng',icon:'👚',type:'shirt',color:'#f9a8d4',price:12,rank:1,desc:'Áo thun mềm mại.'},
+{id:'g-tee-lilac',name:'Áo thun tím pastel',icon:'👚',type:'shirt',color:'#c4b5fd',price:18,rank:2,desc:'Sắc tím dịu dàng.'},
+{id:'g-skirt',name:'Chân váy xếp ly',icon:'👗',type:'skirt',color:'#fb7185',price:20,rank:3,desc:'Chân váy xếp ly đáng yêu.'},
+{id:'g-shirt-white',name:'Sơ mi trắng thanh lịch',icon:'👔',type:'shirt',color:'#f8fafc',price:30,rank:4,desc:'Áo sơ mi trắng tinh khôi.'},
+{id:'g-shirt-lilac',name:'Sơ mi tím hoàng gia',icon:'👔',type:'shirt',color:'#a78bfa',price:42,rank:5,desc:'Sơ mi thanh lịch.'},
+{id:'g-trousers',name:'Quần dài pastel',icon:'👖',type:'trousers',color:'#c4b5fd',price:45,rank:6,desc:'Quần dài thoải mái.'},
+{id:'g-cardigan',name:'Áo khoác cardigan',icon:'🧥',type:'vest',color:'#f9a8d4',price:58,rank:7,desc:'Cardigan dịu dàng.'},
+{id:'g-jacket',name:'Áo khoác công chúa',icon:'🧥',type:'vest',color:'#be185d',price:68,rank:8,desc:'Áo khoác nổi bật.'},
 {id:'g-shoes',name:'Giày công chúa',icon:'👠',type:'boots',slot:'accessory',price:72,rank:9,desc:'Đôi giày lấp lánh.'},
 {id:'g-necklace',name:'Dây chuyền ngọc trai',icon:'📿',type:'necklace',slot:'accessory',price:80,rank:10,desc:'Trang sức tinh tế.'},
 {id:'g-glasses',name:'Kính thời trang',icon:'👓',type:'glasses',slot:'accessory',price:88,rank:11,desc:'Kính xinh xắn.'},
+{id:'g-cape',name:'Áo choàng hồng hoàng gia',icon:'🧥',type:'cape',color:'#db2777',price:105,rank:12,desc:'Áo choàng của nàng công chúa.'},
 {id:'g-brooch',name:'Trâm cài pha lê',icon:'💎',type:'medal',slot:'accessory',price:115,rank:13,desc:'Trâm cài lấp lánh.'},
 {id:'g-tiara-ruby',name:'Vương miện hồng ngọc',icon:'👑',type:'crown',slot:'accessory',price:130,rank:14,desc:'Vương miện quý hiếm.'},
-{id:'g-tiara-king',name:'Vương miện Đại Công chúa',icon:'👑',type:'diamond',slot:'accessory',price:220,rank:19,desc:'Vương miện tối thượng.'}
+{id:'g-royal-blue',name:'Váy công chúa sapphire',icon:'👗',type:'royalDress',color:'#2563eb',price:160,rank:15,desc:'Bộ váy cao cấp.'},
+{id:'g-royal-white',name:'Váy dạ hội trắng ánh vàng',icon:'👗',type:'royalDress',color:'#fef3c7',price:190,rank:17,desc:'Váy dạ hội trang trọng bậc nhất.'},
+{id:'g-tiara-king',name:'Vương miện Đại Công chúa',icon:'👑',type:'diamond',slot:'accessory',price:220,rank:19,desc:'Vương miện tối thượng.'},
+{id:'g-celestial',name:'Váy thiên giới',icon:'✨',type:'starDress',color:'#fbbf24',price:260,rank:21,desc:'Trang phục cao cấp nhất.'}
 ] };
 // Bộ trang phục Hoàng tử được sắp theo hành trình thăng cấp: đồ mặc hằng ngày,
 // quân phục từng cấp bậc, rồi ba áo choàng hoàng gia tối thượng.
@@ -141,8 +133,7 @@ const catalogs={prince:[
   ['p-cape-gold','Áo choàng Hoàng tử vàng kim',320,19,'Áo choàng vàng kim lộng lẫy, đẳng cấp hoàng gia.'],
   ['p-cape-red','Áo choàng Hoàng tử đỏ ruby',350,21,'Áo choàng đỏ ruby viền vàng và cổ lông hoàng gia.']
  ].map(([id,name,price,rank,desc],spriteIndex)=>({id,name,icon:spriteIndex>=17?'🧥':spriteIndex>=5?'🎖️':'👔',type:spriteIndex>=17?'cape':'royal',color:['#bfdbfe','#38bdf8','#f8fafc','#1e293b','#1e3a8a','#1e3a8a','#173b82','#173b82','#173b82','#173b82','#173b82','#173b82','#173b82','#173b82','#173b82','#173b82','#173b82','#1d4ed8','#eab308','#dc2626'][spriteIndex],price,rank,desc,spriteIndex,spriteSource:'progress'}));
- const legacyItems=old.filter(x=>!outfits.some(o=>o.id===x.id)&&!accessories.some(a=>a.id===x.id)&&!['p-dragon','p-royal-blue','p-royal-white','p-star','p-celestial','p-royal'].includes(x.id));
- catalogs.prince=[...outfits,...accessories.filter(x=>!outfits.some(o=>o.id===x.id)),...legacyItems];
+ catalogs.prince=[...outfits,...accessories.filter(x=>!outfits.some(o=>o.id===x.id))];
 })();;
 let activeTab='shop';
 let tryOnItemId=null;
@@ -199,38 +190,13 @@ function avatarSvg(item,extraItems=[]){
  return `<div class="character-art" role="img" aria-label="${princess?'Công chúa':'Hoàng tử'} mặc ${label}" style="--sprite-x:${posX}%;--sprite-y:${posY}%;--sprite-cols:${cols};--sprite-rows:4;--sprite-width:${cols*100}%;background-image:url(${spriteData})">${chips}</div>`;
 }
 
-
-function itemIllustration(item,index=0){
- const color=item?.color||'#c4b5fd',princess=roleKey()==='princess';
- const acc=item?.slot==='accessory';
- if(acc){
-   const symbol=item?.icon||'✨';
-   return `<svg viewBox="0 0 120 150" role="img" aria-label="${String(item?.name||'Phụ kiện').replace(/[&<>"']/g,'')}"><defs><radialGradient id="accg${index}" cx="35%" cy="25%"><stop stop-color="#fff"/><stop offset="1" stop-color="${color}"/></radialGradient></defs><circle cx="60" cy="70" r="42" fill="url(#accg${index})" stroke="#d6a84c" stroke-width="3"/><text x="60" y="91" text-anchor="middle" font-size="55">${symbol}</text><path d="M18 25l5 10 10 5-10 5-5 10-5-10-10-5 10-5zM100 15l4 8 8 4-8 4-4 8-4-8-8-4 8-4z" fill="#fbbf24"/></svg>`;
- }
- const pattern=index%5, isCape=item?.type==='cape', isSkirt=['skirt','dress','royalDress','starDress'].includes(item?.type);
- const detail=['#fff7d6','#fef3c7','#dbeafe','#fce7f3','#ede9fe'][pattern];
- const stars=Array.from({length:pattern+2},(_,i)=>`<path d="M${35+i*12} 93 l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="${detail}"/>`).join('');
- const garment=princess
-  ? (isSkirt
-    ? `<path d="M42 40 Q60 48 78 40 L105 125 Q60 145 15 125 Z" fill="${color}" stroke="#8b5cf6" stroke-width="2"/><path d="M33 79 Q60 92 87 79 L96 111 Q60 128 24 111 Z" fill="${detail}" opacity=".72"/><path d="M22 119 Q60 137 98 119" fill="none" stroke="#fff" stroke-width="4"/><path d="M45 42 Q60 58 75 42 L83 82 Q60 92 37 82 Z" fill="${color}" stroke="#8b5cf6" stroke-width="2"/><path d="M48 48 L60 65 72 48" fill="none" stroke="${detail}" stroke-width="4"/>`
-    : `<path d="M43 42 L77 42 91 119 Q60 133 29 119 Z" fill="${color}" stroke="#8b5cf6" stroke-width="2"/><path d="M29 89 Q60 104 91 89 L105 128 Q60 146 15 128 Z" fill="${detail}" stroke="${color}" stroke-width="2"/><path d="M43 43 Q60 58 77 43 L82 79 Q60 91 38 79 Z" fill="${color}" stroke="#8b5cf6" stroke-width="2"/><path d="M47 47 L60 63 73 47" fill="none" stroke="${detail}" stroke-width="4"/>`)
-  : `<path d="M43 42 L77 42 91 119 Q60 130 29 119 Z" fill="${color}" stroke="#334155" stroke-width="2"/><path d="M43 43 L27 54 17 91 34 96 45 66 M77 43 L93 54 103 91 86 96 75 66" fill="${color}" stroke="#334155" stroke-width="2"/><path d="M48 45 L60 67 72 45" fill="none" stroke="${detail}" stroke-width="5"/><path d="M60 66 L60 119" stroke="${detail}" stroke-width="3"/>`;
- const cape=isCape?`<path d="M38 44 Q60 55 82 44 L111 132 Q60 150 9 132 Z" fill="${color}" opacity=".48" stroke="#d6a84c" stroke-width="2"/>`:'';
- const extra=item?.type==='starDress'||item?.id==='g-celestial'?`<path d="M60 4l5 13 14 1-11 9 4 14-12-8-12 8 4-14-11-9 14-1z" fill="#fbbf24" stroke="#fff" stroke-width="2"/>`:'';
- return `<svg viewBox="0 0 120 155" role="img" aria-label="${String(item?.name||'Trang phục').replace(/[&<>"']/g,'')}"><defs><linearGradient id="cloth${index}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".5"/><stop offset=".5" stop-color="${color}"/><stop offset="1" stop-color="#312e81" stop-opacity=".25"/></linearGradient></defs><circle cx="60" cy="23" r="13" fill="#f5c7a5" stroke="#b77955"/><path d="M47 22 Q48 2 65 8 Q78 11 73 27 Q66 16 47 22" fill="#5b3a29"/>${cape}${garment.replaceAll(color,`url(#cloth${index})`)}${stars}${extra}<path d="M40 132h40" stroke="#d6a84c" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="88" r="4" fill="#fbbf24"/></svg>`;
-}
-
 function notify(msg){document.getElementById('character-notice').textContent=msg}
-function returnToCastle(){
- localStorage.setItem('fairyChildName',childName);
- localStorage.setItem('fairyActiveRole',activeFairyRole);
- window.location.href='./index.html#home';
-}
+function returnToCastle(){window.location.href='./index.html#home'}
 /* Nút về lâu đài dùng liên kết HTML trực tiếp để không phụ thuộc JavaScript. */
 function showCharacterTab(tab){activeTab=tab;document.getElementById('character-wardrobe-panel').hidden=tab!=='wardrobe';document.getElementById('character-shop-panel').hidden=tab!=='shop';document.getElementById('character-tab-wardrobe').classList.toggle('active',tab==='wardrobe');document.getElementById('character-tab-shop').classList.toggle('active',tab==='shop');render()}
-function render(){const p=profile();if(!p)return;const rk=rankIndex(p);update(q=>{q.characterRankUnlocked=Math.max(Number(q.characterRankUnlocked)||0,rk);wardrobe(q)});const d=wardrobe(p),k=roleKey(),items=catalogs[k],equipped=items.find(x=>x.id===d.equipped)||null,previewItem=items.find(x=>x.id===tryOnItemId)||equipped,extras=d.accessories.map(id=>items.find(x=>x.id===id)).filter(Boolean);document.getElementById('character-role-label').textContent=roleName()+' của bé';document.getElementById('character-shop-role').textContent=roleName();document.getElementById('character-tab-shop').textContent='🛍️ Cửa hàng · '+items.length+' món';document.getElementById('character-avatar').innerHTML=avatarSvg(previewItem,extras);document.getElementById('character-outfit').textContent=(tryOnItemId&&previewItem?'Đang mặc thử: '+previewItem.name:equipped?'Đang mặc: '+equipped.name:'Chưa có trang phục')+(extras.length?' · Phụ kiện: '+extras.map(x=>x.name).join(', '):'');document.getElementById('character-child-name').textContent='Bé '+childName;document.getElementById('character-stars').textContent=String(Number(p.stars)||0);document.getElementById('character-rank').textContent=levels[rk];const wg=document.getElementById('character-wardrobe-grid');wg.innerHTML='';if(!d.owned.length){const empty=document.createElement('div');empty.className='character-empty-wardrobe';empty.innerHTML='🎒 Tủ đồ đang trống.<br>Bé hãy vào Cửa hàng để mua trang phục đầu tiên nhé!';wg.appendChild(empty)}items.filter(x=>d.owned.includes(x.id)).forEach(item=>{const isAcc=item.slot==='accessory',isOn=isAcc?d.accessories.includes(item.id):d.equipped===item.id,c=document.createElement('div');c.className='character-item';c.innerHTML='<div class="item-preview">'+itemIllustration(item,items.indexOf(item))+'</div><strong>'+item.name+'</strong><small>Đã sở hữu · '+(isAcc?'Phụ kiện':'Trang phục')+'</small><button type="button" '+(isOn?'disabled':'')+'>'+(isOn?'✓ Đang sử dụng':isAcc?'✨ Đeo phụ kiện':'👕 Mặc ngay')+'</button>';c.querySelector('button').addEventListener('click',()=>{update(q=>{const z=wardrobe(q);if(isAcc){if(!z.accessories.includes(item.id))z.accessories.push(item.id)}else z.equipped=item.id});notify('Bé đã thay đổi '+item.name+' thành công!');render()});wg.appendChild(c)});const sg=document.getElementById('character-shop-grid');sg.innerHTML='';items.forEach(item=>{const unlocked=rk>=item.rank,has=d.owned.includes(item.id),c=document.createElement('div');c.className='character-item';c.innerHTML='<div class="item-preview">'+itemIllustration(item,items.indexOf(item))+'</div><strong>'+item.name+'</strong><small>'+item.desc+'<br>🔓 Mở từ: '+levels[item.rank]+'<br>⭐ Giá: '+item.price+' sao</small><div class="character-shop-actions"><button type="button" class="try-on '+(tryOnItemId===item.id?'active':'')+'">'+(tryOnItemId===item.id?'✓ Đang thử':'👀 Mặc thử')+'</button><button type="button" '+(!unlocked||has?'disabled':'')+'>'+(has?'✓ Đã mua':!unlocked?'🔒 Chưa đủ cấp':'Mua · '+item.price+' ⭐')+'</button></div>';c.querySelector('.try-on').addEventListener('click',()=>{tryOnItemId=tryOnItemId===item.id?null:item.id;render()});c.querySelector('.character-shop-actions button:last-child').addEventListener('click',()=>buy(item));sg.appendChild(c)})}
+function render(){const p=profile();if(!p)return;const rk=rankIndex(p);update(q=>{q.characterRankUnlocked=Math.max(Number(q.characterRankUnlocked)||0,rk);wardrobe(q)});const d=wardrobe(p),k=roleKey(),items=catalogs[k],equipped=items.find(x=>x.id===d.equipped)||null,previewItem=items.find(x=>x.id===tryOnItemId)||equipped,extras=d.accessories.map(id=>items.find(x=>x.id===id)).filter(Boolean);document.getElementById('character-role-label').textContent=roleName()+' của bé';document.getElementById('character-shop-role').textContent=roleName();document.getElementById('character-tab-shop').textContent='🛍️ Cửa hàng · '+items.length+' món';document.getElementById('character-avatar').innerHTML=avatarSvg(previewItem,extras);document.getElementById('character-outfit').textContent=(tryOnItemId&&previewItem?'Đang mặc thử: '+previewItem.name:equipped?'Đang mặc: '+equipped.name:'Chưa có trang phục')+(extras.length?' · Phụ kiện: '+extras.map(x=>x.name).join(', '):'');document.getElementById('character-child-name').textContent='Bé '+childName;document.getElementById('character-stars').textContent=String(Number(p.stars)||0);document.getElementById('character-rank').textContent=levels[rk];const wg=document.getElementById('character-wardrobe-grid');wg.innerHTML='';if(!d.owned.length){const empty=document.createElement('div');empty.className='character-empty-wardrobe';empty.innerHTML='🎒 Tủ đồ đang trống.<br>Bé hãy vào Cửa hàng để mua trang phục đầu tiên nhé!';wg.appendChild(empty)}items.filter(x=>d.owned.includes(x.id)).forEach(item=>{const isAcc=item.slot==='accessory',isOn=isAcc?d.accessories.includes(item.id):d.equipped===item.id,c=document.createElement('div');c.className='character-item';c.innerHTML='<div class="item-preview">'+avatarSvg(item,[])+'</div><strong>'+item.name+'</strong><small>Đã sở hữu · '+(isAcc?'Phụ kiện':'Trang phục')+'</small><button type="button" '+(isOn?'disabled':'')+'>'+(isOn?'✓ Đang sử dụng':isAcc?'✨ Đeo phụ kiện':'👕 Mặc ngay')+'</button>';c.querySelector('button').addEventListener('click',()=>{update(q=>{const z=wardrobe(q);if(isAcc){if(!z.accessories.includes(item.id))z.accessories.push(item.id)}else z.equipped=item.id});notify('Bé đã thay đổi '+item.name+' thành công!');render()});wg.appendChild(c)});const sg=document.getElementById('character-shop-grid');sg.innerHTML='';items.forEach(item=>{const unlocked=rk>=item.rank,has=d.owned.includes(item.id),c=document.createElement('div');c.className='character-item';c.innerHTML='<div class="item-preview">'+avatarSvg(item,[])+'</div><strong>'+item.name+'</strong><small>'+item.desc+'<br>🔓 Mở từ: '+levels[item.rank]+'<br>⭐ Giá: '+item.price+' sao</small><div class="character-shop-actions"><button type="button" class="try-on '+(tryOnItemId===item.id?'active':'')+'">'+(tryOnItemId===item.id?'✓ Đang thử':'👀 Mặc thử')+'</button><button type="button" '+(!unlocked||has?'disabled':'')+'>'+(has?'✓ Đã mua':!unlocked?'🔒 Chưa đủ cấp':'Mua · '+item.price+' ⭐')+'</button></div>';c.querySelector('.try-on').addEventListener('click',()=>{tryOnItemId=tryOnItemId===item.id?null:item.id;render()});c.querySelector('.character-shop-actions button:last-child').addEventListener('click',()=>buy(item));sg.appendChild(c)})}
 function buy(item){const p=profile();if(!p)return;const rk=rankIndex(p),d=wardrobe(p);if(rk<item.rank){notify('Bé cần đạt cấp '+levels[item.rank]+' để mở khóa vật phẩm này nhé!');return}if(d.owned.includes(item.id)){notify('Bé đã sở hữu vật phẩm này rồi.');return}const stars=Number(p.stars)||0;if(stars<item.price){notify('Bé chưa đủ sao. Cần thêm '+(item.price-stars)+' ⭐ nữa nhé!');return}update(q=>{q.characterRankUnlocked=Math.max(Number(q.characterRankUnlocked)||0,rk);q.stars=Math.max(0,(Number(q.stars)||0)-item.price);const z=wardrobe(q);z.owned.push(item.id);if(item.slot==='accessory'){if(!z.accessories.includes(item.id))z.accessories.push(item.id)}else z.equipped=item.id});tryOnItemId=null;notify('🎉 Mua thành công '+item.name+'! Vật phẩm đã được thêm vào tủ đồ và mặc cho nhân vật.');render()}
-(function init(){if(!childName||!activeFairyRole||!profile()){document.getElementById('character-content').innerHTML='<div class="character-empty"><h2>Chưa tìm thấy hồ sơ bé</h2><p>Bố mẹ hãy quay về lâu đài, chọn hồ sơ bé rồi mở lại Phòng riêng nhé.</p><a class="character-action" href="./index.html#home" onclick="returnToCastle();return false">🏰 Về lâu đài</a></div>';return}render()})();
+(function init(){if(!childName||!activeFairyRole||!profile()){document.getElementById('character-content').innerHTML='<div class="character-empty"><h2>Chưa tìm thấy hồ sơ bé</h2><p>Bố mẹ hãy quay về lâu đài, chọn hồ sơ bé rồi mở lại Phòng riêng nhé.</p><a class="character-action" href="./index.html#home">🏰 Về lâu đài</a></div>';return}render()})();
 </script>
 </body>
 </html>
