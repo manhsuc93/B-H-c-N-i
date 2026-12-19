@@ -106,34 +106,70 @@ const catalogs={prince:[
 {id:'g-tiara-king',name:'Vương miện Đại Công chúa',icon:'👑',type:'diamond',slot:'accessory',price:220,rank:19,desc:'Vương miện tối thượng.'},
 {id:'g-celestial',name:'Váy thiên giới',icon:'✨',type:'starDress',color:'#fbbf24',price:260,rank:21,desc:'Trang phục cao cấp nhất.'}
 ] };
-// Bộ trang phục Hoàng tử được sắp theo hành trình thăng cấp: đồ mặc hằng ngày,
-// quân phục từng cấp bậc, rồi ba áo choàng hoàng gia tối thượng.
-(function buildPrinceProgression(){
- const old=catalogs.prince;
- const accessories=old.filter(x=>x.slot==='accessory');
- const outfits=[
-  ['p-inner','Bộ đồ mặc trong',5,0,'Trang phục mặc trong kín đáo, lịch sự.'],
-  ['p-tee-blue','Áo thun năng động',12,1,'Áo thun trẻ trung, thoải mái.'],
-  ['p-shirt-white','Áo sơ mi thanh lịch',20,2,'Sơ mi trắng cổ bẻ, gọn gàng.'],
-  ['p-blazer','Bộ comple lịch lãm',35,3,'Comple tối màu, áo khoác và cà vạt.'],
-  ['p-vest','Áo vest quý tộc',50,4,'Vest hoàng gia có ve áo và huy hiệu.'],
-  ['p-rank-thieu-uy','Quân phục Thiếu úy',65,5,'Quân phục sĩ quan với cầu vai vàng đầu tiên.'],
-  ['p-rank-trung-uy','Quân phục Trung úy',80,6,'Quân phục xanh navy với phù hiệu cấp bậc.'],
-  ['p-rank-thuong-uy','Quân phục Thượng úy',95,7,'Quân phục nghi lễ với cầu vai và đường viền vàng.'],
-  ['p-rank-dai-uy','Lễ phục Đại úy',115,8,'Lễ phục sĩ quan có dải băng danh dự.'],
-  ['p-rank-thieu-ta','Lễ phục Thiếu tá',135,9,'Quân phục cấp tá với huy chương nổi bật.'],
-  ['p-rank-trung-ta','Lễ phục Trung tá',155,10,'Lễ phục xanh đậm, cầu vai vàng và phù hiệu.'],
-  ['p-rank-thuong-ta','Lễ phục Thượng tá',175,11,'Lễ phục thượng tá thêu chỉ vàng sang trọng.'],
-  ['p-rank-dai-ta','Lễ phục Đại tá',195,12,'Lễ phục đại tá với nhiều huân chương.'],
-  ['p-rank-thieu-tuong','Lễ phục Thiếu tướng',215,13,'Lễ phục tướng lĩnh cùng áo choàng danh dự.'],
-  ['p-rank-trung-tuong','Lễ phục Trung tướng',235,14,'Lễ phục cấp tướng xanh sapphire và dải huân chương.'],
-  ['p-general-thuong','Lễ phục Thượng tướng',255,15,'Lễ phục thượng tướng với áo choàng đỏ viền vàng.'],
-  ['p-general-dai','Lễ phục Đại tướng',275,16,'Lễ phục đại tướng uy nghi, thêu vàng và huân chương.'],
-  ['p-cape','Áo choàng Hoàng tử xanh sapphire',290,17,'Áo choàng xanh sapphire thêu chỉ vàng hoàng gia.'],
-  ['p-cape-gold','Áo choàng Hoàng tử vàng kim',320,19,'Áo choàng vàng kim lộng lẫy, đẳng cấp hoàng gia.'],
-  ['p-cape-red','Áo choàng Hoàng tử đỏ ruby',350,21,'Áo choàng đỏ ruby viền vàng và cổ lông hoàng gia.']
- ].map(([id,name,price,rank,desc],spriteIndex)=>({id,name,icon:spriteIndex>=17?'🧥':spriteIndex>=5?'🎖️':'👔',type:spriteIndex>=17?'cape':'royal',color:['#bfdbfe','#38bdf8','#f8fafc','#1e293b','#1e3a8a','#1e3a8a','#173b82','#173b82','#173b82','#173b82','#173b82','#173b82','#173b82','#173b82','#173b82','#173b82','#173b82','#1d4ed8','#eab308','#dc2626'][spriteIndex],price,rank,desc,spriteIndex,spriteSource:'progress'}));
- catalogs.prince=[...outfits,...accessories.filter(x=>!outfits.some(o=>o.id===x.id))];
+// Hoàn thiện cửa hàng cho Hoàng tử và Công chúa theo từng cấp hàm (Học viên 1 -> Đại tướng)
+// và các áo choàng hoàng gia cao cấp nhất. Giá mỗi vật phẩm tăng dần, cách nhau 1000 sao.
+(function buildRoyalProgression(){
+ const princeAccessories=catalogs.prince.filter(x=>x.slot==='accessory');
+ const princeOutfits=[
+  ['p-inner','Bộ đồ Học viên 1',0,'Trang phục mặc trong kín đáo cho Học viên 1.','underwear','#bfdbfe','👕',0],
+  ['p-tee-blue','Áo thun Học viên 2',1,'Áo thun xanh năng động cho Học viên 2.','shirt','#38bdf8','👕',1],
+  ['p-tee-red','Áo thun Học viên 3',2,'Áo thun đỏ nhiệt huyết cho Học viên 3.','shirt','#ef4444','👕',1],
+  ['p-shorts','Bộ năng động Học viên 4',3,'Trang phục gọn gàng cho Học viên 4.','shorts','#2563eb','🩳',1],
+  ['p-shirt-white','Sơ mi trắng Học viên 5',4,'Sơ mi trắng cổ bẻ thanh lịch cho Học viên 5.','shirt','#f8fafc','👔',2],
+  ['p-shirt-blue','Sơ mi xanh Binh nhì',5,'Sơ mi xanh hoàng gia cho cấp Binh nhì.','shirt','#60a5fa','👔',2],
+  ['p-trousers','Lễ phục Binh nhất',6,'Trang phục chỉn chu cho cấp Binh nhất.','royal','#334155','👔',3],
+  ['p-blazer','Comple Hạ sĩ',7,'Comple tối màu, áo khoác và cà vạt cho Hạ sĩ.','royal','#1e293b','🤵',3],
+  ['p-vest','Vest quý tộc Trung sĩ',8,'Vest hoàng gia có ve áo và huy hiệu cho Trung sĩ.','vest','#7c3aed','🦺',4],
+  ['p-vest-navy','Vest Thượng sĩ',9,'Vest xanh navy lịch lãm cho cấp Thượng sĩ.','vest','#1e3a8a','🤵',4],
+  ['p-rank-thieu-uy','Quân phục Thiếu úy',10,'Quân phục sĩ quan với cầu vai vàng đầu tiên.','royal','#1e3a8a','🎖️',5],
+  ['p-rank-trung-uy','Quân phục Trung úy',11,'Quân phục xanh navy với phù hiệu cấp bậc.','royal','#173b82','🎖️',6],
+  ['p-rank-thuong-uy','Quân phục Thượng úy',12,'Quân phục nghi lễ với cầu vai và đường viền vàng.','royal','#173b82','🎖️',7],
+  ['p-rank-dai-uy','Lễ phục Đại úy',13,'Lễ phục sĩ quan có dải băng danh dự.','royal','#173b82','🎖️',8],
+  ['p-rank-thieu-ta','Lễ phục Thiếu tá',14,'Quân phục cấp tá với huy chương nổi bật.','royal','#173b82','🎖️',9],
+  ['p-rank-trung-ta','Lễ phục Trung tá',15,'Lễ phục xanh đậm, cầu vai vàng và phù hiệu.','royal','#173b82','🎖️',10],
+  ['p-rank-thuong-ta','Lễ phục Thượng tá',16,'Lễ phục thượng tá thêu chỉ vàng sang trọng.','royal','#173b82','🎖️',11],
+  ['p-rank-dai-ta','Lễ phục Đại tá',17,'Lễ phục đại tá với nhiều huân chương.','royal','#173b82','🎖️',12],
+  ['p-rank-thieu-tuong','Lễ phục Thiếu tướng',18,'Lễ phục tướng lĩnh cùng áo choàng danh dự.','royal','#173b82','🎖️',13],
+  ['p-rank-trung-tuong','Lễ phục Trung tướng',19,'Lễ phục cấp tướng xanh sapphire và dải huân chương.','royal','#173b82','🎖️',14],
+  ['p-general-thuong','Lễ phục Thượng tướng',20,'Lễ phục thượng tướng với áo choàng đỏ viền vàng.','royal','#173b82','🎖️',15],
+  ['p-general-dai','Lễ phục Đại tướng',21,'Lễ phục đại tướng uy nghi, thêu vàng và huân chương.','royal','#173b82','🎖️',16],
+  ['p-cape','Áo choàng Hoàng tử xanh sapphire',21,'Áo choàng xanh sapphire thêu chỉ vàng hoàng gia.','cape','#1d4ed8','🧥',17],
+  ['p-cape-gold','Áo choàng Hoàng tử vàng kim',21,'Áo choàng vàng kim lộng lẫy, đẳng cấp hoàng gia.','cape','#eab308','🧥',18],
+  ['p-cape-red','Áo choàng Hoàng tử đỏ ruby (Cao cấp nhất)',21,'Áo choàng đỏ ruby viền vàng và cổ lông hoàng gia tối thượng.','cape','#dc2626','👑',19]
+ ].map(([id,name,rank,desc,type,color,icon,spriteIndex])=>({id,name,icon,type,color,price:0,rank,desc,spriteIndex,spriteSource:'progress'}));
+ catalogs.prince=[...princeOutfits,...princeAccessories.filter(x=>!princeOutfits.some(o=>o.id===x.id))]
+  .map((item,idx)=>({...item,price:(idx+1)*1000}));
+
+ const princessAccessories=catalogs.princess.filter(x=>x.slot==='accessory');
+ const princessOutfits=[
+  ['g-inner','Bộ đồ Học viên 1',0,'Trang phục mặc trong kín đáo cho Học viên 1.','underwear','#fbcfe8','👚'],
+  ['g-tee-pink','Áo thun hồng Học viên 2',1,'Áo thun hồng mềm mại cho Học viên 2.','shirt','#f9a8d4','👚'],
+  ['g-tee-lilac','Áo thun tím Học viên 3',2,'Sắc tím pastel dịu dàng cho Học viên 3.','shirt','#c4b5fd','👚'],
+  ['g-skirt','Chân váy xếp ly Học viên 4',3,'Chân váy xếp ly đáng yêu cho Học viên 4.','skirt','#fb7185','👗'],
+  ['g-shirt-white','Sơ mi trắng Học viên 5',4,'Áo sơ mi trắng tinh khôi cho Học viên 5.','shirt','#f8fafc','👔'],
+  ['g-shirt-lilac','Sơ mi tím Binh nhì',5,'Sơ mi tím hoàng gia cho cấp Binh nhì.','shirt','#a78bfa','👔'],
+  ['g-trousers','Bộ thanh lịch Binh nhất',6,'Trang phục gọn gàng, thoải mái cho Binh nhất.','trousers','#c4b5fd','👖'],
+  ['g-cardigan','Áo khoác cardigan Hạ sĩ',7,'Cardigan dịu dàng cho cấp Hạ sĩ.','vest','#f9a8d4','🧥'],
+  ['g-jacket','Áo khoác công chúa Trung sĩ',8,'Áo khoác nổi bật cho cấp Trung sĩ.','vest','#be185d','🧥'],
+  ['g-dress','Váy công chúa Thượng sĩ',9,'Chiếc váy công chúa xinh xắn cho Thượng sĩ.','dress','#ec4899','👗'],
+  ['g-rank-thieu-uy','Lễ phục Thiếu úy',10,'Lễ phục công chúa Thiếu úy với dải ruy băng vàng.','royalDress','#ec4899','🎖️'],
+  ['g-rank-trung-uy','Lễ phục Trung úy',11,'Lễ phục Trung úy đính huy hiệu lấp lánh.','royalDress','#db2777','🎖️'],
+  ['g-rank-thuong-uy','Lễ phục Thượng úy',12,'Lễ phục nghi lễ Thượng úy thêu chỉ vàng.','royalDress','#be185d','🎖️'],
+  ['g-rank-dai-uy','Lễ phục Đại úy',13,'Lễ phục Đại úy với dải băng danh dự.','royalDress','#a855f7','🎖️'],
+  ['g-rank-thieu-ta','Lễ phục Thiếu tá',14,'Lễ phục cấp tá với huy chương nổi bật.','royalDress','#9333ea','🎖️'],
+  ['g-rank-trung-ta','Lễ phục Trung tá',15,'Lễ phục Trung tá sang trọng, quý phái.','royalDress','#7c3aed','🎖️'],
+  ['g-rank-thuong-ta','Lễ phục Thượng tá',16,'Lễ phục Thượng tá thêu hoa vàng rực rỡ.','royalDress','#6d28d9','🎖️'],
+  ['g-rank-dai-ta','Lễ phục Đại tá',17,'Lễ phục Đại tá với nhiều huân chương danh giá.','royalDress','#5b21b6','🎖️'],
+  ['g-rank-thieu-tuong','Lễ phục Thiếu tướng',18,'Lễ phục Thiếu tướng lộng lẫy cùng áo choàng nhẹ.','royalDress','#4338ca','🎖️'],
+  ['g-rank-trung-tuong','Lễ phục Trung tướng',19,'Lễ phục Trung tướng xanh sapphire quý tộc.','royalDress','#2563eb','🎖️'],
+  ['g-general-thuong','Lễ phục Thượng tướng',20,'Lễ phục Thượng tướng với áo choàng đỏ viền vàng.','royalDress','#1d4ed8','🎖️'],
+  ['g-general-dai','Lễ phục Đại tướng',21,'Lễ phục Đại tướng uy nghi, tỏa sáng như ngàn vì sao.','starDress','#0ea5e9','🎖️'],
+  ['g-cape-sapphire','Áo choàng Công chúa xanh sapphire',21,'Áo choàng xanh sapphire thêu chỉ vàng hoàng gia.','cape','#1d4ed8','🧥'],
+  ['g-cape-gold','Áo choàng Công chúa vàng kim',21,'Áo choàng vàng kim lộng lẫy, đẳng cấp hoàng gia.','cape','#eab308','🧥'],
+  ['g-cape-royal','Áo choàng Công chúa đỏ ruby (Cao cấp nhất)',21,'Áo choàng đỏ ruby viền vàng và cổ lông hoàng gia tối thượng.','cape','#dc2626','👑']
+ ].map(([id,name,rank,desc,type,color,icon])=>({id,name,icon,type,color,price:0,rank,desc}));
+ catalogs.princess=[...princessOutfits,...princessAccessories.filter(x=>!princessOutfits.some(o=>o.id===x.id))]
+  .map((item,idx)=>({...item,price:(idx+1)*1000}));
 })();;
 let activeTab='shop';
 let tryOnItemId=null;
