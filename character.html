@@ -191,6 +191,40 @@ function rankIndex(p){return Math.min(levels.length-1,Math.max(Math.floor(Math.m
 function wardrobe(p){p.characterWardrobe=p.characterWardrobe&&typeof p.characterWardrobe==='object'?p.characterWardrobe:{};const k=roleKey();p.characterWardrobe[k]=p.characterWardrobe[k]||{owned:[],equipped:null,accessories:[]};const d=p.characterWardrobe[k];if(!Array.isArray(d.owned))d.owned=[];if(!Array.isArray(d.accessories))d.accessories=[];if(k==='princess')d.accessories=[];const legacyMap={ 'p-dragon':'p-rank-thieu-ta','p-royal-blue':'p-rank-trung-ta','p-royal-white':'p-rank-thuong-ta','p-star':'p-rank-dai-ta','p-celestial':'p-rank-thieu-tuong','p-royal':'p-rank-trung-tuong' };if(k==='prince'){d.owned=d.owned.map(id=>legacyMap[id]||id);if(legacyMap[d.equipped])d.equipped=legacyMap[d.equipped];d.owned=[...new Set(d.owned)];}if(d.equipped&&!d.owned.includes(d.equipped))d.equipped=null;d.accessories=d.accessories.filter(id=>d.owned.includes(id));const previousEquipped=catalogs[k].find(x=>x.id===d.equipped);if(previousEquipped&&previousEquipped.slot==='accessory'){if(!d.accessories.includes(previousEquipped.id))d.accessories.push(previousEquipped.id);d.equipped=null;}return d}
 function avatarSvg(item,extraItems=[]){
  const princess=roleKey()==='princess';
+ const type=item?.type||'royal';
+ let col=0,row=0;
+ if(princess){
+   row=2; col=0;
+   if(type==='skirt'||type==='dress') col=0;
+   if(type==='royalDress') col=(item?.color==='#2563eb'?3:(item?.color==='#fef3c7'?3:2));
+   if(type==='starDress') {row=3;col=3;}
+   if(type==='cape') {row=2;col=(item?.color==='#2563eb'?3:2);}
+   if(type==='crown'||type==='diamond'||type==='wings'||type==='necklace'||type==='glasses'||type==='wand'||type==='unicorn'||type==='boots') {row=2;col=0;}
+   if(item?.color==='#a7f3d0'||item?.color==='#047857') {row=3;col=0;}
+   if(item?.color==='#8b5cf6'||item?.color==='#c4b5fd') {row=2;col=1;}
+   if(item?.color==='#2563eb'||item?.color==='#60a5fa') {row=2;col=3;}
+   if(item?.color==='#fbbf24'||item?.color==='#fef3c7') {row=3;col=3;}
+   if(item?.color==='#ec4899'||item?.color==='#f472b6') {row=2;col=0;}
+   if(item?.color==='#be185d'||item?.color==='#db2777') {row=3;col=1;}
+ }else{
+   row=0;col=0;
+   if(type==='cape') col=(item?.color==='#2563eb'?1:0);
+   if(type==='royal'||type==='vest') {row=0;col=(item?.color==='#1d4ed8'?3:(item?.color==='#f1f5f9'?2:2));}
+   if(type==='dragon'||type==='armor') {row=1;col=(item?.color==='#4338ca'?2:0);}
+   if(type==='shirt'||type==='underwear'||type==='shorts'||type==='trousers'||type==='boots') {row=1;col=(item?.color==='#38bdf8'||item?.color==='#60a5fa'?2:3);}
+   if(type==='crown'||type==='diamond'||type==='shield'||type==='sword'||type==='glasses'||type==='necklace'||type==='medal'||type==='bowtie') {row=0;col=0;}
+   if(item?.color==='#1e3a8a'||item?.color==='#1d4ed8') {row=0;col=3;}
+   if(item?.color==='#2563eb') {row=0;col=1;}
+   if(item?.color==='#dc2626') {row=1;col=0;}
+   if(item?.color==='#f1f5f9'||item?.color==='#f8fafc') {row=1;col=3;}
+   if(item?.color==='#fbbf24'||item?.color==='#eab308') {row=1;col=2;}
+ }
+ let spriteData=ROYAL_SPRITE_DATA;
+ if(!princess && Number.isInteger(item?.spriteIndex)){
+   spriteData=item.spriteSource==='old'?ROYAL_SPRITE_DATA:PRINCE_PROGRESS_SPRITE_DATA;
+   const idx=item.spriteIndex; col=idx%4; row=Math.floor(idx/4);
+ }
+ const cols=spriteData===PRINCE_PROGRESS_SPRITE_DATA?5:4; const posX=(col*100/(cols-1)).toFixed(3),posY=(row*100/3).toFixed(3);
  const label=(item?.name||roleName()).replace(/[&<>"']/g,'');
  const extras=extraItems.filter(x=>x&&['crown','diamond','shield','sword','wand','glasses','necklace','medal','wings','unicorn'].includes(x.type)).slice(0,3);
  const chips=extras.length?`<span class="character-accessory-chips">${extras.map(x=>`<i title="${x.name}">${x.icon||'✨'}</i>`).join('')}</span>`:'';
@@ -221,26 +255,15 @@ function avatarSvg(item,extraItems=[]){
    const posX=(col*100/3).toFixed(3),posY=(row*100/3).toFixed(3);
    return `<div class="character-art" role="img" aria-label="Công chúa mặc ${label}" style="--sprite-x:${posX}%;--sprite-y:${posY}%;--sprite-cols:4;--sprite-rows:4;background-image:url(${PRINCESS_SPRITE_DATA})">${chips}</div>`;
  }
- // Hoàng tử tiếp tục dùng bộ sprite hiện có, không thay đổi hình ảnh.
- let col=0,row=0;
- const type=item?.type||'royal';
- if(type==='cape') col=(item?.color==='#2563eb'?1:0);
- if(type==='royal'||type==='vest') {row=0;col=(item?.color==='#1d4ed8'?3:2);}
- if(type==='dragon'||type==='armor') {row=1;col=(item?.color==='#4338ca'?2:0);}
- if(type==='shirt'||type==='underwear'||type==='shorts'||type==='trousers'||type==='boots') {row=1;col=(item?.color==='#38bdf8'||item?.color==='#60a5fa'?2:3);}
- if(type==='crown'||type==='diamond'||type==='shield'||type==='sword'||type==='glasses'||type==='necklace'||type==='medal'||type==='bowtie') {row=0;col=0;}
- if(item?.color==='#1e3a8a'||item?.color==='#1d4ed8') {row=0;col=3;}
- if(item?.color==='#2563eb') {row=0;col=1;}
- if(item?.color==='#dc2626') {row=1;col=0;}
- if(item?.color==='#f1f5f9'||item?.color==='#f8fafc') {row=1;col=3;}
- if(item?.color==='#fbbf24'||item?.color==='#eab308') {row=1;col=2;}
- const posX=(col*100/3).toFixed(3),posY=(row*100/3).toFixed(3);
- return `<div class="character-art" role="img" aria-label="Hoàng tử mặc ${label}" style="--sprite-x:${posX}%;--sprite-y:${posY}%;--sprite-cols:4;--sprite-rows:4;background-image:url(${ROYAL_SPRITE_DATA})">${chips}</div>`;
+
+ return `<div class="character-art" role="img" aria-label="${princess?'Công chúa':'Hoàng tử'} mặc ${label}" style="--sprite-x:${posX}%;--sprite-y:${posY}%;--sprite-cols:${cols};--sprite-rows:4;--sprite-width:${cols*100}%;background-image:url(${spriteData})">${chips}</div>`;
 }
+
 function notify(msg){document.getElementById('character-notice').textContent=msg}
 function returnToCastle(){window.location.href='./index.html#home'}
 /* Nút về lâu đài dùng liên kết HTML trực tiếp để không phụ thuộc JavaScript. */
 function showCharacterTab(tab){activeTab=tab;document.getElementById('character-wardrobe-panel').hidden=tab!=='wardrobe';document.getElementById('character-shop-panel').hidden=tab!=='shop';document.getElementById('character-tab-wardrobe').classList.toggle('active',tab==='wardrobe');document.getElementById('character-tab-shop').classList.toggle('active',tab==='shop');render()}
+
 function render(){const p=profile();if(!p)return;const rk=rankIndex(p);update(q=>{q.characterRankUnlocked=Math.max(Number(q.characterRankUnlocked)||0,rk);wardrobe(q)});const d=wardrobe(p),k=roleKey(),items=catalogs[k],equipped=items.find(x=>x.id===d.equipped)||null,previewItem=items.find(x=>x.id===tryOnItemId)||equipped,extras=d.accessories.map(id=>items.find(x=>x.id===id)).filter(Boolean);document.getElementById('character-role-label').textContent=roleName()+' của bé';document.getElementById('character-shop-role').textContent=roleName();document.getElementById('character-tab-shop').textContent='🛍️ Cửa hàng · '+items.length+' món';document.getElementById('character-avatar').innerHTML=avatarSvg(previewItem,extras);document.getElementById('character-outfit').textContent=(tryOnItemId&&previewItem?'Đang mặc thử: '+previewItem.name:equipped?'Đang mặc: '+equipped.name:'Chưa có trang phục')+(extras.length?' · Phụ kiện: '+extras.map(x=>x.name).join(', '):'');document.getElementById('character-child-name').textContent='Bé '+childName;document.getElementById('character-stars').textContent=String(Number(p.stars)||0);document.getElementById('character-rank').textContent=levels[rk];const wg=document.getElementById('character-wardrobe-grid');wg.innerHTML='';if(!d.owned.length){const empty=document.createElement('div');empty.className='character-empty-wardrobe';empty.innerHTML='🎒 Tủ đồ đang trống.<br>Bé hãy vào Cửa hàng để mua trang phục đầu tiên nhé!';wg.appendChild(empty)}items.filter(x=>d.owned.includes(x.id)).forEach(item=>{const isAcc=item.slot==='accessory',isOn=isAcc?d.accessories.includes(item.id):d.equipped===item.id,c=document.createElement('div');c.className='character-item';c.innerHTML='<div class="item-preview">'+avatarSvg(item,[])+'</div><strong>'+item.name+'</strong><small>Đã sở hữu · '+(isAcc?'Phụ kiện':'Trang phục')+'</small><button type="button" '+(isOn?'disabled':'')+'>'+(isOn?'✓ Đang sử dụng':isAcc?'✨ Đeo phụ kiện':'👕 Mặc ngay')+'</button>';c.querySelector('button').addEventListener('click',()=>{update(q=>{const z=wardrobe(q);if(isAcc){if(!z.accessories.includes(item.id))z.accessories.push(item.id)}else z.equipped=item.id});notify('Bé đã thay đổi '+item.name+' thành công!');render()});wg.appendChild(c)});const sg=document.getElementById('character-shop-grid');sg.innerHTML='';items.forEach(item=>{const unlocked=rk>=item.rank,has=d.owned.includes(item.id),c=document.createElement('div');c.className='character-item';c.innerHTML='<div class="item-preview">'+avatarSvg(item,[])+'</div><strong>'+item.name+'</strong><small>'+item.desc+'<br>🔓 Mở từ: '+levels[item.rank]+'<br>⭐ Giá: '+item.price+' sao</small><div class="character-shop-actions"><button type="button" class="try-on '+(tryOnItemId===item.id?'active':'')+'">'+(tryOnItemId===item.id?'✓ Đang thử':'👀 Mặc thử')+'</button><button type="button" '+(!unlocked||has?'disabled':'')+'>'+(has?'✓ Đã mua':!unlocked?'🔒 Chưa đủ cấp':'Mua · '+item.price+' ⭐')+'</button></div>';c.querySelector('.try-on').addEventListener('click',()=>{tryOnItemId=tryOnItemId===item.id?null:item.id;render()});c.querySelector('.character-shop-actions button:last-child').addEventListener('click',()=>buy(item));sg.appendChild(c)})}
 function buy(item){const p=profile();if(!p)return;const rk=rankIndex(p),d=wardrobe(p);if(rk<item.rank){notify('Bé cần đạt cấp '+levels[item.rank]+' để mở khóa vật phẩm này nhé!');return}if(d.owned.includes(item.id)){notify('Bé đã sở hữu vật phẩm này rồi.');return}const stars=Number(p.stars)||0;if(stars<item.price){notify('Bé chưa đủ sao. Cần thêm '+(item.price-stars)+' ⭐ nữa nhé!');return}update(q=>{q.characterRankUnlocked=Math.max(Number(q.characterRankUnlocked)||0,rk);q.stars=Math.max(0,(Number(q.stars)||0)-item.price);const z=wardrobe(q);z.owned.push(item.id);if(item.slot==='accessory'){if(!z.accessories.includes(item.id))z.accessories.push(item.id)}else z.equipped=item.id});tryOnItemId=null;notify('🎉 Mua thành công '+item.name+'! Vật phẩm đã được thêm vào tủ đồ và mặc cho nhân vật.');render()}
 (function init(){if(!childName||!activeFairyRole||!profile()){document.getElementById('character-content').innerHTML='<div class="character-empty"><h2>Chưa tìm thấy hồ sơ bé</h2><p>Bố mẹ hãy quay về lâu đài, chọn hồ sơ bé rồi mở lại Phòng riêng nhé.</p><a class="character-action" href="./index.html#home">🏰 Về lâu đài</a></div>';return}render()})();
