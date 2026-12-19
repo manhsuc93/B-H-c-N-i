@@ -118,27 +118,28 @@ const catalogs={prince:[
   ['p-tee-blue','Áo thun Binh nhì',5,'Áo thun khỏe khoắn, mở khóa ở cấp Binh nhì.'],
   ['p-shirt-blue','Áo sơ mi Binh nhất',6,'Sơ mi xanh hoàng gia lịch lãm dành cho Binh nhất.'],
   ['p-blazer','Bộ comple Hạ sĩ',7,'Comple chỉnh tề với áo khoác, ve áo và cà vạt.'],
-  ['p-vest','Bộ vest cấp úy',10,'Vest sĩ quan cao cấp, cầu vai và huy hiệu ánh vàng.'],
-  ['p-rank-thieu-uy','Quân phục Thiếu úy',14,'Mẫu quân phục này mở khóa từ Thiếu tá và tiếp tục sử dụng ở cấp Trung tá.'],
-  ['p-rank-trung-uy','Quân phục Trung úy',17,'Quân phục nghi lễ nâng cấp, mở khóa ở cấp Đại tá.'],
-  ['p-rank-thuong-uy','Quân phục Thượng úy',18,'Quân phục sĩ quan viền vàng, mở khóa ở cấp Thiếu tướng.'],
-  ['p-rank-dai-uy','Quân phục Đại úy',19,'Quân phục đại lễ với dải băng danh dự, mở khóa ở cấp Trung tướng.'],
-  ['p-rank-thieu-ta','Quân phục Thiếu tá',20,'Quân phục cấp tướng thêu vàng, mở khóa ở cấp Thượng tướng.'],
-  ['p-rank-trung-ta','Quân phục Trung tá',20,'Mẫu quân phục Trung tá riêng, cũng mở khóa ở cấp Thượng tướng.'],
-  ['p-rank-thuong-ta','Quân phục Thượng tá',21,'Quân phục uy nghi với huân chương vàng, mở khóa ở cấp Đại tướng.'],
-  ['p-rank-dai-ta','Áo choàng Hoàng tử',21,'Áo choàng hoàng gia cao cấp, chuyển từ mẫu lễ phục Đại tá.'],
-  ['p-rank-trung-tuong','Áo choàng Hoàng tử quý tộc',21,'Áo choàng quý tộc với cổ áo hoàng gia và viền kim tuyến.'],
-  ['p-boots','Áo choàng Hoàng Thái tử',21,'Áo choàng Hoàng Thái tử lộng lẫy, chuyển từ vật phẩm Ủng hiệp sĩ.']
+  ['p-vest','Bộ vest cấp úy',10,'Vest sĩ quan dành cho cấp úy, mở khóa từ Thiếu úy.'],
+  ['p-rank-thieu-uy','Quân phục Thiếu tá',14,'Quân phục Thiếu tá, mở khóa đúng tại cấp Thiếu tá.'],
+  ['p-rank-trung-uy','Quân phục Trung tá',15,'Quân phục Trung tá, mở khóa đúng tại cấp Trung tá.'],
+  ['p-rank-thuong-uy','Quân phục Thượng tá',16,'Quân phục Thượng tá, mở khóa đúng tại cấp Thượng tá.'],
+  ['p-rank-dai-uy','Quân phục Đại tá',17,'Quân phục Đại tá, mở khóa đúng tại cấp Đại tá.'],
+  ['p-rank-thieu-ta','Quân phục Thiếu tướng',18,'Quân phục Thiếu tướng, mở khóa đúng tại cấp Thiếu tướng.'],
+  ['p-rank-trung-ta','Quân phục Trung tướng',19,'Quân phục Trung tướng, mở khóa đúng tại cấp Trung tướng.'],
+  ['p-rank-thuong-ta','Quân phục Thượng tướng',20,'Quân phục Thượng tướng, mở khóa đúng tại cấp Thượng tướng.'],
+  ['p-rank-dai-tuong','Quân phục Đại tướng',21,'Quân phục Đại tướng, mở khóa đúng tại cấp Đại tướng.'],
+  ['p-rank-dai-ta','Áo choàng Hoàng tử',21,'Áo choàng hoàng gia cao cấp, chỉ mở khóa ở cấp Đại tướng.'],
+  ['p-rank-trung-tuong','Áo choàng Hoàng tử quý tộc',21,'Áo choàng quý tộc với cổ áo hoàng gia và viền kim tuyến, mở khóa ở cấp Đại tướng.'],
+  ['p-boots','Áo choàng Hoàng Thái tử',21,'Áo choàng Hoàng Thái tử lộng lẫy, mở khóa ở cấp Đại tướng.']
  ];
- const colors=['#f8fafc','#38bdf8','#60a5fa','#1e293b','#1e3a8a','#173b82','#1d4ed8','#0f3b79','#102b55','#173b82','#243b75','#0b1f48','#1d4ed8','#eab308','#dc2626'];
+ const colors=['#f8fafc','#38bdf8','#60a5fa','#1e293b','#1e3a8a','#173b82','#1d4ed8','#0f3b79','#102b55','#173b82','#243b75','#0b1f48','#172554','#1d4ed8','#eab308','#dc2626'];
  const outfits=stages.map(([id,name,rank,desc],spriteIndex)=>({
   id,name,icon:spriteIndex>=12?'🧥':spriteIndex>=5?'🎖️':'👔',
-  type:spriteIndex>=12?'cape':'royal',color:colors[spriteIndex],
-  price:100*Math.pow(3,[0,1,2,3,4,5,6,7,8,9,9,10,11,12,13][spriteIndex]),rank,desc,spriteIndex,spriteSource:'progress'
+  type:spriteIndex>=13?'cape':'royal',color:colors[spriteIndex],
+  price:100*Math.pow(3,[0,1,2,3,4,5,6,7,8,9,9,10,10,11,12,13][spriteIndex]),rank,desc,spriteIndex,spriteSource:'progress'
  }));
  // Vương miện vàng là phụ kiện hoàng gia bổ sung; giữ nguyên ID để không mất món đã mua.
  const crown=old.find(x=>x.id==='p-crown')||{id:'p-crown',name:'Vương miện vàng',icon:'👑',type:'crown',slot:'accessory'};
- crown.name='Vương miện vàng';crown.price=100;crown.rank=0;crown.desc='Vương miện vàng hoàng gia dành cho Hoàng tử.';
+ crown.name='Vương miện vàng';crown.price=2*outfits[outfits.length-1].price;crown.rank=21;crown.desc='Vương miện vàng tối thượng, chỉ mở khóa ở cấp Đại tướng và có giá gấp đôi áo choàng Hoàng Thái tử.';
  catalogs.prince=[...outfits,crown];
 })();;
 let activeTab='shop';
