@@ -31,6 +31,9 @@
 .character-tabs button.active{background:linear-gradient(135deg,#8b3fd1,#54239a);}
 @media(max-width:420px){.character-avatar{height:390px;width:min(82vw,300px)}.item-preview{height:174px}.item-preview .character-art{height:168px;width:112px;flex-basis:112px}.character-item strong{font-size:13px}}
 
+
+.character-art-princess{background:radial-gradient(ellipse at 50% 38%,#fff8ff 0%,#f4e7ff 58%,#ead9fb 100%);background-image:none!important;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.character-art-princess svg{width:100%;height:100%;max-height:100%;display:block;filter:drop-shadow(0 4px 4px rgba(83,44,102,.12))}
 </style>
 </head>
 <body>
@@ -203,46 +206,89 @@ function rankIndex(p){return Math.min(levels.length-1,Math.max(Math.floor(Math.m
 function wardrobe(p){p.characterWardrobe=p.characterWardrobe&&typeof p.characterWardrobe==='object'?p.characterWardrobe:{};const k=roleKey();p.characterWardrobe[k]=p.characterWardrobe[k]||{owned:[],equipped:null,accessories:[]};const d=p.characterWardrobe[k];if(!Array.isArray(d.owned))d.owned=[];if(!Array.isArray(d.accessories))d.accessories=[];const legacyMap={ 'p-dragon':'p-rank-thieu-ta','p-royal-blue':'p-rank-trung-ta','p-royal-white':'p-rank-thuong-ta','p-star':'p-rank-dai-ta','p-celestial':'p-rank-thieu-tuong','p-royal':'p-rank-trung-tuong' };if(k==='prince'){d.owned=d.owned.map(id=>legacyMap[id]||id);if(legacyMap[d.equipped])d.equipped=legacyMap[d.equipped];d.owned=[...new Set(d.owned)];}if(d.equipped&&!d.owned.includes(d.equipped))d.equipped=null;d.accessories=d.accessories.filter(id=>d.owned.includes(id));const previousEquipped=catalogs[k].find(x=>x.id===d.equipped);if(previousEquipped&&previousEquipped.slot==='accessory'){if(!d.accessories.includes(previousEquipped.id))d.accessories.push(previousEquipped.id);d.equipped=null;}return d}
 function avatarSvg(item,extraItems=[]){
  const princess=roleKey()==='princess';
- const type=item?.type||'royal';
- let col=0,row=0;
- if(princess){
-   row=2; col=0;
-   if(type==='skirt'||type==='dress') col=0;
-   if(type==='royalDress') col=(item?.color==='#2563eb'?3:(item?.color==='#fef3c7'?3:2));
-   if(type==='starDress') {row=3;col=3;}
-   if(type==='cape') {row=2;col=(item?.color==='#2563eb'?3:2);}
-   if(type==='crown'||type==='diamond'||type==='wings'||type==='necklace'||type==='glasses'||type==='wand'||type==='unicorn'||type==='boots') {row=2;col=0;}
-   if(item?.color==='#a7f3d0'||item?.color==='#047857') {row=3;col=0;}
-   if(item?.color==='#8b5cf6'||item?.color==='#c4b5fd') {row=2;col=1;}
-   if(item?.color==='#2563eb'||item?.color==='#60a5fa') {row=2;col=3;}
-   if(item?.color==='#fbbf24'||item?.color==='#fef3c7') {row=3;col=3;}
-   if(item?.color==='#ec4899'||item?.color==='#f472b6') {row=2;col=0;}
-   if(item?.color==='#be185d'||item?.color==='#db2777') {row=3;col=1;}
- }else{
-   row=0;col=0;
-   if(type==='cape') col=(item?.color==='#2563eb'?1:0);
-   if(type==='royal'||type==='vest') {row=0;col=(item?.color==='#1d4ed8'?3:(item?.color==='#f1f5f9'?2:2));}
-   if(type==='dragon'||type==='armor') {row=1;col=(item?.color==='#4338ca'?2:0);}
-   if(type==='shirt'||type==='underwear'||type==='shorts'||type==='trousers'||type==='boots') {row=1;col=(item?.color==='#38bdf8'||item?.color==='#60a5fa'?2:3);}
-   if(type==='crown'||type==='diamond'||type==='shield'||type==='sword'||type==='glasses'||type==='necklace'||type==='medal'||type==='bowtie') {row=0;col=0;}
-   if(item?.color==='#1e3a8a'||item?.color==='#1d4ed8') {row=0;col=3;}
-   if(item?.color==='#2563eb') {row=0;col=1;}
-   if(item?.color==='#dc2626') {row=1;col=0;}
-   if(item?.color==='#f1f5f9'||item?.color==='#f8fafc') {row=1;col=3;}
-   if(item?.color==='#fbbf24'||item?.color==='#eab308') {row=1;col=2;}
- }
- let spriteData=ROYAL_SPRITE_DATA;
- if(!princess && Number.isInteger(item?.spriteIndex)){
-   spriteData=item.spriteSource==='old'?ROYAL_SPRITE_DATA:PRINCE_PROGRESS_SPRITE_DATA;
-   const idx=item.spriteIndex; col=idx%4; row=Math.floor(idx/4);
- }
- const cols=spriteData===PRINCE_PROGRESS_SPRITE_DATA?5:4; const posX=(col*100/(cols-1)).toFixed(3),posY=(row*100/3).toFixed(3);
  const label=(item?.name||roleName()).replace(/[&<>"']/g,'');
  const extras=extraItems.filter(x=>x&&['crown','diamond','shield','sword','wand','glasses','necklace','medal','wings','unicorn'].includes(x.type)).slice(0,3);
  const chips=extras.length?`<span class="character-accessory-chips">${extras.map(x=>`<i title="${x.name}">${x.icon||'✨'}</i>`).join('')}</span>`:'';
- return `<div class="character-art" role="img" aria-label="${princess?'Công chúa':'Hoàng tử'} mặc ${label}" style="--sprite-x:${posX}%;--sprite-y:${posY}%;--sprite-cols:${cols};--sprite-rows:4;--sprite-width:${cols*100}%;background-image:url(${spriteData})">${chips}</div>`;
-}
 
+ // Giữ nguyên hình sprite cũ cho 5 bộ Công chúa người dùng yêu cầu bảo toàn.
+ const keepPrincessSprites=new Set(['g-cape','g-royal','g-royal-blue','g-moonlight','g-celestial']);
+ if(princess && item && keepPrincessSprites.has(item.id)){
+   let col=0,row=2;
+   if(item.id==='g-cape'){col=2;row=3;}
+   if(item.id==='g-royal'){col=2;row=2;}
+   if(item.id==='g-royal-blue'){col=3;row=2;}
+   if(item.id==='g-moonlight'){col=3;row=3;}
+   if(item.id==='g-celestial'){col=3;row=3;}
+   const posX=(col*100/3).toFixed(3),posY=(row*100/3).toFixed(3);
+   return `<div class="character-art" role="img" aria-label="Công chúa mặc ${label}" style="--sprite-x:${posX}%;--sprite-y:${posY}%;--sprite-cols:4;--sprite-rows:4;background-image:url(${ROYAL_SPRITE_DATA})">${chips}</div>`;
+ }
+ if(princess){
+   const id=item?.id||'g-dress';
+   const c=item?.color||'#f9a8d4';
+   const c2=item?.accent||'#fff1f7';
+   const dark='#59345f';
+   let garment='';
+   let hair='#5b2c83',hair2='#8b5cf6';
+   let skirt=`<path d="M88 148 Q120 137 152 148 L169 253 Q120 267 71 253 Z" fill="${c}" stroke="#8b4778" stroke-width="2.8"/><path d="M96 157 Q120 166 144 157 L155 245 Q120 255 85 245 Z" fill="${c2}" opacity=".32"/>`;
+   const trim=`<path d="M84 248 Q120 259 156 248" fill="none" stroke="#fff4d6" stroke-width="4"/>`;
+   const bodice=`<path d="M96 91 Q120 81 144 91 L151 151 Q120 166 89 151 Z" fill="${c}" stroke="#8b4778" stroke-width="2.5"/><path d="M108 96 L120 111 L132 96 L136 148 L104 148 Z" fill="${c2}" opacity=".75"/>`;
+   const arms=`<path d="M96 98 Q84 105 78 131 L70 165 Q68 173 75 176 Q82 177 85 168 L101 126 Z" fill="#f3c6a5" stroke="#c58c76" stroke-width="2"/><path d="M144 98 Q156 105 162 131 L170 165 Q172 173 165 176 Q158 177 155 168 L139 126 Z" fill="#f3c6a5" stroke="#c58c76" stroke-width="2"/>`;
+   let legs=`<path d="M101 247 L99 291 Q107 298 116 291 L119 253 Z M121 253 L124 291 Q133 298 141 291 L139 247 Z" fill="#f3c6a5" stroke="#c58c76" stroke-width="2"/>`;
+   let shoes=`<path d="M96 289 Q108 285 117 292 L119 300 L91 300 Z M123 292 Q132 285 144 289 L149 300 L121 300 Z" fill="#e879b9" stroke="#8b4778" stroke-width="2"/>`;
+   let collar=`<path d="M103 91 L120 108 L137 91" fill="none" stroke="#fff4d6" stroke-width="4"/>`;
+   let hairBack=`<path d="M88 47 Q72 15 111 13 Q158 9 153 54 L160 111 Q146 127 139 111 L136 66 L103 66 L100 116 Q82 128 76 108 Z" fill="${hair}" stroke="#40234c" stroke-width="3"/>`;
+   let hairFront=`<path d="M86 52 Q83 16 119 17 Q151 17 153 48 Q136 36 120 39 Q103 40 86 52 Z" fill="${hair2}" stroke="#40234c" stroke-width="2"/>`;
+   let extra='';
+   if(id.includes('inner')||id.includes('tee')||id.includes('shirt')||id.includes('trousers')){
+     const top=id.includes('inner')?'#fce7f3':c;
+     const bottom=id.includes('trousers')?'#7c5aa6':(id.includes('skirt')?'#f9a8d4':'#f4b9d6');
+     garment=`<path d="M96 91 Q120 82 144 91 L151 159 L89 159 Z" fill="${top}" stroke="#8b4778" stroke-width="2.5"/><path d="M104 99 L120 111 L136 99" fill="none" stroke="#fff" stroke-width="3"/><path d="M91 158 L149 158 L157 247 L83 247 Z" fill="${bottom}" stroke="#8b4778" stroke-width="2.5"/>`;
+     if(id.includes('trousers')) garment+=`<path d="M91 157 L149 157 L144 292 L122 292 L119 206 L116 292 L94 292 Z" fill="${bottom}" stroke="#8b4778" stroke-width="2.5"/>`;
+   }else if(id.includes('skirt')){
+     garment=`<path d="M96 91 Q120 82 144 91 L151 148 L89 148 Z" fill="${c}" stroke="#8b4778" stroke-width="2.5"/><path d="M89 147 L151 147 L169 253 Q120 265 71 253 Z" fill="${c2}" stroke="#8b4778" stroke-width="2.5"/><path d="M105 151 L96 250 M120 151 L120 255 M135 151 L144 250" stroke="${c}" stroke-width="3" opacity=".8"/>`;
+   }else if(id.includes('cardigan')||id.includes('jacket')){
+     garment=`${bodice}<path d="M96 92 L82 108 L85 162 L104 162 L108 108 Z M144 92 L158 108 L155 162 L136 162 L132 108 Z" fill="${c}" stroke="#8b4778" stroke-width="2.5"/><path d="M120 112 L120 157" stroke="#fff4d6" stroke-width="3"/>${skirt}`;
+   }else if(id.includes('cape')){
+     garment=`<path d="M93 92 L147 92 L171 252 Q120 270 69 252 Z" fill="${c}" stroke="#8b4778" stroke-width="3"/>${bodice}${skirt}`;
+   }else{
+     garment=`${bodice}${skirt}${trim}${collar}`;
+     if(id.includes('rose')) garment+=`<g fill="#fff0f6" stroke="#be185d" stroke-width="1.4"><circle cx="91" cy="177" r="7"/><circle cx="149" cy="194" r="7"/><circle cx="120" cy="226" r="8"/><path d="M91 177 l-7 -5 3 10z M149 194 l7 -5 -3 10z M120 226 l-7 -6 3 12z"/></g>`;
+     if(id.includes('moon')||id.includes('ballgown')) garment+=`<g fill="#fff8ff"><path d="M96 190 l4 -10 4 10 10 4 -10 4 -4 10 -4 -10 -10 -4z"/><path d="M145 220 l3 -8 3 8 8 3 -8 3 -3 8 -3 -8 -8 -3z"/></g>`;
+     if(id.includes('fairy')||id.includes('empress')) garment+=`<path d="M91 123 Q54 88 47 126 Q54 151 91 145 M149 123 Q186 88 193 126 Q186 151 149 145" fill="#d9f7ff" opacity=".8" stroke="#8b5cf6" stroke-width="2"/>`;
+   }
+   if(id.includes('ballgown')) skirt=`<path d="M88 148 Q120 135 152 148 L183 255 Q120 272 57 255 Z" fill="${c}" stroke="#8b4778" stroke-width="3"/>`;
+   const crown=`<path d="M96 31 L102 17 L112 28 L120 10 L128 28 L139 17 L145 33 Z" fill="#facc15" stroke="#9a6700" stroke-width="2"/><circle cx="120" cy="24" r="4" fill="#ec4899"/>`;
+   const svg=`<svg viewBox="0 0 240 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Công chúa mặc ${label}">
+    <defs><linearGradient id="princessGlow" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff7fb"/><stop offset="1" stop-color="#f5d8ff"/></linearGradient></defs>
+    <ellipse cx="120" cy="303" rx="62" ry="8" fill="#9d7aa8" opacity=".22"/>
+    ${hairBack}${arms}${legs}${shoes}${garment}
+    <path d="M120 75 L120 91" stroke="#c58c76" stroke-width="4"/>
+    <ellipse cx="120" cy="54" rx="28" ry="34" fill="#f3c6a5" stroke="#c58c76" stroke-width="2"/>
+    <path d="M95 51 Q98 19 122 21 Q146 20 147 52 Q133 39 119 42 Q105 40 95 51" fill="${hair2}" stroke="#40234c" stroke-width="2"/>
+    <path d="M106 57 q4 4 8 0 M127 57 q4 4 8 0" fill="none" stroke="#59345f" stroke-width="2" stroke-linecap="round"/>
+    <path d="M115 70 Q120 74 125 70" fill="none" stroke="#c66d83" stroke-width="2" stroke-linecap="round"/>
+    ${hairFront}${crown}
+    <path d="M110 84 Q120 88 130 84" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/>
+    <g fill="#fff" opacity=".9"><circle cx="60" cy="72" r="3"/><circle cx="181" cy="91" r="2.5"/><circle cx="54" cy="217" r="2"/><circle cx="190" cy="232" r="3"/></g>
+   </svg>`;
+   return `<div class="character-art character-art-princess" role="img" aria-label="Công chúa mặc ${label}">${svg}${chips}</div>`;
+ }
+ // Hoàng tử tiếp tục dùng bộ sprite hiện có, không thay đổi hình ảnh.
+ let col=0,row=0;
+ const type=item?.type||'royal';
+ if(type==='cape') col=(item?.color==='#2563eb'?1:0);
+ if(type==='royal'||type==='vest') {row=0;col=(item?.color==='#1d4ed8'?3:2);}
+ if(type==='dragon'||type==='armor') {row=1;col=(item?.color==='#4338ca'?2:0);}
+ if(type==='shirt'||type==='underwear'||type==='shorts'||type==='trousers'||type==='boots') {row=1;col=(item?.color==='#38bdf8'||item?.color==='#60a5fa'?2:3);}
+ if(type==='crown'||type==='diamond'||type==='shield'||type==='sword'||type==='glasses'||type==='necklace'||type==='medal'||type==='bowtie') {row=0;col=0;}
+ if(item?.color==='#1e3a8a'||item?.color==='#1d4ed8') {row=0;col=3;}
+ if(item?.color==='#2563eb') {row=0;col=1;}
+ if(item?.color==='#dc2626') {row=1;col=0;}
+ if(item?.color==='#f1f5f9'||item?.color==='#f8fafc') {row=1;col=3;}
+ if(item?.color==='#fbbf24'||item?.color==='#eab308') {row=1;col=2;}
+ const posX=(col*100/3).toFixed(3),posY=(row*100/3).toFixed(3);
+ return `<div class="character-art" role="img" aria-label="Hoàng tử mặc ${label}" style="--sprite-x:${posX}%;--sprite-y:${posY}%;--sprite-cols:4;--sprite-rows:4;background-image:url(${ROYAL_SPRITE_DATA})">${chips}</div>`;
+}
 function notify(msg){document.getElementById('character-notice').textContent=msg}
 function returnToCastle(){window.location.href='./index.html#home'}
 /* Nút về lâu đài dùng liên kết HTML trực tiếp để không phụ thuộc JavaScript. */
