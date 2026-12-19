@@ -168,18 +168,12 @@ const catalogs={prince:[
  ];
  const outfits=stages.map(([id,name,rank,desc])=>{
   const base=old.find(x=>x.id===id)||{};
-  const item={...base,id,name,desc,rank,slot:undefined};
+  const item={...base,id,name,desc,rank,slot:undefined,price:100*Math.pow(3,stages.findIndex(x=>x[0]===id))};
   if(id==='g-crown'){item.type='royalDress';item.color='#f472b6';item.icon='🌹';delete item.slot;}
   return item;
  });
- // Giữ phụ kiện, nhưng vương miện hoa đã chuyển thành váy quý bà nên không còn là phụ kiện.
- const accessoryRanks={
-  'g-wand':5,'g-wings':7,'g-unicorn':10,'g-shoes':6,
-  'g-necklace':8,'g-glasses':9,'g-brooch':14,'g-diamond':17,
-  'g-tiara-ruby':18,'g-tiara-king':20
- };
- const accessories=old.filter(x=>x.slot==='accessory' && x.id!=='g-crown').map(x=>({...x,rank:accessoryRanks[x.id]??x.rank}));
- catalogs.princess=[...outfits,...accessories];
+ // Cửa hàng Công chúa chỉ còn đúng 12 trang phục đã chọn, không bán phụ kiện.
+ catalogs.princess=outfits;
 })();;
 let activeTab='shop';
 let tryOnItemId=null;
@@ -194,7 +188,7 @@ function update(mutator){const all=profiles(),p=all[key()];if(!p)return;mutator(
 function roleKey(){return activeFairyRole==='princess'?'princess':'prince'}
 function roleName(){return roleKey()==='princess'?'Công chúa':'Hoàng tử'}
 function rankIndex(p){return Math.min(levels.length-1,Math.max(Math.floor(Math.max(0,Number(p.stars)||0)/10),Number(p.characterRankUnlocked)||0))}
-function wardrobe(p){p.characterWardrobe=p.characterWardrobe&&typeof p.characterWardrobe==='object'?p.characterWardrobe:{};const k=roleKey();p.characterWardrobe[k]=p.characterWardrobe[k]||{owned:[],equipped:null,accessories:[]};const d=p.characterWardrobe[k];if(!Array.isArray(d.owned))d.owned=[];if(!Array.isArray(d.accessories))d.accessories=[];if(k==='princess')d.accessories=d.accessories.filter(id=>id!=='g-crown');const legacyMap={ 'p-dragon':'p-rank-thieu-ta','p-royal-blue':'p-rank-trung-ta','p-royal-white':'p-rank-thuong-ta','p-star':'p-rank-dai-ta','p-celestial':'p-rank-thieu-tuong','p-royal':'p-rank-trung-tuong' };if(k==='prince'){d.owned=d.owned.map(id=>legacyMap[id]||id);if(legacyMap[d.equipped])d.equipped=legacyMap[d.equipped];d.owned=[...new Set(d.owned)];}if(d.equipped&&!d.owned.includes(d.equipped))d.equipped=null;d.accessories=d.accessories.filter(id=>d.owned.includes(id));const previousEquipped=catalogs[k].find(x=>x.id===d.equipped);if(previousEquipped&&previousEquipped.slot==='accessory'){if(!d.accessories.includes(previousEquipped.id))d.accessories.push(previousEquipped.id);d.equipped=null;}return d}
+function wardrobe(p){p.characterWardrobe=p.characterWardrobe&&typeof p.characterWardrobe==='object'?p.characterWardrobe:{};const k=roleKey();p.characterWardrobe[k]=p.characterWardrobe[k]||{owned:[],equipped:null,accessories:[]};const d=p.characterWardrobe[k];if(!Array.isArray(d.owned))d.owned=[];if(!Array.isArray(d.accessories))d.accessories=[];if(k==='princess')d.accessories=[];const legacyMap={ 'p-dragon':'p-rank-thieu-ta','p-royal-blue':'p-rank-trung-ta','p-royal-white':'p-rank-thuong-ta','p-star':'p-rank-dai-ta','p-celestial':'p-rank-thieu-tuong','p-royal':'p-rank-trung-tuong' };if(k==='prince'){d.owned=d.owned.map(id=>legacyMap[id]||id);if(legacyMap[d.equipped])d.equipped=legacyMap[d.equipped];d.owned=[...new Set(d.owned)];}if(d.equipped&&!d.owned.includes(d.equipped))d.equipped=null;d.accessories=d.accessories.filter(id=>d.owned.includes(id));const previousEquipped=catalogs[k].find(x=>x.id===d.equipped);if(previousEquipped&&previousEquipped.slot==='accessory'){if(!d.accessories.includes(previousEquipped.id))d.accessories.push(previousEquipped.id);d.equipped=null;}return d}
 function avatarSvg(item,extraItems=[]){
  const princess=roleKey()==='princess';
  const label=(item?.name||roleName()).replace(/[&<>"']/g,'');
