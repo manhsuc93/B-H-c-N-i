@@ -529,7 +529,9 @@
 #s-home .menu-music{background:linear-gradient(145deg,#59b8ff,#316ee5)}
 #s-home .menu-rewards{background:linear-gradient(145deg,#ec62c7,#c32383)}
 #s-home .menu-parent{background:linear-gradient(145deg,#bd68ff,#7026d6)}
-#s-home .menu-stats{background:linear-gradient(145deg,#32dba5,#0d9b79);grid-column:1/3;width:48%;justify-self:center}
+#s-home .menu-stats{background:linear-gradient(145deg,#32dba5,#0d9b79)}
+  .menu-character{background:linear-gradient(145deg,#ff9f43,#ed4b9b);cursor:pointer;font-family:inherit}
+  #s-home .menu-stats{grid-column:auto;width:auto;justify-self:stretch}
 @media(min-width:900px){#s-home .storybook-stage{border-radius:0 0 26px 26px;box-shadow:0 12px 35px #1e3a8a30}}
 @media(max-width:600px){
 #s-home .storybook-stage{aspect-ratio:3/2}
@@ -545,6 +547,7 @@
 #s-home .storybook-menu-card small{font-size:clamp(7px,1.65vw,10px)}
 }
 </style>
+
 </head>
 <body>
 <div id="app">
@@ -630,6 +633,7 @@
           <a class="storybook-menu-card menu-rewards" href="rewards.html"><span>🏆</span><b>Phần thưởng</b><small>Sao thưởng và cấp hàm</small></a>
           <a class="storybook-menu-card menu-parent" href="parent.html"><span>👨‍👩‍👧</span><b>Phụ huynh</b><small>Quản lý hồ sơ và tiến độ</small></a>
           <a class="storybook-menu-card menu-stats" href="statistics.html"><span>📊</span><b>Thống kê</b><small>Theo dõi hoạt động học tập</small></a>
+          <button type="button" class="storybook-menu-card menu-character" onclick="window.location.href='character.html'"><span>🧑‍🎤</span><b>Nhân vật của bé</b><small>Tủ đồ và cửa hàng</small></button>
         </nav>
       </div>
     </div>
@@ -792,8 +796,6 @@
       </div>
     </div>
   </section>
-
-
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -2429,8 +2431,6 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 </script>
-
-
 
 <canvas id="fireworks-canvas"></canvas>
 <div id="fireworks-banner">
